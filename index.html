@@ -2617,6 +2617,32 @@ summary.unit-row,.unit-hand summary{cursor:pointer}
 .speaker-offer .offer-footer button{background:linear-gradient(#ffe68c,#ffc638);color:#0b254f;padding:14px 19px;font-size:16px;font-weight:750;border:0;border-radius:12px;justify-content:center}
 .speaker-offer .offer-footer button:hover{background:#ffe395}
 @container(max-width:640px){.offer-body{grid-template-columns:1fr;gap:18px}.speaker-offer figure{width:min(100%,285px);margin:auto}.offer-footer button{width:100%}.offer-footer{gap:12px}}
+
+.ac-dialog.ac-wizard{width:min(650px,95vw)}
+.ac-wizard [hidden]{display:none!important}
+.wizard-head{padding:23px 28px 17px;background:linear-gradient(120deg,#102959,#1456a2);color:white}
+.wizard-head small{color:#bcecff;font-weight:700;letter-spacing:.08em}
+.ac-wizard .wizard-head h2{color:white;font-size:24px;margin:6px 30px 18px 0}
+.wizard-track{display:flex;gap:6px}
+.wizard-track span{flex:1;border-top:4px solid #ffffff44;padding-top:8px;font-size:13px;color:#d5e6fa}
+.wizard-track .active,.wizard-track .done{border-color:#57e4dc;color:white}
+.wizard-track .active{font-weight:750}
+.ac-wizard .ac-fields{display:block;padding:22px 26px}
+.wizard-position{color:#1456a2;font-size:14px}
+.ac-wizard h3{font-size:21px;color:#112f5c;margin:8px 0 12px}
+.ac-wizard p,.pay-guide,.wizard-summary{font-size:16px;line-height:1.48;color:#304e71;margin:10px 0}
+.wizard-box{border-radius:14px;background:#edf5ff;padding:16px;margin:15px 0}
+.wizard-check{display:flex;gap:10px;align-items:center;font-weight:650}
+.wizard-check input{width:19px;height:19px}
+.ac-wizard .wizard-tip{font-size:14px;color:#67501a;background:#fff6df;padding:12px;border-radius:10px}
+.ac-wizard .ac-label{display:block;margin:15px 0 7px}
+.pay-guide{padding-left:22px}.pay-guide li{margin-bottom:12px}
+.ac-wizard .wizard-error{color:#a52538;font-weight:650}
+.wizard-summary>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #d8e5f3;overflow-wrap:anywhere}
+.wizard-summary strong{display:block;color:#12294c}
+.wizard-summary button{background:#eef5ff;border:none;color:#104c9f;border-radius:10px;padding:10px;font-weight:650}
+.ac-wizard .ac-form-actions{position:sticky;bottom:0;background:white;z-index:4;justify-content:space-between}
+@media(max-width:570px){.wizard-track span{font-size:0}.wizard-head,.ac-wizard .ac-fields{padding:18px}.ac-wizard .wizard-head h2{font-size:21px;margin-bottom:12px}}
 </style>
 </head>
 <body>
@@ -3179,11 +3205,11 @@ document.querySelector('.auth-forgot').hidden=!login;
     }
     function sendReference(id){
       const v=state.validations.find(x=>x.id===id&&x.userId===learnerKey);
-      if(!student()||!v||v.status===confirmed||v.applicationId)return;
+      if(!student()||!v||v.status===confirmed||(v.applicationId&&v.applicationId!==acOwnRequest()?.id))return;
       if(isIssue(v)&&acOwnRequest()&&accreditationChecks(acOwnRequest()).includes(v))return openAcRequest();
       const pay=v.type==="Pago";
       const d=acDialog("Referencia de verificación","ac-form-dialog ops-dialog",`
-        ${acRequestHeader(pay?"Pago del curso":"Verificación de identidad",pay?v.detail:state.profile.name,"El equipo de Cioratoria revisa el soporte por separado. Usa solo datos de prueba en esta simulación.")}
+        ${acRequestHeader(pay?(v.applicationId?"Pago de acreditación":"Pago del curso"):"Verificación de identidad",pay?v.detail:state.profile.name,"El equipo de Cioratoria revisa el soporte por separado. Usa solo datos de prueba en esta simulación.")}
         <form><div class="ac-fields">${correction(v)?textCell("Mensaje de Cioratoria",correction(v)):""}
          ${v.studentReply?textCell("Tu última respuesta",v.studentReply.message):""}
          <label>${pay?"Referencia del comprobante":"Referencia o respuesta para el equipo"}<textarea class="ac-input" rows="3" maxlength="400" required name="note" placeholder="${pay?"Ej. Comprobante de prueba REF-152":"Ej. Presenté el documento de prueba en la reunión"}"></textarea></label>
@@ -3279,7 +3305,7 @@ document.querySelector('.auth-forgot').hidden=!login;
           const issue=isIssue(r.record),done=r.status===confirmed;
           const label=done?"Validado":issue?r.status===needsInfo?"Por corregir":"No aprobado":!a?"Por presentar":index>=2&&!prerequisitesConfirmed(a)?"En espera":"En revisión";
           const detail=issue?correction(r.record):done?"Verificado por Cioratoria":r.detail;
-          return studentLine(done?"check":r.icon,r.title,detail,pill(label,done?"green":issue?"red":!a?"blue":"amber"),issue?"urgent":done?"success":"");
+          if(a&&!needs&&r.record?.applicationId&&r.record.type==="Pago"&&!done&&!r.record.studentReply)return studentLine("card",r.title,"Falta la referencia del comprobante.",schoolButton("Añadir referencia",`data-reference="${escapeHtml(r.record.id)}"`,"file"));return studentLine(done?"check":r.icon,r.title,detail,pill(label,done?"green":issue?"red":!a?"blue":"amber"),issue?"urgent":done?"success":"");
         }).join("")}
         ${needs&&a.feedback&&!checks.some(r=>isIssue(r.record))?textCell("Comentario del equipo",a.feedback):""}
         <div class="ops-final">${schoolButton(!a?"Solicitar acreditación":needs?"Corregir y reenviar":"Ver solicitud enviada",'data-action="show-accreditation-form"',"file","primary")}</div></section>${a?accreditationGuide(true):""}`;
@@ -4949,30 +4975,52 @@ document.querySelector('.auth-forgot').hidden=!login;
         return;
       }
       const video = !item || item.mode === "video";
-      const dialog = acDialog("Solicitud de acreditación","ac-form-dialog",`
-        ${acRequestHeader("Acreditación · Demostración",item ? "Completa tu solicitud" : "Solicita tu acreditación","Solicitud de " + state.profile.name)}
-        <form id="accreditation-form">
-          <div class="ac-fields">
+      const [identity,payment]=item?accreditationChecks(item):[myIdentity(),null];
+      const paid=payment?.status===confirmed;
+      const steps=["Identidad","Trayectoria","Experiencia","Pago","Revisión"];
+
+      const dialog = acDialog("Solicitud de acreditación","ac-form-dialog ac-wizard",`
+        <header class="wizard-head"><small>ACREDITACIÓN DE ORADORES</small><h2>${item?"Actualiza tu solicitud":"Solicita tu acreditación"}</h2>
+        <div class="wizard-track">${steps.map((x,i)=>`<span>${i+1}. ${x}</span>`).join("")}</div></header>
+        <form id="accreditation-form" novalidate>
+          <div class="ac-fields"><strong class="wizard-position" aria-live="polite"></strong>
+          <section data-phase><h3>Confirma tu nombre</h3>
+          <p>Prepara tu hoja de vida, un video o tu disponibilidad para una entrevista. Puedes añadir la referencia de pago después. El equipo revisa primero tu identidad y el pago.</p>
+          <div class="wizard-box"><strong>${escapeHtml(state.profile.name)}</strong><p>${identity?.status===confirmed?"Identidad ya validada por el equipo.":"Si el nombre no coincide con tu documento, corrígelo en Mi perfil. La verificación del documento se coordina con Cioratoria."}</p></div>
+          <label class="wizard-check"><input type="checkbox" required>Confirmo que el nombre es correcto.</label>
+          <p class="wizard-tip">Simulación local. Usa datos y documentos de prueba. No envíes documentos de identidad ni realices pagos reales desde este formulario.</p>
             ${item?.feedback ? `<div class="ac-feedback"><strong>Comentario de Cioratoria</strong><p>${escapeHtml(item.feedback)}</p></div>` : ""}
-            ${item?.feedback?`<label class="ac-label">Respuesta al equipo<textarea name="response" class="ac-input" rows="2" required maxlength="500"></textarea></label>`:""}<label class="ac-label" for="cv-file">Hoja de vida</label>
-            <label class="ac-upload">${acIcon("upload",22)}<span><strong id="ac-file-name">${escapeHtml(item?.cv || "Seleccionar archivo")}</strong><small>PDF, DOC o DOCX</small></span>
+            ${item?.feedback?`<label class="ac-label">Respuesta al equipo<textarea name="response" class="ac-input" rows="2" required maxlength="500"></textarea></label>`:""}</section>
+          <section data-phase hidden><h3>Comparte tu trayectoria</h3><p>Incluye tu formación y los eventos en los que has participado como orador.</p><label class="ac-label" for="cv-file">Hoja de vida</label>
+            <label class="ac-upload">${acIcon("upload",22)}<span><strong id="ac-file-name">${escapeHtml(item?.cv || "Seleccionar archivo")}</strong><small>PDF, DOC o DOCX · Máximo 10 MB</small></span>
               <input id="cv-file" type="file" accept=".pdf,.doc,.docx" aria-label="Seleccionar hoja de vida">
             </label>
             <label class="ac-label" for="ac-summary">Experiencia como orador</label>
-            <textarea class="ac-input" id="ac-summary" maxlength="650" rows="3" placeholder="Cuéntanos sobre tus charlas, talleres o eventos.">${escapeHtml(item?.summary ?? state.profile.events)}</textarea>
-            <fieldset><legend class="ac-label">¿Cómo quieres presentar tu experiencia?</legend>
+            <textarea class="ac-input" id="ac-summary" required maxlength="650" rows="3" placeholder="Cuéntanos sobre tus charlas, talleres o eventos.">${escapeHtml(item?.summary ?? state.profile.events)}</textarea>
+            </section><section data-phase hidden><h3>Muestra cómo hablas en público</h3><p>Comparte un enlace accesible a una charla o indica cuándo puedes reunirte con el equipo.</p><fieldset><legend class="ac-label">Elige una opción</legend>
               <div class="ac-choices">
                 <label><input type="radio" name="mode" value="call" ${!video ? "checked" : ""}>${acIcon("video")}Reunión virtual</label>
                 <label><input type="radio" name="mode" value="video" ${video ? "checked" : ""}>${acIcon("play")}Enviar video</label>
               </div>
             </fieldset>
             <div data-ac-mode="call"><label class="ac-label" for="interview-note">Disponibilidad para la reunión</label>
-              <input class="ac-input" id="interview-note" maxlength="160" placeholder="Ej. martes de 3 a 5 p. m., hora de Colombia" value="${escapeHtml(item?.availability)}"></div>
+              <input class="ac-input" id="interview-note" required maxlength="160" placeholder="Ej. martes de 3 a 5 p. m., hora de Colombia" value="${escapeHtml(item?.availability)}"></div>
             <div data-ac-mode="video"><label class="ac-label" for="experience-video">Enlace al video</label>
               <input class="ac-input" id="experience-video" type="url" required pattern="https?://.+" placeholder="https://youtu.be/…" value="${escapeHtml(item?.video)}"></div>
-            <p class="ac-note">${acIcon("info",17)}Usa un documento de prueba de hasta 10 MB. Se guarda en este navegador para la revisión. La identidad, el pago y la reunión se verifican por fuera de la demo.</p>
-          </div>
-          <div class="ac-form-actions"><button class="ac-btn ac-secondary" type="button" data-ac-close>Cancelar</button>
+          </section>
+          <section data-phase hidden><h3>${paid?"Pago validado":"Cómo realizar el pago"}</h3>
+          ${paid?'<p>El equipo ya confirmó tu pago. No necesitas pagar de nuevo.</p>':`
+          <ol class="pay-guide"><li><strong>Espera las instrucciones de Cioratoria.</strong> El equipo te indicará cómo realizar el pago de la acreditación fuera del aula.</li>
+          <li><strong>Guarda el comprobante.</strong> Busca el código que identifica la operación y conserva el soporte para la revisión.</li>
+          <li><strong>Registra la referencia.</strong> El administrador debe cotejarla con el comprobante antes de aprobar el pago.</li></ol>
+          <div class="wizard-box"><strong>Prueba del proceso sin cobro</strong><p>No hagas una transferencia real. Para probar la revisión, genera una referencia ficticia o continúa sin ella y agrégala después en «Mi acreditación».</p>
+          <label class="ac-label">Referencia de prueba<input name="payRef" class="ac-input" maxlength="80" autocomplete="off" value="${escapeHtml(payment?.studentReply?.message||"")}"></label>
+          <button type="button" class="ac-btn ac-secondary" data-sample>Generar referencia de prueba</button></div>`}
+          </section>
+          <section data-phase hidden><h3>Revisa antes de enviar</h3><div class="wizard-summary"></div><p>El envío deja tu solicitud en revisión. Consulta el resultado en «Mi acreditación». El pago no garantiza la aprobación.</p></section>
+          <p role="alert" class="wizard-error" hidden></p></div>
+          <div class="ac-form-actions"><button class="ac-btn ac-secondary" type="button" data-back>Cancelar</button>
+          <button class="ac-btn" type="button" data-next>Continuar ${acIcon("right",17)}</button>
             <button class="ac-btn" type="submit">${item ? "Reenviar solicitud" : "Enviar solicitud"} ${acIcon("right",17)}</button>
           </div>
         </form>`);
@@ -4987,10 +5035,55 @@ document.querySelector('.auth-forgot').hidden=!login;
           box.querySelector("input").disabled = box.hidden;
         });
       }
+      let step=0;
+      const phases=[...form.querySelectorAll("[data-phase]")],error=form.querySelector(".wizard-error"),sendBtn=form.querySelector("[type=submit]"),next=form.querySelector("[data-next]"),back=form.querySelector("[data-back]");
+      const value=id=>form.querySelector("#"+id).value.trim();
+      function valid(k){
+        const fail=message=>{error.hidden=false;error.textContent=message;return false};
+        const cv=file.files[0];
+        if(k===1){
+          if(!cv&&!item?.cv)return fail("Selecciona tu hoja de vida para continuar.");
+          if(cv&&(!/\.(pdf|docx?)$/i.test(cv.name)||!cv.size||cv.size>10485760))return fail("Selecciona un PDF, DOC o DOCX de hasta 10 MB que no esté vacío.");
+        }
+        for(const field of phases[k].querySelectorAll("input,textarea")){
+          if(field.disabled)continue;
+          if(!field.validity.valid||field.required&&field.type!=="checkbox"&&!field.value.trim()){
+            field.focus();return fail(field.type==="checkbox"?"Confirma tu nombre para continuar.":field.type==="url"?"Escribe un enlace completo que comience por https://.":field.name==="payRef"?"Genera una referencia de prueba para continuar.":"Completa el campo indicado para continuar.");
+          }
+        }
+        return true;
+      }
+      function showStep(n){
+        step=n;error.hidden=true;
+        phases.forEach((p,i)=>p.hidden=n!==i);
+        dialog.querySelectorAll(".wizard-track span").forEach((el,i)=>{el.className=i<n?"done":i===n?"active":""});
+        form.querySelector(".wizard-position").textContent="Paso "+(n+1)+" de 5 · "+steps[n];
+        back.textContent=n?"Atrás":"Cancelar";next.hidden=n===4;sendBtn.hidden=n!==4;
+        if(n===4){
+          const video=form.elements.mode.value==="video";
+          const rows=[["Nombre",state.profile.name,0],["Hoja de vida",file.files[0]?.name||item?.cv,1],["Trayectoria",value("ac-summary"),1],[video?"Video":"Disponibilidad",value(video?"experience-video":"interview-note"),2],["Pago",paid?"Validado":!form.elements.payRef.value.trim()?"Referencia pendiente":form.elements.payRef.value.trim()+" · Pendiente de verificación",3]];
+          form.querySelector(".wizard-summary").innerHTML=rows.map(([title,detail,key])=>`<div><span><strong>${title}</strong>${escapeHtml(detail)}</span><button type="button" data-edit-step="${key}">Revisar</button></div>`).join("");
+        }
+        dialog.querySelector(".ac-scroll").scrollTop=0;
+        if(n){const heading=phases[n].querySelector("h3");heading.tabIndex=-1;heading.focus({preventScroll:true})}
+      }
+      function advance(){if(step<4&&valid(step))showStep(step+1)}
+      back.onclick=()=>{if(!sendBtn.disabled)step?showStep(step-1):dialog.close()};
+      next.onclick=advance;
+      form.addEventListener("input",()=>error.hidden=true);
+      form.addEventListener("click",e=>{
+        if(sendBtn.disabled)return;
+        if(e.target.hasAttribute("data-edit-step"))showStep(Number(e.target.dataset.editStep));
+        if(e.target.hasAttribute("data-sample")){form.elements.payRef.value="PRUEBA-"+Date.now().toString().slice(-7);error.hidden=true}
+      });
+      showStep(0);
       displayMode();
       form.querySelectorAll('[name="mode"]').forEach(input => input.addEventListener("change",displayMode));
       form.addEventListener("submit", async event => {
         event.preventDefault();
+        if(step<4)return advance();
+        if(sendBtn.disabled)return;
+        for(let k=0;k<4;k++)if(!valid(k)){showStep(k);valid(k);return}
         const mode = form.elements.mode.value;
         const request = item ? structuredClone(item) : { id: "acc-" + Date.now(), type:"Acreditación" };
         Object.assign(request, {
@@ -5032,6 +5125,10 @@ document.querySelector('.auth-forgot').hidden=!login;
         state.acRequestId=request.id;
         state.accreditationRequest=request.status;
         prepareChecks();
+        const payRow=accreditationChecks(request)[1];
+        if(payRow&&payRow.status!==confirmed&&form.elements.payRef?.value.trim()){
+          payRow.studentReply={message:form.elements.payRef.value.trim(),date:new Date().toLocaleString("es-CO")};
+        }
         try{saveState()}catch{state=original;alert("No se pudo guardar la solicitud. Revisa el espacio disponible.");return}
 
 
