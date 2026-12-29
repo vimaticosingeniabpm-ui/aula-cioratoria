@@ -2656,6 +2656,36 @@ summary.unit-row,.unit-hand summary{cursor:pointer}
 .login-dialog [role=alert],.login-warning{color:#a21d34;font-weight:600}
 .login-warning:empty{display:none}
 </style>
+<style>
+#talk .discussion-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:10px 0}
+#talk .discussion-top h2{font-size:24px;letter-spacing:-.6px;margin:0}
+#talk .discussion-top p{font-size:14px;color:#486280;margin:4px 0}
+#talk .discussion-tools{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:10px 0 18px}
+#talk .discussion-tools button,#talk .quote-btn,.moderate-list [data-resolve-thread]{border:1px solid #cddff1;background:white;color:#17458a;padding:8px 13px;border-radius:24px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+#talk .discussion-tools button[aria-pressed=true]{background:#143e8a;color:white;border-color:#143e8a}
+#talk .discussion-tools input{flex:1;min-width:min(100%,195px);border-radius:12px;border:1px solid #c6d9ed;padding:11px 13px;font:inherit;background:white;color:#102b57}
+#talk .class-forum-topic,.moderate-list article{overflow-wrap:anywhere;padding:clamp(14px,2vw,24px);border-radius:18px;box-shadow:0 4px 16px #15357408}
+#talk .class-forum-topic.highlight,.moderate-list article.highlight{background:linear-gradient(120deg,#eff7ff,#fff 75%);border-left:4px solid #1669ce}
+#talk .talk-by{margin:0;flex-wrap:wrap;color:#122f5d;font-size:15px}
+#talk .talk-by b{background:#e1ecff;color:#174997;font-size:13px}
+#talk .by-team b{background:#113e86;color:white}
+#talk .class-topic-title h3{margin:14px 0 6px;font-size:20px;line-height:1.3}
+#talk .talk-text,.moderate-list article p{color:#304968;font-size:16px;line-height:1.6;margin:6px 0 12px;white-space:pre-wrap}
+#talk .reply{margin:12px 0 0 12px;border:none;background:#f3f7fd;border-radius:14px}
+#talk .reply.by-staff{background:#eaf8f6}
+#talk .quote-btn{padding:4px 10px;font-size:13px}
+#talk details summary{cursor:pointer;color:#104fac;font-weight:700;font-size:14px}
+#talk details summary:after{content:'＋';float:right}
+#talk details[open] summary:after{content:'−'}
+#talk form{display:grid;gap:10px;padding:16px;background:#f7faff;border:1px solid #dae6f4;border-radius:14px;margin-top:12px}
+#talk form label{display:grid;gap:6px;font-size:14px;font-weight:700}
+#talk form button{justify-self:end}
+#talk form :is(input,textarea){width:100%;padding:12px;border-radius:10px;border:1px solid #bbd0ea;background:white;color:#102e56}
+#talk .solved,.moderate-list .solved{display:inline-block;background:#d6f6eb;color:#096352;border-radius:20px;padding:5px 10px;font-size:13px;font-weight:700;margin-bottom:10px}
+#talk .pin-label{margin-bottom:10px}
+#talk .forum-count{font-size:13px;color:#526984}
+@media(max-width:660px){#talk .discussion-tools input{flex-basis:100%;order:-1}#talk .discussion-tools button{padding:7px 9px;font-size:13px}#talk .reply{margin-left:0}#talk .talk-by small{width:100%;margin:0}}
+</style>
 </head>
 <body>
   <div id="app"></div>
@@ -3869,14 +3899,14 @@ const demoKey="cioratoria-aula-demo-v1",tabKey=firebaseWebKey?"ci-online-v1":"ci
       if(!canModerate()||!c)return;
       const topics=courseTopics(c);
       const dialog=acDialog("Moderar foro","moderate",`
-        ${acRequestHeader("Moderación del foro",c.title,"Las publicaciones fijadas aparecen primero. Los cambios de esta demo se guardan en este navegador.")}
-        <div class="ops-tools mod-tools"><label>${acIcon("search",18)}<input type="search" placeholder="Buscar tema, autor o comentario" aria-label="Buscar en el foro"></label><select aria-label="Filtrar temas"><option>Todos los temas</option><option>Fijados</option><option>Sin comentarios</option></select></div>
+        ${acRequestHeader("Moderación del foro",c.title,"Fija avisos importantes y marca como resueltas las consultas atendidas.")}
+        <div class="ops-tools mod-tools"><label>${acIcon("search",18)}<input type="search" placeholder="Buscar tema, autor o comentario" aria-label="Buscar en el foro"></label><select aria-label="Filtrar temas"><option>Todos los temas</option><option>Fijados</option><option>Sin respuesta</option><option>Resueltos</option></select></div>
         <div class="moderate-list"></div><p class="ops-empty" hidden data-no-topic>Sin coincidencias para esta búsqueda.</p>`);
       const list=dialog.querySelector(".moderate-list"),search=dialog.querySelector(".mod-tools input"),filter=dialog.querySelector(".mod-tools select");
       function narrow(){
         let shown=0;
         list.querySelectorAll("article").forEach(row=>{
-          row.hidden=!row.textContent.toLowerCase().includes(search.value.trim().toLowerCase())||(filter.selectedIndex===1&&!row.classList.contains("highlight"))||(filter.selectedIndex===2&&!!row.querySelector("[data-reply]"));
+          row.hidden=!row.textContent.toLowerCase().includes(search.value.trim().toLowerCase())||(filter.selectedIndex===1&&!row.classList.contains("highlight"))||(filter.selectedIndex===2&&!!row.querySelector("[data-reply],.solved")||filter.selectedIndex===3&&!row.querySelector(".solved"));
           if(!row.hidden)shown++;
         });
         dialog.querySelector("[data-no-topic]").hidden=!!shown||!topics.length;
@@ -3887,7 +3917,7 @@ const demoKey="cioratoria-aula-demo-v1",tabKey=firebaseWebKey?"ci-online-v1":"ci
           ${t.pinned?'<span class="pin-label">Publicación fijada</span>':""}
           <h3>${escapeHtml(t.title)}</h3><strong>${escapeHtml(t.author)}</strong> · ${escapeHtml(t.date)}
           <p>${escapeHtml(t.body)}</p>
-          <div class="mod-actions"><button data-pin="${i}">${t.pinned?"Dejar de fijar":"Fijar publicación"}</button><button class="remove" data-remove="${i}">Eliminar publicación</button></div>
+          ${t.resolved?'<span class="solved">✓ Resuelto</span>':""}<div class="mod-actions"><button data-resolve-thread="${i}">${t.resolved?"Reabrir tema":"Marcar como resuelto"}</button><button data-pin="${i}">${t.pinned?"Dejar de fijar":"Fijar publicación"}</button><button class="remove" data-remove="${i}">Eliminar publicación</button></div>
           <h4>Comentarios (${t.replies.length})</h4>
           ${t.replies.map((r,j)=>`<section><strong>${escapeHtml(r.author)}</strong> · ${escapeHtml(r.date)}<p>${escapeHtml(r.body)}</p><button class="remove" data-remove="${i}" data-reply="${j}">Eliminar comentario</button></section>`).join("")||"<p>Aún no hay comentarios.</p>"}
         <details><summary class="lab-link">Responder como equipo</summary>${staffForm(i)}</details></article>`).join("")||'<p>Este foro aún no tiene publicaciones.</p>');narrow();
@@ -3907,6 +3937,7 @@ const demoKey="cioratoria-aula-demo-v1",tabKey=firebaseWebKey?"ci-online-v1":"ci
         list.querySelector('[data-target="'+(key==="new"?0:key)+'"]')?.closest("article")?.scrollIntoView({block:"nearest"});
       };
       list.onclick=event=>{
+        const resolveButton=event.target.closest("[data-resolve-thread]");if(resolveButton&&canModerate()){const topic=topics[resolveButton.dataset.resolveThread];return commit(()=>topic.resolved=!topic.resolved)}
         const b=event.target.closest("[data-pin],[data-remove]");
         if(!b||!canModerate())return;
         if(b.hasAttribute("data-pin")){
@@ -3957,7 +3988,7 @@ const demoKey="cioratoria-aula-demo-v1",tabKey=firebaseWebKey?"ci-online-v1":"ci
         const post=btn.dataset.topicIndex;
         if(post!==undefined){
           const search=box.querySelector("[data-forum-search]");
-          search.value="";search.dispatchEvent(new Event("input"));
+          search.value="";box.querySelector("[data-scope]").click();search.dispatchEvent(new Event("input"));
           const row=box.querySelector('[data-post="'+post+'"]')?.closest("article");
           if(row){row.querySelector("details").open=true;row.scrollIntoView({block:"start"});return}
         }
@@ -3976,23 +4007,42 @@ const demoKey="cioratoria-aula-demo-v1",tabKey=firebaseWebKey?"ci-online-v1":"ci
         unit.open=true;unit.querySelector("textarea")?.focus({preventScroll:true});
         unit.scrollIntoView({block:"center"});
       });
-      function message(m){
-        return `<div class="talk-by ${m.author==="Equipo Cioratoria"?"by-team":""}"><b>${escapeHtml(initials(m.author))}</b><strong>${escapeHtml(m.author)}</strong><small>${escapeHtml(m.date)}</small></div><p class="talk-text">${escapeHtml(m.body)}</p>`;
+      function message(m,heading){
+        return `<div class="talk-by ${m.author==="Equipo Cioratoria"?"by-team":""}"><b>${escapeHtml(initials(m.author))}</b><strong>${escapeHtml(m.author)}</strong><small>${escapeHtml(m.date)}</small></div>${heading?`<div class="class-topic-title"><h3>${escapeHtml(heading)}</h3></div>`:""}<p class="talk-text">${escapeHtml(m.body)}</p>`;
       }
       function composer(i){
         const fresh=i===undefined;
         return `<form data-post="${fresh?"new":i}">${fresh?'<label>Título del tema<input name="subject" maxlength="100" required></label>':""}<label>${fresh?"Mensaje":"Tu respuesta"}<textarea rows="3" name="body" maxlength="1600" required placeholder="Comparte una pregunta o experiencia"></textarea></label><button class="cu-main-button">${fresh?"Publicar tema":"Responder"}</button></form>`;
       }
       function draw(active){
-        box.innerHTML=`<header class="class-forum-head"><div><span class="cu-section-kicker">Aula Cioratoria · Foro del curso</span><h2>${escapeHtml(c.title)}</h2><p>Comparte preguntas y experiencias con tu grupo.</p>${forumStats(c)}<p class="school-forum-help">Tus entregas individuales se revisan por separado.</p></div><button class="cu-main-button" data-new-topic aria-expanded="false">＋ Iniciar conversación</button><label class="forum-search">Buscar en el foro<input type="search" data-forum-search placeholder="Tema, persona o palabra"></label></header>
+        box.innerHTML=`<header class="discussion-top"><div><h2>Foro del curso</h2><p>Pregunta, comparte tu experiencia y responde a tus compañeros.</p></div><button class="cu-main-button" data-new-topic aria-expanded="false">＋ Nuevo tema</button></header>
         <div hidden id="composer">${composer()}</div>
-        ${orderedTopics(topics).map(({t,i},pos)=>`<article class="class-forum-topic ${t.pinned?"highlight":""}" data-forum-topic data-thread="${escapeHtml(JSON.stringify([t.title,t.date,t.author]))}">${t.pinned?'<span class="pin-label">Publicación fijada</span>':""}<div class="class-topic-title"><span class="cu-section-kicker">${t.pinned?"":"Conversación"}</span><h3>${escapeHtml(t.title)}</h3></div>${message(t)}<details ${(active===i)?"open":""}><summary>${t.replies.length?t.replies.length+(t.replies.length===1?" respuesta":" respuestas")+" · Responder":"Responder al tema"}</summary>${t.replies.map(r=>`<div class="reply">${message(r)}</div>`).join("")}${composer(i)}</details></article>`).join("")}`;
-        const search=box.querySelector("[data-forum-search]");
-        search.oninput=()=>{const query=search.value.trim().toLocaleLowerCase("es");box.querySelectorAll("[data-forum-topic]").forEach(topic=>topic.hidden=query&&!topic.textContent.toLocaleLowerCase("es").includes(query))};
-        const empty=document.createElement("p");empty.className="school-thread-empty";
-        empty.textContent=topics.length?"No hay coincidencias en el foro.":"Abre el primer tema para conversar con tu grupo.";
-        empty.hidden=!!topics.length;box.append(empty);
-        search.addEventListener("input",()=>{empty.hidden=!!box.querySelector("[data-forum-topic]:not([hidden])")});
+        <div class="discussion-tools">${["Todos","Fijados","Sin respuesta","Resueltos"].map((label,k)=>`<button type="button" data-scope="${k}" aria-pressed="${k===0}">${label}</button>`).join("")}<input type="search" data-forum-search aria-label="Buscar en el foro" placeholder="Buscar temas, personas o respuestas"></div>
+        <div class="forum-count" role="status"></div>
+        ${orderedTopics(topics).map(({t,i})=>`<article class="class-forum-topic ${t.pinned?"highlight":""}" data-index="${i}" data-forum-topic data-thread="${escapeHtml(JSON.stringify([t.title,t.date,t.author]))}">
+        ${t.pinned?'<span class="pin-label">Fijado</span> ':""}${t.resolved?'<span class="solved">✓ Resuelto</span>':""}
+        ${message(t,t.title)}<details ${active===i?"open":""}><summary>${t.replies.length?t.replies.length+(t.replies.length===1?" respuesta":" respuestas")+" · Ver y responder":"Sé el primero en responder"}</summary>
+        ${t.replies.map((r,j)=>`<div class="reply ${r.author==="Equipo Cioratoria"?"by-staff":""}">${message(r)}<button type="button" class="quote-btn" data-mention="${j}">Responder a ${escapeHtml(r.author)}</button></div>`).join("")}${composer(i)}</details></article>`).join("")}`;
+        const search=box.querySelector("[data-forum-search]"),scopes=box.querySelectorAll("[data-scope]");
+        let scope=0;
+        const clean=x=>String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+        function filterForum(){
+          const q=clean(search.value.trim());let n=0;
+          scopes.forEach((btn,k)=>btn.setAttribute("aria-pressed",String(scope===k)));
+          box.querySelectorAll("[data-forum-topic]").forEach(row=>{
+            const t=topics[row.dataset.index],matches=m=>clean([m.author,m.body].join(" ")).includes(q);
+            const replyMatch=q&&t.replies.some(matches);
+            row.hidden=!([true,t.pinned,!t.replies.length&&!t.resolved,t.resolved][scope]&&(clean(t.title).includes(q)||matches(t)||replyMatch));
+            if(!row.hidden){n++;if(replyMatch)row.querySelector("details").open=true}
+          });
+          box.querySelector(".forum-count").textContent=n?n+(n===1?" conversación":" conversaciones"):topics.length?"Sin coincidencias. Prueba con otro término o elige Todos.":"Abre el primer tema del curso.";
+        }
+        scopes.forEach((btn,k)=>btn.onclick=()=>{scope=k;filterForum()});
+        search.oninput=filterForum;filterForum();
+        box.querySelectorAll("[data-mention]").forEach(btn=>btn.onclick=()=>{
+          const row=btn.closest("article"),field=row.querySelector("textarea"),r=topics[row.dataset.index].replies[btn.dataset.mention];
+          field.setRangeText("@"+r.author+" ",field.selectionStart,field.selectionEnd,"end");field.focus();field.dispatchEvent(new Event("input",{bubbles:true}));
+        });
         const editor=box.querySelector("#composer"),toggle=box.querySelector("[data-new-topic]");
         toggle.onclick=()=>{editor.hidden=!editor.hidden;toggle.textContent=editor.hidden?"＋ Nuevo tema":"Cancelar";toggle.setAttribute("aria-expanded",String(!editor.hidden));if(!editor.hidden)editor.querySelector("input").focus()};
         box.querySelectorAll("form").forEach(form=>form.onsubmit=e=>{
@@ -4001,10 +4051,21 @@ const demoKey="cioratoria-aula-demo-v1",tabKey=firebaseWebKey?"ci-online-v1":"ci
           const data=new FormData(form),body=data.get("body").trim(),title=data.get("subject")?.trim(),fresh=form.dataset.post==="new";
           if(!body||(fresh&&!title))return toast("Completa los campos con texto.");
           const msg={body,own:true,author:state.profile.name,date:new Date().toLocaleString("es-CO",{dateStyle:"short",timeStyle:"short"})};
+          const drafts=new Map();
+          box.querySelectorAll("form").forEach(other=>{
+            if(other===form)return;
+            const key=other.dataset.post;
+            drafts.set(key==="new"?null:topics[key],new FormData(other));
+          });
           const i=Number(form.dataset.post);
           if(fresh)topics.unshift({...msg,title,replies:[]});else topics[i].replies.push(msg);
           try{saveState()}catch{if(fresh)topics.shift();else topics[i].replies.pop();return toast("No hay espacio para guardar el mensaje.")}
-          draw(fresh?0:i);const freshBoard=document.createElement("div");freshBoard.innerHTML=roomBoard(c,progressCount(c),assignedWork([c]));board.replaceChildren(...freshBoard.firstElementChild.childNodes);box.querySelector('[data-post="'+(fresh?0:i)+'"]')?.closest("article")?.scrollIntoView({block:"nearest"});toast(fresh?"Tema publicado en la demo":"Respuesta guardada en la demo");
+          draw(fresh?0:i);
+          box.querySelectorAll("form").forEach(other=>{
+            const key=other.dataset.post,draft=drafts.get(key==="new"?null:topics[key]);
+            if(draft)for(const [name,value] of draft)other.elements.namedItem(name).value=value;
+          });
+          const freshBoard=document.createElement("div");freshBoard.innerHTML=roomBoard(c,progressCount(c),assignedWork([c]));board.replaceChildren(...freshBoard.firstElementChild.childNodes);box.querySelector('[data-post="'+(fresh?0:i)+'"]')?.closest("article")?.scrollIntoView({block:"nearest"});toast(fresh?"Tema publicado":"Respuesta publicada");
         });
       }
       draw();
