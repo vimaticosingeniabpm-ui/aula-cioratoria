@@ -253,16 +253,8 @@
       .table-actions { flex-direction: column; }
       .catalog-foot { align-items: start; flex-direction: column; }
     }
-    @font-face {
-      font-family: "Cioratoria Montserrat";
-      src: url("https://cioratoria.ingenia-bpm-9224.chatgpt.site/assets/fonts/montserrat-latin.woff2") format("woff2");
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "Cioratoria Source Sans";
-      src: url("https://cioratoria.ingenia-bpm-9224.chatgpt.site/assets/fonts/source-sans-3-latin.woff2") format("woff2");
-      font-display: swap;
-    }
+
+
     :root {
       --ink: #102b4c;
       --muted: #58697b;
@@ -2760,6 +2752,140 @@ summary.unit-row,.unit-hand summary{cursor:pointer}
 #talk .f-body{padding:0 12px 12px}#talk .f-body .reply{padding:13px 6px}
 #talk .f-body .reply .talk-text,#talk .f-body .reply .quote-btn{margin-left:0}#talk .reply:after{display:none}
 }
+</style><style id="ci-foundations">
+:root{--ci-font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif;--ci-blue:#154da7;--ci-deep:#102c58;--ci-line:#dae5f2;--ci-shadow:0 5px 20px #173b7210;--ci-round:12px;--cu-head:var(--ci-font);--heading:var(--ci-font);--head:var(--ci-font)}
+html{scroll-padding-top:90px}
+body,.app-shell,dialog{font:400 16px/1.5 var(--ci-font);text-rendering:optimizeLegibility;-webkit-text-size-adjust:100%}
+body :is(button,select,input,textarea,label,a,h1,h2,h3,h4,p,small,strong,summary,legend,span,li,dt,dd),body .desk,body .auth-experience,body .cu-page,body .ac-dialog{font-family:var(--ci-font)!important}
+body :is(h1,h2,h3,h4){text-wrap:balance;font-weight:700!important;letter-spacing:-.025em;line-height:1.23}
+body :is(h1,h2){letter-spacing:-.035em!important}
+body :is(p,li){line-height:1.55}
+body :is(button,a,summary){touch-action:manipulation}
+body button:not(:disabled),body summary{cursor:pointer}
+body :is(button,a,summary,input,select,textarea):focus-visible{outline:3px solid #0089ca!important;outline-offset:3px;box-shadow:0 0 0 3px white}
+body :is(input,select,textarea):not([type=checkbox],[type=radio],[type=file],[type=range],[type=color],[type=hidden]){font-size:16px!important;line-height:1.4;font-weight:450;color:#122d54;min-height:44px}
+body :is(input,textarea)::placeholder{color:#64758c;opacity:1}
+body :is(.ac-input,.auth-input,.profile-block input:not([type=checkbox]),.profile-block textarea,.ops-tools label,.ops-tools select,.ac-control){border-radius:11px;border-color:#bfcee1}
+body :is(button,a){transition:background-color .16s,color .16s,box-shadow .16s,border-color .16s}
+body :is(.cu-main-button,.cu-card-button,.ac-btn,.ops-btn,.learn-btn,.auth-submit,.google-login-btn,.learn-link,.lab-link,.cu-cert-button,.ac-open,.staff-post button,.mod-actions button){border-radius:var(--ci-round)!important;font-weight:650;letter-spacing:0;line-height:1.32;min-height:42px;font-size:15px}
+body :is(.ops-btn.primary,.auth-submit,.person-actions .learn-btn,.staff-post button):not(:disabled){background:var(--ci-blue);color:white;border-color:var(--ci-blue);box-shadow:0 3px 8px #194ea520}
+body :is(.ops-btn.primary,.auth-submit,.person-actions .learn-btn,.staff-post button):not(:disabled):hover{background:#10387f}
+body button:disabled{cursor:not-allowed}
+body :is(.desk-box,.ops-stat,.desk-menu,.ac-person,.cu-card,.profile-block,.class-card,.auth-experience){border-color:var(--ci-line);box-shadow:var(--ci-shadow)}
+body .sidebar,body .account-bar{border-bottom:1px solid var(--ci-line);box-shadow:0 2px 14px #122d5708;background:white}
+body .sidebar{position:sticky;top:0;z-index:32;gap:clamp(16px,2vw,32px);min-height:76px}
+body .sidebar .brand-logo{width:186px;height:49px}
+body .sidebar .nav-list{gap:clamp(15px,2vw,32px);align-items:center;justify-content:flex-end}
+body .sidebar .nav-item{font-size:15px;font-weight:650;line-height:1.4;min-height:44px;display:inline-flex;align-items:center;padding:10px 2px;color:#254471}
+body .sidebar .nav-disabled{font-weight:450;color:#687993;opacity:1}
+body .sidebar .nav-list button.nav-item.active{color:#104fa7;box-shadow:none}
+body .sidebar button.nav-item.active:after{height:3px;background:#00a9dd}
+body .sidebar button.nav-item:hover{color:#006aa5}
+body .sidebar .sidebar-bottom{flex:none;margin:0;display:flex;gap:10px;align-items:center}
+body .sidebar .sidebar-bottom [data-view=auth]{border:0;border-radius:12px;padding:11px 23px;background:#164ba2;color:white;box-shadow:0 3px 9px #103c8425}
+body .sidebar .sidebar-bottom [data-view=auth]:hover{background:#103779}
+body .sidebar .sidebar-bottom [data-view=auth]:after{display:none}
+.ci-menu{display:none}
+.skip-ci{position:fixed;top:-200px;left:12px;background:#143d88;color:white;padding:12px 20px;border-radius:10px;z-index:99}
+.skip-ci:focus{top:10px}
+#ci-main:focus{outline:none}
+body .site-footer{line-height:1.55}
+body .site-footer :is(p,a,.footer-link){font-size:15px}
+body :is(.cu-banner,.ac-banner,.cu-detail-banner,.desk-banner,.discussion-top){border-radius:20px}
+body :is(.cu-banner,.ac-banner,.cu-detail-banner) h1{font-size:clamp(30px,3.7vw,48px);line-height:1.13}
+body .desk .desk-banner h1{font-size:clamp(23px,2.35vw,31px)}
+body :is(.desk-box,.ops,.school,.profile-v2,.ac-dialog) h2{font-size:clamp(18px,1.6vw,22px)}
+body .auth-experience :is(input,.auth-submit,.google-login-btn){min-height:48px}
+body .auth-experience :is(label,p){font-size:15px}
+body .auth-experience small,body .profile-block small{font-size:14px;line-height:1.45}
+body .private-area{background:#f4f7fc}
+body .account-bar>div{min-height:72px;padding-block:10px}
+body .account-bar button{min-height:44px;font-size:15px}
+body .account-bar .account-out{background:#c41838;color:white;border-radius:12px}
+body .account-bar .account-out:hover{background:#a4102c}
+body .desk.ops .team-nav{border-radius:19px;padding:12px;background:white}
+body .desk.ops .team-nav :is(#admin-links,#school-links) button{font-size:15px;min-height:44px;font-weight:550;line-height:1.32;border-radius:11px;gap:10px;text-align:left}
+body .desk.ops .team-nav :is(#admin-links,#school-links) button[aria-current=page]{background:#154da7;color:white;font-weight:700;box-shadow:0 4px 10px #10469125}
+body .desk.ops .team-nav button[aria-current=page] svg{color:white}
+body .desk.ops .team-nav :is(#admin-links,#school-links) button[aria-current=page] b{background:white;color:#174a9d}
+body .desk.ops .team-nav :is(#admin-links,#school-links) small.nav-group{border-radius:8px;margin-top:15px;font-size:11.5px;min-height:32px;font-weight:700;letter-spacing:.07em}
+body .desk.ops .team-nav .ops-toggle{background:#eef5ff;min-height:46px;border:1px solid #d4e5fc;border-radius:11px;padding:9px 12px;text-align:left;font-size:15px}
+body .desk.ops .team-nav .ops-toggle[aria-expanded=true]{background:#123e89;color:white}
+body .profile-v2 .desk-main .person-actions:has(#person-state[data-mode=idle]){display:none}
+body .profile-v2 .desk-main .person-actions{border-radius:16px}
+body .profile-v2 .desk-main .profile-block{border-color:var(--ci-line)}
+body .room-tabs button,body .pref-tabs button{min-height:46px}
+body .study-room .room-tabs{border-radius:14px}
+body .study-room .room-tabs button[aria-pressed=true]{background:#e6f1ff;color:#0d449a;font-weight:700}
+body .ac-dialog{border-radius:22px;box-shadow:0 25px 80px #0e284542}
+body dialog::backdrop{background:#0a204675;backdrop-filter:blur(3px)}
+@media(min-width:1051px){
+body .desk.ops .desk-menu{position:sticky;top:88px;max-height:calc(100dvh - 102px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#c8d7ec transparent}
+}
+@media(max-width:1000px){
+html{scroll-padding-top:78px}
+body .sidebar{min-height:66px;flex-flow:row nowrap;gap:10px;padding:9px clamp(12px,4vw,30px)}
+body .sidebar .brand{flex:1;min-width:0;margin:0;padding:0}
+body .sidebar .brand-logo{width:min(100%,162px);height:40px}
+body .sidebar .sidebar-bottom{gap:8px}
+body .sidebar .sidebar-bottom [data-view=auth]{padding:10px 15px}
+.ci-menu{display:grid;place-items:center;background:#edf4ff;color:#164787;border:0;border-radius:12px;width:44px;height:44px}
+.ci-menu[aria-expanded=true]{background:#123d81;color:white}
+body .sidebar nav#ci-nav{display:none;position:absolute;top:100%;left:0;width:100%;max-height:calc(100dvh - 76px);overflow:auto;background:white;border-top:1px solid #dae4f0;border-radius:0 0 18px 18px;box-shadow:0 14px 24px #102e551f;padding:10px 16px 16px}
+body .sidebar nav#ci-nav.open{display:block}
+body .sidebar:has(#ci-nav.open){box-shadow:0 0 0 100vmax #0a224533}
+body .sidebar .nav-list{display:grid;grid-template-columns:1fr;align-items:stretch;gap:3px}
+body .sidebar .nav-list .nav-item{font-size:16px;padding:12px 15px;border-radius:10px;width:100%;justify-content:flex-start}
+body .sidebar .nav-list .nav-item.active{background:#e8f3ff;box-shadow:inset 3px 0 #1269ca}
+body .sidebar .nav-item.active:after{display:none}
+body .sidebar .nav-list .nav-disabled{font-size:14px;background:#f7f9fc}
+body .sidebar .nav-disabled:after{content:"No disponible";margin-left:auto;font-size:12px}
+}
+@media(max-width:700px){
+body .account-bar>div{min-height:62px;padding:8px 14px;gap:7px}
+body .account-bar .account-trigger,body .account-bar .account-out{min-width:44px;justify-content:center;padding:5px}
+body .account-bar .account-out svg{width:20px;height:20px}
+body .desk.ops .team-nav{padding:8px;border-radius:15px}
+body .desk.ops .team-nav .rail-progress{margin-bottom:6px;padding:9px 12px}
+body .desk.ops .desk-banner{padding:18px;gap:14px;border-radius:16px}
+body .desk.ops .desk-banner h1{font-size:23px}
+body .desk.ops .desk-banner>div>span{font-size:11px;letter-spacing:.08em}
+body .profile-v2 .profile-meter{padding:12px 14px}
+body .profile-v2 .profile-side .ac-person{padding:9px 12px;grid-template-columns:82px minmax(0,1fr)}
+body .profile-v2 .profile-side #person-photo{max-width:74px}
+body .profile-v2 .profile-side .person-meta{padding:2px 4px}
+body .profile-v2 .desk-main .desk-banner{padding:12px 14px;background:#11356f;gap:8px}
+body .profile-v2 .desk-main .desk-banner h1{font-size:19px}
+body .profile-v2 .desk-main .desk-banner>div>span{display:none}
+body .profile-v2 .desk-main .desk-banner #public-preview{min-height:40px;font-size:13px;padding:8px 10px}
+body .profile-meter progress{margin:6px 0}
+body .profile-meter #meter-summary{margin:2px 0}
+body .profile-meter #meter-links>div{margin-top:5px;padding-top:6px}
+body .profile-v2 .profile-side>.learn-link{justify-content:flex-start;background:transparent;padding:3px;border:none;min-height:32px}
+body .profile-v2 .profile-side{gap:8px}
+body .profile-v2 .profile-side .profile-meter small{margin:0}
+body .profile-v2 .profile-side .profile-meter h3{font-size:16px}
+body .profile-v2 .profile-side .profile-meter #meter-links strong{display:none}
+body .profile-v2 .profile-side .profile-meter #meter-links button{min-height:38px}
+body .profile-v2 .profile-side .profile-meter #meter-links>div{flex:1 1 115px}
+body .profile-v2 .desk-main .person-actions{position:static}
+body .profile-v2 .profile-meter small{font-size:13px}
+body .profile-v2 .profile-meter[data-full=true] small{display:none}
+body .desk .ops-btn,body .ac-dialog .ops-btn,body .ac-btn,body .cu-main-button{min-height:44px;font-size:14px;padding:10px 13px}
+body .study-room .room-tabs button{font-size:14px;padding-inline:3px}
+body .study-room .room-tabs{scroll-margin-top:6px}
+body .auth-experience{margin-top:0}
+body .ac-dialog{border-radius:17px}
+body .ac-dialog :is(button,input,textarea,select){max-width:100%}
+body .cu-banner h1,body .ac-banner h1{font-size:clamp(27px,7.6vw,34px)}
+body .site-footer :is(a,.footer-link){min-height:40px}
+}
+@media(max-width:380px){
+body .sidebar .sidebar-bottom [data-view=auth]{font-size:14px;padding:10px 12px}
+body .study-room .room-tabs button{font-size:13px}
+body .desk.ops .team-nav :is(#admin-links,#school-links) small.nav-group{letter-spacing:.035em}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition:none!important}}
 </style></head>
 <body>
   <div id="app"></div>
@@ -3076,6 +3202,23 @@ const demoKey="cioratoria-aula-demo-v1",tabKey=firebaseWebKey?"ci-online-v1":"ci
     function navItem(view, icon, title) {
       return `<button class="nav-item ${state.activeView === view || (view === "catalog" && state.activeView === "courseDetail") ? "active" : ""}" data-view="${view}"><span class="nav-icon">${icon}</span><span>${title}</span></button>`;
     }
+    function setPublicMenu(open){
+      const btn=document.querySelector(".ci-menu"),nav=document.getElementById("ci-nav");
+      if(!btn||!nav)return;
+      nav.classList.toggle("open",open);
+      btn.setAttribute("aria-expanded",String(open));
+      btn.setAttribute("aria-label",open?"Cerrar menú":"Abrir menú");
+      btn.querySelector("path").setAttribute("d",open?"M6 6l12 12M6 18L18 6":"M4 6h16M4 12h16M4 18h16");
+      if(open)nav.querySelector("button")?.focus({preventScroll:true});
+    }
+    document.addEventListener("keydown",e=>{
+      const btn=document.querySelector(".ci-menu[aria-expanded=true]");
+      if(btn&&e.key==="Escape"){setPublicMenu(false);btn.focus()}
+    });
+    document.addEventListener("click",e=>{
+      if(!e.target.closest(".sidebar")&&document.querySelector(".ci-menu[aria-expanded=true]"))setPublicMenu(false);
+    });
+    matchMedia("(max-width:1000px)").addEventListener("change",()=>setPublicMenu(false));
     function shell(content) {
       if(state.authenticated){
         const admin=state.role==="admin";
@@ -3090,16 +3233,16 @@ const demoKey="cioratoria-aula-demo-v1",tabKey=firebaseWebKey?"ci-online-v1":"ci
       return `<div class="app-shell">
         <aside class="sidebar">
           <div class="brand" aria-label="Cioratoria"><img class="brand-logo" src="cioratoria-logo-mejorado.png" alt="Cioratoria · Círculo Internacional"></div>
-          <nav aria-label="Navegación del aula"><div class="nav-list">
+          <nav id="ci-nav" aria-label="Navegación principal"><div class="nav-list">
             <span class="nav-item nav-disabled" aria-disabled="true">Inicio</span>
             ${navItem("catalog", "▤", "Cursos")}
             <span class="nav-item nav-disabled" aria-disabled="true">Eventos</span>
             ${navItem("accreditation", "✦", "Acreditación")}
             <span class="nav-item nav-disabled" aria-disabled="true">Nosotros</span>
             <span class="nav-item nav-disabled" aria-disabled="true">Contacto</span>
-            ${state.authenticated?"":navItem("auth", "↗", "Ingresar")}
+            
           </div></nav>
-          <div class="sidebar-bottom">${state.authenticated&&state.role==="learner"?'<button class="student-home" data-learn="overview">Mi aula</button>':""}${state.authenticated ? `<button class="account-trigger" data-view="profile" title="Abrir perfil" aria-label="Abrir perfil">${avatarMarkup()}<span aria-hidden="true">⌄</span></button>` : ""}</div>
+          <div class="sidebar-bottom">${navItem("auth","↗","Ingresar")}<button type="button" class="ci-menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="ci-nav"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
         </aside>
         <main class="main">
           <div class="content">${content}</div>
@@ -3140,7 +3283,11 @@ const demoKey="cioratoria-aula-demo-v1",tabKey=firebaseWebKey?"ci-online-v1":"ci
         page = reminder + renderAuth();
       }
       else page = renderHome();
-      document.getElementById("app").innerHTML = shell(page);
+      document.getElementById("app").innerHTML = '<a class="skip-ci" href="#ci-main">Ir al contenido</a>'+shell(page);
+      const main=document.querySelector("#app main");main.id="ci-main";main.tabIndex=-1;
+      const menu=document.querySelector(".ci-menu");
+      if(menu)menu.onclick=()=>setPublicMenu(menu.getAttribute("aria-expanded")!=="true");
+      document.querySelector(".sidebar .nav-item.active")?.setAttribute("aria-current","page");
       bindEvents();rememberTab();
     }
     let learnerTab=state.learnerTab||"overview";
@@ -3407,7 +3554,7 @@ const demoKey="cioratoria-aula-demo-v1",tabKey=firebaseWebKey?"ci-online-v1":"ci
       const guide=`<div class="guide-intro">
         <div><h2>¿Qué es la acreditación de orador?</h2>
         <p>Es el reconocimiento que otorga Cioratoria tras revisar tu trayectoria y evaluar cómo te comunicas ante un público. Puedes solicitarlo si ya has impartido charlas, talleres o conferencias.</p></div>
-        <figure>${mark()}<figcaption>Ejemplo del sello que recibe un perfil acreditado</figcaption></figure>
+        <figure>${mark()}</figure>
       </div>
       <h3>¿Para qué te sirve?</h3>
       <div class="guide-benefits">
@@ -4314,7 +4461,7 @@ const demoKey="cioratoria-aula-demo-v1",tabKey=firebaseWebKey?"ci-online-v1":"ci
             <progress max="100" value="0" aria-label="Perfil completado"></progress>
             <p id="meter-summary" role="status"></p>
             <div id="meter-links"></div>
-            <small>Los datos opcionales suman al porcentaje, pero puedes guardar sin completarlos.</small>
+            <small>Puedes guardar sin completar los datos opcionales.</small>
           </section>
           <button type="button" class="learn-link" ${admin?'data-view="admin"':'data-learn="overview"'}>${acIcon("back",16)} ${admin?"Volver al panel":"Volver a mi aula"}</button>
         </aside>
