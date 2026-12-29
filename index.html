@@ -2464,6 +2464,28 @@ summary.unit-row,.unit-hand summary{cursor:pointer}
 .study-room #talk .class-forum-head{margin-top:0;background:white}
 @media(max-width:720px){.room-board{grid-template-columns:minmax(0,1fr)}.board-next{grid-template-columns:repeat(2,minmax(0,1fr))}.board-card{padding:16px}.study-room .room-tabs button{padding:14px 2px;font-size:14px}.study-room .room-tabs svg{display:none}.room-title .school-progress{max-width:100%}}
 @media(max-width:480px){.board-next{grid-template-columns:1fr;gap:10px}.board-next .board-card+div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding-block:10px}.board-next .board-card+div span{display:none}.board-next .board-card+div p{font-size:14px;margin:0}.study-room .room-tabs button{font-size:13px;letter-spacing:-.02em}.board-by{flex-wrap:wrap}.board-by strong{font-size:14px}}
+
+.school .desk-box.ac-guide{display:block;background:linear-gradient(155deg,#eef8ff,white 46%);padding:clamp(17px,2vw,28px);container-type:inline-size}
+.ac-guide .guide-intro{display:grid;grid-template-columns:minmax(0,1fr) 28%;align-items:center;gap:24px}
+.school .ac-guide h2{font-size:clamp(21px,2vw,26px);line-height:1.24;letter-spacing:-.025em;margin:0;color:#112e63}
+.school .ac-guide p,.ac-guide ol{margin:8px 0 0;color:#40597b;font-size:16px;line-height:1.5}
+.ac-guide figure{margin:0;text-align:center}
+.ac-guide .custom-mark{display:block;width:100%;max-height:75px;object-fit:contain}
+.ac-guide figcaption{font-size:13px;line-height:1.35;color:#526985}
+.school .ac-guide h3{margin:22px 0 12px;font-size:18px;color:#142f5d}
+.guide-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:17px}
+.guide-benefits>div{padding:16px;border-radius:14px;background:#edf5ff;color:#14519e}
+.guide-benefits>div:nth-child(2){background:#eaf9f6;color:#09665f}
+.guide-benefits>div:last-child{background:#f3efff;color:#573795}
+.guide-benefits svg{display:block;margin-bottom:9px}
+.guide-benefits strong{font-size:16px;line-height:1.3}
+.school .guide-benefits p{font-size:15px;margin:6px 0 0}
+.ac-guide details{border-top:1px solid #dce7f4;padding:13px 0}
+.ac-guide summary{cursor:pointer;color:#174986;font-weight:650;line-height:1.4}
+.ac-guide ol{padding-left:22px}
+.ac-guide li+li{margin-top:6px}
+.ac-guide>summary+.guide-intro{margin-top:20px}
+@container(max-width:640px){.guide-benefits,.ac-guide .guide-intro{grid-template-columns:1fr;gap:10px}.ac-guide figure{max-width:205px;margin:6px auto}.guide-benefits>div{display:grid;grid-template-columns:22px 1fr;column-gap:10px;padding:13px}.guide-benefits p{grid-column:2}.guide-benefits svg{margin:0}}
 </style>
 </head>
 <body>
@@ -3071,6 +3093,27 @@ document.querySelector('.auth-forgot').hidden=!login;
         <div class="ac-form-actions"><button class="ac-btn ac-secondary" data-ac-close>Cerrar</button><button class="ac-btn" data-print>Imprimir o guardar PDF</button></div>`);
       d.querySelector("[data-print]").onclick=()=>window.print();
     }
+    function accreditationGuide(compact=false){
+      const guide=`<div class="guide-intro">
+        <div><h2>¿Qué es la acreditación de orador?</h2>
+        <p>Es el reconocimiento que otorga Cioratoria tras revisar tu trayectoria y evaluar cómo te comunicas ante un público. Puedes solicitarlo si ya has impartido charlas, talleres o conferencias.</p></div>
+        <figure>${mark()}<figcaption>Ejemplo del sello que recibe un perfil acreditado</figcaption></figure>
+      </div>
+      <h3>¿Para qué te sirve?</h3>
+      <div class="guide-benefits">
+        <div>${acIcon("award",20)}<strong>Respaldar tu experiencia</strong><p>Recibes un sello y un código de acreditación que identifican tu perfil de orador.</p></div>
+        <div>${acIcon("chart",20)}<strong>Mostrar tus fortalezas</strong><p>Tu perfil reúne las calificaciones, habilidades y logros que el equipo te asigna.</p></div>
+        <div>${acIcon("mic",20)}<strong>Recibir solicitudes</strong><p>Si tu ficha aparece en el directorio, los organizadores pueden solicitar una conferencia por WhatsApp.</p></div>
+      </div>
+      <details><summary>¿Cómo se evalúa mi solicitud?</summary><ol>
+        <li>Envía tu hoja de vida, describe tus participaciones y comparte un video o solicita una entrevista virtual.</li>
+        <li>El equipo verifica manualmente tu identidad y el pago. Después revisa tu trayectoria y evalúa tu video o entrevista.</li>
+        <li>Consulta aquí la decisión o las correcciones que te pidan. Completar los cuatro requisitos permite pasar a la decisión final.</li>
+      </ol></details>
+      <details><summary>¿Es lo mismo que un certificado de curso?</summary><p>Un certificado acredita que completaste un curso. La acreditación de orador respalda tu experiencia ante el público y requiere una solicitud independiente.</p></details>
+      <details><summary>¿Mi perfil se publica automáticamente?</summary><p>No. El equipo debe completar tu evaluación y habilitar tu ficha. En «Mi perfil», activa «Acreditación y habilidades» para permitir que aparezca en el directorio. Allí también decides si compartes tu semblanza, temas y eventos.</p></details>`;
+      return compact?`<details class="desk-box ac-guide"><summary>Acerca de la acreditación y el directorio</summary>${guide}</details>`:`<section class="desk-box ac-guide">${guide}</section>`;
+    }
     function personalAccreditation(){
       const a=acOwnRequest(),own=state.approvedSpeakers.find(p=>p.own);
       if(own&&state.accreditationRequest==="Acreditada"){
@@ -3083,7 +3126,7 @@ document.querySelector('.auth-forgot').hidden=!login;
             <p>${escapeHtml([own.accreditationId||"CI-DEMO-004",own.decision?.date||state.acApproved?.approvedAt].filter(Boolean).join(" · "))}</p>
             ${card?`<p>${escapeHtml([card.role,card.city].filter(Boolean).join(" · "))}</p>`:""}
             <p>${escapeHtml(visibility)}</p><div class="ops-actions">${listed?schoolButton("Ver ficha pública",`data-demo-speaker="${escapeHtml(own.id)}"`,"eye","primary"):""}${schoolButton("Ver acreditación",'data-action="show-accreditation-form"',"award")}</div></div></section>
-          <section class="desk-box school-chart">${renderRatingPanel(state.speakerScores[own.id]||state.profile.ratings,true)}</section><section class="desk-box school-badges">${badgeShelf(own.id)}</section>`;
+          <section class="desk-box school-chart">${renderRatingPanel(state.speakerScores[own.id]||state.profile.ratings,true)}</section><section class="desk-box school-badges">${badgeShelf(own.id)}</section>${accreditationGuide(true)}`;
       }
       const identity=myIdentity();
       const checks=a?requirements(a):[
@@ -3095,8 +3138,8 @@ document.querySelector('.auth-forgot').hidden=!login;
       const count=checks.filter(r=>r.status===confirmed).length;
       const needs=a&&[needsInfo,notApproved].includes(a.status);
       const headline=!a?"Prepara tu solicitud":needs?"Revisa las observaciones":count===4?"En espera de la decisión final":"Seguimiento de tu solicitud";
-      const caption=!a?"Cioratoria revisa tu experiencia como orador. Esta acreditación es independiente de los certificados de los cursos.":needs?"Actualiza la información señalada y vuelve a enviar tu solicitud.":count===4?"El equipo ya verificó los cuatro requisitos. Aquí aparecerá su decisión.":"El equipo comprueba tu identidad y el pago antes de evaluar tu trayectoria y experiencia.";
-      return `<section class="desk-box school-case"><div class="ops-next">${pill(a?.status||"Sin iniciar",needs?"red":"blue")}<span class="school-context">${a?.date?"Solicitud del "+escapeHtml(a.date):"Para oradores"}</span></div>
+      const caption=!a?"Empieza con tu hoja de vida y elige entre video o entrevista. Aquí podrás seguir la revisión de los cuatro requisitos.":needs?"Actualiza la información señalada y vuelve a enviar tu solicitud.":count===4?"El equipo ya verificó los cuatro requisitos. Aquí aparecerá su decisión.":"El equipo comprueba tu identidad y el pago antes de evaluar tu trayectoria y experiencia.";
+      return `${a?"":accreditationGuide()}<section class="desk-box school-case"><div class="ops-next">${pill(a?.status||"Sin iniciar",needs?"red":"blue")}<span class="school-context">${a?.date?"Solicitud del "+escapeHtml(a.date):"Para oradores"}</span></div>
         <h2>${headline}</h2><p>${caption}</p>
         <div class="school-progress"><div><strong>${count} de 4 requisitos validados</strong><span>${count*25}%</span></div><div class="ops-track"><i style="width:${count*25}%"></i></div></div>
         ${checks.map((r,index)=>{
@@ -3106,7 +3149,7 @@ document.querySelector('.auth-forgot').hidden=!login;
           return studentLine(done?"check":r.icon,r.title,detail,pill(label,done?"green":issue?"red":!a?"blue":"amber"),issue?"urgent":done?"success":"");
         }).join("")}
         ${needs&&a.feedback&&!checks.some(r=>isIssue(r.record))?textCell("Comentario del equipo",a.feedback):""}
-        <div class="ops-final">${schoolButton(!a?"Solicitar acreditación":needs?"Corregir y reenviar":"Ver solicitud enviada",'data-action="show-accreditation-form"',"file","primary")}</div></section>`;
+        <div class="ops-final">${schoolButton(!a?"Solicitar acreditación":needs?"Corregir y reenviar":"Ver solicitud enviada",'data-action="show-accreditation-form"',"file","primary")}</div></section>${a?accreditationGuide(true):""}`;
     }
     function learnerEvents(){return sortedEvents().filter(e=>e.forStudents===true)}
     function studentAgenda(){
