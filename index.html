@@ -2233,47 +2233,47 @@
 .signup-extra small{color:#486486;font-size:13px;line-height:1.45}
  
 /* Navegación del equipo */
-.desk.ops:has(#admin-links){--rail:274px}
+.desk.ops:has(.team-nav){--rail:274px}
 .desk.ops .team-nav{padding:11px;border-radius:21px;box-shadow:0 8px 28px #102e600c}
 .team-nav .desk-brand{background:linear-gradient(115deg,#102755,#154c9b 74%,#087da9);border:0;border-radius:14px;padding:16px 14px;margin-bottom:8px}
 .team-nav .desk-brand strong{font:700 16px/1.3 var(--head);color:white}
 .team-nav .desk-brand div>span{font-size:13px;margin-top:2px}
 .team-nav .desk-brand .avatar{box-shadow:0 0 0 4px #ffffff24}
 .team-nav .desk-brand .ac-waves{opacity:.12}
-.team-nav #admin-links small{display:flex;align-items:center;gap:10px;font:750 11px/1.35 var(--head);letter-spacing:.09em;color:#526b90;padding:15px 10px 6px}
-.team-nav #admin-links small:after{content:"";flex:1;height:1px;background:#dee9f6}
-.team-nav #admin-links button{border:0;gap:11px;padding:9px 12px;min-height:43px;line-height:1.32;font-size:14.5px;color:#284367;border-radius:11px;transition:background .15s}
-.team-nav #admin-links button svg{flex:none;color:#3c66a1}
-.team-nav #admin-links button:hover{background:#edf5ff;color:#104897}
-.team-nav #admin-links button[aria-current=page]{color:white;background:linear-gradient(110deg,#123a83,#1565be);box-shadow:0 3px 8px #15479624;font-weight:700}
-.team-nav #admin-links button[aria-current=page] svg{color:white}
-.team-nav #admin-links b{margin-left:auto;min-width:23px;padding:3px 6px;text-align:center;border-radius:8px;background:#e1efff;color:#124da3;font:700 12px/1.4 var(--head)}
-.team-nav #admin-links [aria-current=page] b{background:white}
-.team-nav #admin-links button.desk-exit{margin-top:12px;color:#aa2444;background:#fff5f6}
-.team-nav #admin-links button.desk-exit svg{color:inherit}
-.team-nav #admin-links button.desk-exit:hover{background:#ffe6eb}
+.team-nav :is(#admin-links,#school-links) small{display:flex;align-items:center;gap:10px;font:750 11px/1.35 var(--head);letter-spacing:.09em;color:#526b90;padding:15px 10px 6px}
+.team-nav :is(#admin-links,#school-links) small:after{content:"";flex:1;height:1px;background:#dee9f6}
+.team-nav :is(#admin-links,#school-links) button{border:0;gap:11px;padding:9px 12px;min-height:43px;line-height:1.32;font-size:14.5px;color:#284367;border-radius:11px;transition:background .15s}
+.team-nav :is(#admin-links,#school-links) button svg{flex:none;color:#3c66a1}
+.team-nav :is(#admin-links,#school-links) button:hover{background:#edf5ff;color:#104897}
+.team-nav :is(#admin-links,#school-links) button[aria-current=page]{color:white;background:linear-gradient(110deg,#123a83,#1565be);box-shadow:0 3px 8px #15479624;font-weight:700}
+.team-nav :is(#admin-links,#school-links) button[aria-current=page] svg{color:white}
+.team-nav :is(#admin-links,#school-links) b{margin-left:auto;min-width:23px;padding:3px 6px;text-align:center;border-radius:8px;background:#e1efff;color:#124da3;font:700 12px/1.4 var(--head)}
+.team-nav :is(#admin-links,#school-links) [aria-current=page] b{background:white}
+.team-nav :is(#admin-links,#school-links) button.desk-exit{margin-top:12px;color:#aa2444;background:#fff5f6}
+.team-nav :is(#admin-links,#school-links) button.desk-exit svg{color:inherit}
+.team-nav :is(#admin-links,#school-links) button.desk-exit:hover{background:#ffe6eb}
 .team-nav button:focus-visible{outline:3px solid #00a7d5;outline-offset:1px}
 @media(max-width:1050px){
 .desk.ops .team-nav{padding:7px}
-.team-nav #admin-links button{min-height:46px}
+.team-nav :is(#admin-links,#school-links) button{min-height:46px}
 .desk.ops .team-nav .ops-toggle{background:#f0f6ff;color:#123e83;padding:12px;text-align:left;font-size:14px}
 .team-nav .ops-toggle svg{flex:none}
 .team-nav .ops-toggle svg:last-child{margin-left:auto}
 .team-nav .ops-toggle[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
 }
 
-.team-nav #admin-links small.nav-group{
+.team-nav :is(#admin-links,#school-links) small.nav-group{
  display:flex;align-items:center;gap:9px;margin:12px 0 4px;padding:9px 11px;
  font:750 11.5px/1.35 var(--head);letter-spacing:.065em;border-radius:9px;
  color:var(--group-ink);background:var(--group-bg);border-left:3px solid var(--group-line)
 }
-.team-nav #admin-links small.nav-group:after{content:none}
-.team-nav #admin-links .nav-group svg{flex:none;color:inherit}
+.team-nav :is(#admin-links,#school-links) small.nav-group:after{content:none}
+.team-nav :is(#admin-links,#school-links) .nav-group svg{flex:none;color:inherit}
 .nav-enroll{--group-ink:#144999;--group-bg:#e7f1ff;--group-line:#3279dd}
 .nav-reviews{--group-ink:#006359;--group-bg:#def7f1;--group-line:#0b9a8a}
 .nav-agenda{--group-ink:#603497;--group-bg:#f1ebff;--group-line:#9060d8}
 .nav-dimensions{--group-ink:#344963;--group-bg:#edf1f7;--group-line:#71859e}
-@media(max-width:350px){.team-nav #admin-links small.nav-group{letter-spacing:.025em;font-size:11px}}
+@media(max-width:350px){.team-nav :is(#admin-links,#school-links) small.nav-group{letter-spacing:.025em;font-size:11px}}
 
 .profile-v2 .desk-main,.profile-v2 .profile-side{gap:16px;align-content:start}
 .profile-v2 .desk-banner{padding:24px;border-radius:20px}
@@ -2714,12 +2714,14 @@ document.querySelector('.auth-forgot').hidden=!login;
       }
       return items;
     }
-    function schoolMenu(){
-      return `<nav class="desk-menu" aria-label="Mi aula">
+    function schoolStats(list,work){return [["courses",list.length,"Mis cursos","book"],["work",work.filter(w=>!w.answer).length,"Por entregar","file","Por entregar"],["certs",state.certificates.length,"Certificados","medal"],["events",learnerEvents().filter(e=>eventStage(e)==="Próximos").length,"Próximos eventos","calendar","Próximos"]]}
+    function schoolMenu(list,work){
+      const counts=Object.fromEntries(schoolStats(list,work).map(([tab,n,label])=>[tab,n?`<b title="${label}" aria-label="${label}: ${n}">${n}</b>`:""]));
+      return `<nav class="desk-menu team-nav" aria-label="Mi aula">
         <button class="school-account" data-view="profile" aria-label="Editar mi perfil">${userIdentity()}</button>
         <button class="ops-toggle" aria-expanded="false" aria-controls="school-links">${acIcon("home",18)} Mi aula · ${learnerSections[learnerTab][0]}${acIcon("down",18)}</button>
         <div id="school-links">${Object.entries(learnerSections).map(([k,[title,icon]])=>`
-          ${studentGroups[k]?`<small>${studentGroups[k]}</small>`:""}<button data-learn="${k}" aria-current="${k===learnerTab?"page":"false"}">${acIcon(icon,19)}<span>${title}</span></button>`).join("")}
+          ${studentGroups[k]?`<small class="nav-group nav-${({courses:"enroll",accreditation:"reviews",events:"agenda"})[k]}">${acIcon(({courses:"book",accreditation:"award",events:"calendar"})[k],17)}${studentGroups[k]}</small>`:""}<button data-learn="${k}" aria-current="${k===learnerTab?"page":"false"}">${acIcon(icon,19)}<span>${title}</span>${counts[k]||""}</button>`).join("")}
           <button class="desk-exit" data-action="logout">${acIcon("exit",19)}Cerrar sesión</button></div></nav>`;
     }
     function studentHeading(title,accessory=""){
@@ -2779,7 +2781,7 @@ document.querySelector('.auth-forgot').hidden=!login;
     function studentOverview(list,work){
       const available=list.filter(c=>enabledCourse(c)&&courseProgress(c)<100);
       const resume=available.find(c=>c.id===state.lastCourseId)||available.find(c=>courseProgress(c)>0)||available[0];
-      const stats=[["courses",list.length,"Mis cursos","book"],["work",work.filter(w=>!w.answer).length,"Por entregar","file","Por entregar"],["certs",state.certificates.length,"Certificados","medal"],["events",learnerEvents().filter(e=>eventStage(e)==="Próximos").length,"Próximos eventos","calendar","Próximos"]];
+      const stats=schoolStats(list,work);
       const lead=resume?`<section class="desk-box school-focus">
         <div class="school-feature">${acWaves(true)}<div><span>${courseProgress(resume)?"Continúa aprendiendo":"Tu próxima lección"}</span><h2>${escapeHtml(resume.title)}</h2></div><div class="school-mic">${acIcon("mic",37)}</div></div>
         <div class="school-focus-body">${textCell("Lección "+(progressCount(resume)+1),resume.lessons[progressCount(resume)])}${learningProgress(resume)}
@@ -2950,7 +2952,7 @@ document.querySelector('.auth-forgot').hidden=!login;
       const pages={overview:()=>studentOverview(list,work),courses:()=>studentCourses(list),explore:()=>renderCatalog(),work:()=>studentWork(work),certs:()=>studentCertificates(list),accreditation:personalAccreditation,events:studentAgenda};
       const heading=learnerTab==="overview"?"Hola, "+(state.profile.name.trim().split(/\s+/)[0]||"estudiante"):learnerSections[learnerTab][0];
       const link=["overview","courses"].includes(learnerTab)?schoolButton("Explorar cursos",'data-view="catalog"',"book"):learnerTab==="accreditation"?schoolButton("Mi perfil",'data-view="profile"',"people"):learnerTab==="events"?visitSchool("overview","Volver al resumen","home"):visitSchool("courses","Ver mis cursos","book");
-      return `<div class="desk ops school">${schoolMenu()}<div class="desk-main">
+      return `<div class="desk ops school">${schoolMenu(list,work)}<div class="desk-main">
         <header class="desk-banner">${acWaves()}<div><span>Cioratoria · Mi aula</span><h1>${escapeHtml(heading)}</h1></div>${link}</header>
         ${pages[learnerTab]()}<p class="desk-foot">Demostración · Los datos se comparten entre las pestañas de este navegador.</p></div></div>`;
     }
