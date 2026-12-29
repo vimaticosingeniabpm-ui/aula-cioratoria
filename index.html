@@ -2518,6 +2518,29 @@ summary.unit-row,.unit-hand summary{cursor:pointer}
 .profile-v2 .profile-side{gap:10px}
 }
 @media(max-width:510px){.pref-tabs button{font-size:13px;gap:4px;padding:5px 1px;flex-direction:column}.profile-v2 .person-actions #person-state{flex-basis:100%}.profile-v2 .desk-main .person-actions{padding:14px}.profile-v2 .profile-side .person-meta h2{font-size:18px}}
+
+.profile-v2 .desk-main .profile-block{font-family:"Segoe UI",Arial,sans-serif;color:#10264c}
+.profile-v2 .desk-main .profile-block label{font:700 16px/1.4 "Segoe UI",Arial,sans-serif;color:#10264c;gap:8px;align-content:start;margin-top:21px}
+.profile-v2 .profile-pair{align-items:start;gap:0 22px}
+.profile-v2 .desk-main .profile-block :is(.ac-input,input[type=tel]){font:500 16px/1.55 "Segoe UI",Arial,sans-serif;color:#10284d;background:#fff;min-height:50px;border:1.5px solid #93abc8;padding:12px 14px;box-shadow:inset 0 1px 3px #16345a08}
+.profile-v2 .desk-main .profile-block :is(input,textarea)::placeholder{color:#556985;opacity:1;font-weight:400}
+.profile-v2 .desk-main .profile-block :is(input,textarea,select):focus{outline:3px solid #d9ebff;border-color:#185cab}
+.profile-v2 .desk-main .profile-block :is(input,textarea)[aria-invalid=true]{background:#fff7f7;border-color:#b83143}
+.profile-v2 .field-result,.profile-v2 .desk-main .profile-block p.profile-note,.profile-v2 .scope-line small{font:500 14px/1.5 "Segoe UI",Arial,sans-serif;color:#415774}
+.profile-v2 .field-result[data-mode=filled],.profile-v2 #person-state[data-mode=saved]{color:#086647;font-weight:650}
+.profile-v2 .field-result[data-mode=error],.profile-v2 #person-state[data-mode=error]{color:#a71f34;font-weight:700}
+.profile-v2 .desk-main .profile-block p.profile-note{padding:12px 14px;background:#eef5fc;border-radius:11px;color:#284365;margin-top:20px}
+.profile-v2 .pref-tabs button[data-mark=error]:after{content:"!";background:#b42338;color:#fff;border-radius:50%;width:18px;line-height:18px}
+.profile-v2 .pref-tabs button[data-mark=edited]:after{content:"";background:#b65e00;width:8px;height:8px;border-radius:50%}
+.profile-v2 .desk-main .person-actions{position:sticky;bottom:10px;z-index:4;gap:14px;padding:16px 20px;background:white;border:1px solid #bed2eb;box-shadow:0 5px 22px #14366417}
+.profile-v2 .person-actions #person-state{font:600 15px/1.4 "Segoe UI",Arial,sans-serif;color:#334b69}
+.profile-v2 .person-actions #person-state[data-mode=edited]{color:#904800}
+.profile-v2 .person-actions .learn-btn{min-height:46px;font:700 16px "Segoe UI",Arial,sans-serif;background:#114baa}
+.profile-v2 .person-actions .learn-btn:hover{background:#0c367d}
+.profile-v2 .person-actions .learn-btn:disabled{background:#e5ecf5;color:#455a76;opacity:1;cursor:default}
+.profile-v2 #discard-profile{font-size:15px;font-weight:650}
+.profile-v2 .profile-block :is(input,textarea,select){scroll-margin-bottom:180px}
+@media(max-width:580px){.profile-v2 .desk-main .person-actions{padding:12px;gap:8px;bottom:4px}.profile-v2 #discard-profile{flex:1;font-size:14px}.profile-v2 .person-actions .learn-btn{flex:1 1 135px;padding:10px;font-size:15px}.profile-v2 .person-actions #person-state{flex-basis:100%}.profile-v2 .pref-tabs button{position:relative}.profile-v2 .pref-tabs button:after{position:absolute;top:4px;right:4px}}
 </style>
 </head>
 <body>
@@ -3921,8 +3944,8 @@ document.querySelector('.auth-forgot').hidden=!login;
         <div class="desk-main"><header class="desk-banner">${acWaves()}<div><span>CIORATORIA · ${admin?"ADMINISTRACIÓN":"MI AULA"}</span><h1>${admin?"Mi perfil administrativo":"Mi perfil de orador"}</h1></div>${admin?'':`<button type="button" id="public-preview">Vista previa pública</button>`}</header>
         <nav class="pref-tabs" aria-label="Configuración del perfil">${(admin?[["account","Cuenta","people"],["prefs","Preferencias","settings"]]:[["account","Cuenta","people"],["career","Trayectoria","mic"],["privacy","Visibilidad","eye"]]).map(([id,title,icon])=>`<button type="button" data-pref="${id}" aria-controls="pref-${id}" aria-pressed="${id==="account"}">${acIcon(icon,18)}${title}</button>`).join("")}</nav>
         <section id="pref-account" class="desk-box profile-block"><h2>${acIcon("people",20)} Datos de cuenta</h2>
-        <div class="profile-pair"><label>Nombre para mostrar<input class="ac-input" name="name" required maxlength="100" value="${escapeHtml(p.name)}"></label>
-        ${registrationDetails(p)}</div><p class="profile-note">${admin?"El nombre y la foto se muestran en tu panel. El foro conserva la firma del equipo.":"Tu nombre y foto identifican tu perfil público. El celular es privado."}</p></section>
+        <div class="profile-pair"><label>Nombre para mostrar *<input class="ac-input" name="name" required maxlength="100" value="${escapeHtml(p.name)}"></label>
+        ${registrationDetails(p).replace("Celular con indicativo internacional","Celular con indicativo")}</div><p class="profile-note">${admin?"El nombre y la foto se muestran en tu panel. El foro conserva la firma del equipo.":"Tu nombre y foto identifican tu perfil público. El celular es privado."}</p></section>
         ${admin?`<section hidden id="pref-prefs" class="desk-box profile-block"><h2>${acIcon("settings",20)} Preferencias del panel</h2>
         <label>Cargo en el equipo<input class="ac-input" name="position" maxlength="65" value="${escapeHtml(p.position)}"></label>
         <label>Sección al iniciar sesión<select class="ac-input" name="landing">${Object.entries(sections).map(([k,[title]])=>`<option value="${k}" ${state.firstScreen===k?"selected":""}>${title}</option>`).join("")}</select></label>
@@ -3931,7 +3954,7 @@ document.querySelector('.auth-forgot').hidden=!login;
         <label>Semblanza<textarea class="ac-input" rows="4" name="bio" placeholder="Presenta tu experiencia y tu estilo al hablar.">${escapeHtml(p.bio)}</textarea></label>
         <label>Temas y especialidades<input class="ac-input" name="topics" value="${escapeHtml(p.topics)}" placeholder="Liderazgo, debate, voz"></label>
         <label>Eventos como orador<textarea rows="3" class="ac-input" name="events" placeholder="Escribe un evento por línea.">${escapeHtml(p.events)}</textarea></label>
-        <p class="profile-note">Separa los temas con comas y escribe un evento por línea.</p></section>
+        <p class="profile-note">Puedes modificar estos datos en cualquier momento.</p></section>
         <section hidden id="pref-privacy" class="desk-box profile-block"><h2>${acIcon("eye",20)} Visibilidad pública</h2>
         <p class="profile-note">Elige qué mostrar junto a tu nombre y foto. Puedes comprobar los cambios en la vista previa antes de guardarlos.</p>
         ${fields.map(([k,label],i)=>`<label class="scope-line"><span>${label}<small>${["Tu presentación como orador.","Las áreas en las que te especializas.","Los eventos que has incluido en tu trayectoria.","Permite que tu ficha acreditada aparezca en el directorio cuando Cioratoria la publique."][i]}</small></span><input type="checkbox" role="switch" name="show-${k}" ${p.visible[k]?"checked":""}></label>`).join("")}</section>`}
@@ -3957,14 +3980,54 @@ document.querySelector('.auth-forgot').hidden=!login;
         const pane=e.target.closest(".profile-block");
         if(pane)selectPref(pane.id.slice(5));
       },true);
-      function refreshProfile(){
+      function refreshProfile(message){
         const key=tabs.find(b=>b.getAttribute("aria-pressed")==="true")?.dataset.pref;
         render();document.querySelector('[data-pref="'+key+'"]')?.click();
+        if(message){
+          const saved=document.getElementById("person-state");
+          saved.dataset.mode="saved";saved.textContent=message;
+        }
       }
       remove.onclick=()=>{if(!busy){photo="";update()}};
-      undo.onclick=()=>{if(!busy)refreshProfile()};
+      undo.onclick=()=>{if(!busy)refreshProfile("Cambios descartados")};
       form.addEventListener("restore-photo",e=>{photo=e.detail;update()});
       const name=form.elements.namedItem("name"),file=form.querySelector("#photo-input"),status=form.querySelector("#person-state");
+      const save=form.querySelector('button[type="submit"]');
+      const fields=[...form.querySelectorAll('.profile-block input:not([type="checkbox"]),.profile-block textarea,.profile-block select')];
+      const controls=[...form.querySelectorAll('.profile-block input,.profile-block textarea,.profile-block select')];
+      const read=f=>f.type==="checkbox"?f.checked:f.value;
+      const initial=new Map(controls.map(f=>[f,read(f)]));
+      const hints={cell:"Ejemplo con indicativo de país: +57 300 123 4567",topics:"Separa tus especialidades con comas.",events:"Escribe un evento por línea.",bio:"Cuenta quién eres, qué haces y a qué público te diriges."};
+      const tips=new Map();
+      for(const field of fields){
+        const tip=document.createElement("small");
+        tip.className="field-result";tip.id="hint-"+field.name;
+        field.after(tip);field.setAttribute("aria-describedby",tip.id);tips.set(field,tip);
+      }
+      function reviewFields(){
+        name.setCustomValidity(name.value.trim()?"":"Escribe el nombre que quieres mostrar.");
+        let invalid=null;
+        for(const field of fields){
+          const tip=tips.get(field),empty=!field.value.trim(),bad=!field.validity.valid;
+          const mode=bad?"error":empty?"empty":"filled";
+          if(bad&&!invalid)invalid=field;
+          tip.dataset.mode=mode;field.setAttribute("aria-invalid",String(bad));
+          tip.textContent=bad?(field===name?"Falta tu nombre. Escribe cómo quieres aparecer.":"Revisa el formato. Usa + y entre 8 y 15 dígitos. Ejemplo: +57 300 123 4567"):
+            empty?"Opcional"+(hints[field.name]?" · "+hints[field.name]:""):
+            field===name?"✓ Completado · Obligatorio":field.name==="cell"?"✓ Formato correcto":field.name==="landing"?"✓ Seleccionada":"✓ Completado"+(["topics","events"].includes(field.name)?" · "+hints[field.name]:"");
+        }
+        const changed=controls.filter(f=>initial.get(f)!==read(f));
+        const dirty=changed.length>0||photo!==base.photo;
+        for(const tab of tabs){
+          const pane=form.querySelector("#pref-"+tab.dataset.pref);
+          tab.dataset.mark=fields.some(f=>pane.contains(f)&&!f.validity.valid)?"error":changed.some(f=>pane.contains(f))?"edited":"";
+        }
+        undo.hidden=!dirty;save.disabled=busy||(!dirty&&!invalid);
+        save.textContent=invalid?"Revisar datos":dirty?"Guardar cambios":"Guardar perfil";
+        status.dataset.mode=invalid?"error":dirty?"edited":"idle";
+        status.textContent=busy?"Preparando foto…":invalid?(invalid===name?"Falta el nombre en Cuenta.":"Revisa el celular en Cuenta."):dirty?"Cambios sin guardar en tu perfil":"Sin cambios pendientes";
+      }
+      reviewFields();
       function draft(){
         const data=new FormData(form),p={...base,photo,visible:{}};
         if(admin)return {photo,name:data.get("name").trim(),cell:data.get("cell").trim(),position:data.get("position").trim()};
@@ -3976,14 +4039,13 @@ document.querySelector('.auth-forgot').hidden=!login;
         const p=draft();
         form.querySelector("#person-name").textContent=p.name||"Tu nombre";
         form.querySelector("#person-photo").innerHTML=personPortrait(p,!admin&&verified);
-        remove.hidden=!photo;undo.hidden=false;status.textContent="Cambios sin guardar";
-        name.setCustomValidity(p.name?"":"Escribe tu nombre.");
+        remove.hidden=!photo;reviewFields();
       }
       form.oninput=e=>{if(e.target!==file)update()};
       form.querySelector("#pick-photo").onclick=()=>file.click();
       file.onchange=async()=>{
         const f=file.files[0];if(!f)return;
-        busy=true;file.disabled=true;status.textContent="Preparando foto…";
+        busy=true;file.disabled=true;save.disabled=true;status.textContent="Preparando foto…";
         try{
           if(!["image/png","image/webp","image/jpeg"].includes(f.type))throw Error();
           const b=await createImageBitmap(f),size=Math.min(b.width,b.height),canvas=document.createElement("canvas");
@@ -3991,7 +4053,7 @@ document.querySelector('.auth-forgot').hidden=!login;
           canvas.getContext("2d").drawImage(b,(b.width-size)/2,(b.height-size)/2,size,size,0,0,canvas.width,canvas.height);
           b.close();photo=canvas.toDataURL("image/webp",.91);update();
         }catch{status.textContent="Elige una foto PNG, JPG o WebP válida."}
-        finally{busy=false;file.disabled=false;file.value=""}
+        finally{busy=false;file.disabled=false;file.value="";const failed=status.textContent.startsWith("Elige una foto");reviewFields();if(failed){status.dataset.mode="error";status.textContent="No se cargó la foto. Elige un PNG, JPG o WebP válido."}}
       };
       form.onsubmit=e=>{
         e.preventDefault();if(busy)return;
@@ -3999,13 +4061,13 @@ document.querySelector('.auth-forgot').hidden=!login;
         if(admin){
           const {teamProfile,firstScreen,compactRows}=state;
           state.teamProfile=p;state.firstScreen=form.elements.landing.value;state.compactRows=form.elements.dense.checked;
-          try{saveState()}catch{Object.assign(state,{teamProfile,firstScreen,compactRows});status.textContent="No se pudo guardar. Prueba con una foto más pequeña.";return}
-          refreshProfile();toast("Perfil administrativo guardado.");return;
+          try{saveState()}catch{Object.assign(state,{teamProfile,firstScreen,compactRows});status.dataset.mode="error";status.textContent="No se pudo guardar. Prueba con una foto más pequeña.";return}
+          refreshProfile("Perfil administrativo guardado");return;
         }
         const old=state.profile,oldName=own?.name;
         state.profile=p;if(own)own.name=p.name;const request=acOwnRequest();if(request)request.name=p.name;prepareChecks();
-        try{saveState()}catch{state.profile=old;if(own)own.name=oldName;if(request)request.name=old.name;prepareChecks();status.textContent="No hay espacio para guardar. Prueba con otra foto.";return}
-        photoPreview=p.photo;refreshProfile();toast("Perfil y visibilidad guardados.");
+        try{saveState()}catch{state.profile=old;if(own)own.name=oldName;if(request)request.name=old.name;prepareChecks();status.dataset.mode="error";status.textContent="No hay espacio para guardar. Prueba con otra foto.";return}
+        photoPreview=p.photo;refreshProfile("Perfil y visibilidad guardados");
       };
       if(admin)return;
       form.querySelector("#public-preview").onclick=()=>{
