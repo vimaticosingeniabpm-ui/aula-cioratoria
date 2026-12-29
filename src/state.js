@@ -1,26 +1,27 @@
 const demoKey="cioratoria-aula-demo-v1",tabKey=firebaseWebKey?"ci-online-v1":"cioratoria-session-v2";
     let account=firebaseWebKey?tabSession().account:null,schoolKey=account?demoKey+"-"+account.uid:demoKey;
     function tabSession(){
-      try{return JSON.parse(storagePort.session.getItem(tabKey)||"{}")}catch{return {}}
+      try{return JSON.parse(storagePort.session.getItem(tabKey)||"{}")||{}}catch{return {}}
     }
     function rememberTab(){
       try{
         const {authenticated,role,activeView,adminTab}=state;
-        storagePort.session.setItem(tabKey,JSON.stringify({authenticated,role,activeView,adminTab,learnerTab,activeCourseId,returnToSchool,loginMethod,account}));
+        storagePort.session.setItem(tabKey,JSON.stringify({authenticated,role,activeView,adminTab,learnerTab,activeCourseId,returnToSchool,roomSection,loginMethod,account}));
       }catch{}
     }
-    let lastShared="";
+    let lastShared="",roomSection=tabSession()?.roomSection||"board";
     function loadState(){
       const base=structuredClone(defaultState);
       try{
         lastShared=storagePort.data.getItem(schoolKey)||"";
         const stored=JSON.parse(lastShared||"{}");
         const session=tabSession();
+        for(const key of ["authenticated","role","activeView","adminTab","learnerTab","activeCourseId","returnToSchool","loginMethod","account","roomSection"])delete stored[key];
         return {...base,...stored,...session,profile:{...base.profile,...stored.profile,visible:{...base.profile.visible,...stored.profile?.visible},ratings:{...base.profile.ratings,...stored.profile?.ratings}},ratingDimensions:stored.ratingDimensions||base.ratingDimensions};
       }catch{return base}
     }
     function saveState(){
-      const {authenticated,role,activeView,adminTab,learnerTab:tab,activeCourseId:course,returnToSchool:origin,...data}=state;
+      const {authenticated,role,activeView,adminTab,learnerTab:tab,activeCourseId:course,returnToSchool:origin,loginMethod:method,account:user,roomSection:section,...data}=state;
       const next=JSON.stringify(data);
       if(next!==lastShared){
         storagePort.data.setItem(schoolKey,next);
@@ -37,7 +38,7 @@ const demoKey="cioratoria-aula-demo-v1",tabKey=firebaseWebKey?"ci-online-v1":"ci
           const warning=document.createElement("p");
           warning.className="school-sync";warning.role="alert";
           warning.textContent="Se actualizó el aula en otra pestaña. Cierra esta ventana y vuelve a abrirla para trabajar con la última versión.";
-          d.querySelector(".ac-scroll").prepend(warning);
+          (d.querySelector(".ac-scroll")||d).prepend(warning);
           d.addEventListener("submit",e=>{e.preventDefault();e.stopImmediatePropagation()},true);
           d.addEventListener("click",e=>{
             if(e.target.closest("button:not([data-ac-close]):not(.ac-dismiss)")){e.preventDefault();e.stopImmediatePropagation();warning.scrollIntoView({block:"nearest"})}

@@ -236,7 +236,10 @@ if(action&&canModerate()){
         box.hidden=b.dataset.section!=="forum";
         grid.hidden=b.dataset.section!=="lessons";board.hidden=b.dataset.section!=="board";
         deliveries.hidden=b.dataset.section!=="work";
+        roomSection=b.dataset.section;
+        rememberTab();
       });
+      if(roomSection!=="board")select(roomSection);
       deliveries.querySelectorAll("[data-resolve]").forEach(btn=>btn.onclick=()=>{
         select("lessons");
         const unit=grid.children[Number(btn.dataset.resolve)];

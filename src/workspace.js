@@ -68,5 +68,6 @@
       const menu=document.querySelector(".ci-menu");
       if(menu)menu.onclick=()=>setPublicMenu(menu.getAttribute("aria-expanded")!=="true");
       document.querySelector(".sidebar .nav-item.active")?.setAttribute("aria-current","page");
+      if(state.activeView!=="courseDetail"||!state.authenticated)roomSection="board";
       bindEvents();rememberTab();
     }

@@ -389,3 +389,15 @@ body .account-bar .account-home img{max-width:100%;object-fit:contain}
 .month-days button[aria-pressed=true]{background:#007763}
 .day-list{display:grid;gap:6px;font-size:14px}
 .day-list button{padding:9px}
+
+/* Controles y navegación accesibles */
+body .account-bar #ci-bell b{top:0;right:0;line-height:1.2;max-width:100%}
+#app :is(button,a,summary,[tabindex]):focus-visible,dialog :is(button,a,summary):focus-visible{outline:3px solid #1261ba;outline-offset:2px;box-shadow:0 0 0 2px white}
+.room-tabs,.unit-box,.discussion-tools,details[data-forum-topic]{scroll-margin-top:90px}
+@media(max-width:760px){
+  body :is(#app,dialog) :is(input:not([type=checkbox],[type=radio],[type=file]),textarea,select){font-size:16px}
+  body #app .room-tabs button,body #app .ops-toggle,body #app .ci-menu,body #app .discussion-tools button{min-height:44px}
+  body #app .discussion-tools{flex-wrap:wrap;justify-content:center}
+  body #app .discussion-tools button{padding-inline:4px;flex:1 1 auto;min-height:44px}
+  body #app :is(.talk-text,.class-topic-title,.unit-box p, .desk-box p){overflow-wrap:anywhere}
+}
