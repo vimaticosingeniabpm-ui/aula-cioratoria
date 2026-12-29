@@ -2486,6 +2486,38 @@ summary.unit-row,.unit-hand summary{cursor:pointer}
 .ac-guide li+li{margin-top:6px}
 .ac-guide>summary+.guide-intro{margin-top:20px}
 @container(max-width:640px){.guide-benefits,.ac-guide .guide-intro{grid-template-columns:1fr;gap:10px}.ac-guide figure{max-width:205px;margin:6px auto}.guide-benefits>div{display:grid;grid-template-columns:22px 1fr;column-gap:10px;padding:13px}.guide-benefits p{grid-column:2}.guide-benefits svg{margin:0}}
+
+.private-area:has(.profile-v2) .account-bar{position:relative}
+.private-area:has(.profile-v2) .content{padding-top:26px}
+.profile-v2 .desk-main,.profile-v2 .profile-side{min-width:0;align-self:start}
+.profile-v2 .desk-main .desk-banner{min-height:106px;padding:22px 25px;display:flex;flex-wrap:wrap;align-items:center}
+.profile-v2 .pref-tabs{display:flex;gap:4px;padding:5px;border:1px solid #d6e3f6;background:#eaf2fc;border-radius:16px}
+.pref-tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:44px;border:0;border-radius:11px;background:none;color:#39587f;font:inherit;font-size:15px;font-weight:650}
+.pref-tabs button:hover{background:#f6faff}
+.pref-tabs button[aria-pressed=true]{background:white;color:#124da3;box-shadow:0 2px 7px #12295718}
+.profile-v2 [hidden]{display:none!important}
+.profile-v2 .desk-main .profile-block .scope-line{display:flex;gap:18px;align-items:center;justify-content:space-between;padding-top:15px;margin-top:15px;cursor:pointer;font-size:16px}
+.profile-v2 .scope-line small{display:block;margin-top:4px;font-weight:400;color:#526987;font-size:14px;line-height:1.4}
+.profile-v2 .person-actions #person-state{flex:1 1 170px}
+.profile-v2 #remove-photo,.profile-v2 #discard-profile{color:#9e3143;border:0;background:transparent;font-size:14px;font-weight:600;padding:10px 5px}
+.profile-v2 #discard-profile{color:#234d86}
+.profile-v2 button:focus-visible{outline:3px solid #2d9eed;outline-offset:2px}
+.profile-v2 .profile-side>.learn-link{border:1px solid #ccdef6;background:white;border-radius:12px;padding:12px}
+.profile-v2 .profile-side{grid-template-columns:minmax(0,1fr)}
+.profile-v2 .desk-main .profile-block{min-width:0}
+.profile-v2 .desk-main .profile-block :is(input:not([type=checkbox]),textarea,select){box-sizing:border-box;font-family:inherit}
+@media(max-width:800px){
+.profile-v2 .profile-side .ac-person{display:grid;grid-template-columns:108px minmax(0,1fr);align-items:center;background:linear-gradient(110deg,#e2f1ff,#fff);padding:12px}
+.profile-v2 .profile-side .ac-cover{background:none;height:auto;min-height:0;padding:0;overflow:visible}
+.profile-v2 .profile-side .ac-cover:after,.profile-v2 .profile-side .ac-cover:before,.profile-v2 .profile-side .ac-cover>.ac-waves{display:none}
+.profile-v2 .profile-side #person-photo{position:relative;inset:auto;transform:none;max-width:96px;height:auto;margin:auto}
+.profile-v2 .profile-side .person-meta{padding:5px;text-align:left}
+.profile-v2 .profile-side #pick-photo{margin:8px 0 0;padding:6px 10px}
+.profile-v2 .profile-side>.learn-link{grid-row:1}
+.profile-v2 .desk-main .desk-banner{padding:16px;min-height:0}
+.profile-v2 .profile-side{gap:10px}
+}
+@media(max-width:510px){.pref-tabs button{font-size:13px;gap:4px;padding:5px 1px;flex-direction:column}.profile-v2 .person-actions #person-state{flex-basis:100%}.profile-v2 .desk-main .person-actions{padding:14px}.profile-v2 .profile-side .person-meta h2{font-size:18px}}
 </style>
 </head>
 <body>
@@ -3883,25 +3915,27 @@ document.querySelector('.auth-forgot').hidden=!login;
           <section class="ac-person ac-${tone(own||{})}"><div class="ac-cover">${own?cover(own):""}${acWaves(true)}<div id="person-photo">${personPortrait(p,verified)}</div></div>
           <div class="person-meta"><h2 id="person-name">${escapeHtml(p.name)}</h2><span class="learn-status">${admin?"Administrador":verified?"Acreditación verificada":"Perfil de orador"}</span>
           <input id="photo-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-          <button type="button" class="learn-link" id="pick-photo">${acIcon("upload",17)} Cambiar foto</button></div></section>
-          <section class="desk-box profile-scope">${admin?`<h3>Acceso administrativo</h3><p>Tu nombre y foto identifican tu cuenta en el panel. Las publicaciones del foro conservan la firma del equipo.</p><div class="scope-line">Cursos y foros ${acIcon("book",18)}</div><div class="scope-line">Acreditaciones ${acIcon("award",18)}</div><div class="scope-line">Eventos ${acIcon("calendar",18)}</div>`:`<h3>Visibilidad pública</h3><p>Elige qué se verá junto a tu foto y nombre.</p>
-          ${fields.map(([k,label])=>`<label class="scope-line">${label}<input type="checkbox" role="switch" name="show-${k}" ${p.visible[k]?"checked":""}></label>`).join("")}`}</section>
-          <button type="button" class="learn-link" ${admin?'data-view="admin"':'data-learn="overview"'}>${acIcon("back",16)} ${admin?"Volver al panel":"Volver a mi aula"}</button><button type="button" class="learn-link" data-action="logout">Cerrar sesión</button>
+          <button type="button" class="learn-link" id="pick-photo">${acIcon("upload",17)} Cambiar foto</button><button type="button" id="remove-photo" ${p.photo?"":"hidden"}>Quitar foto</button></div></section>
+          <button type="button" class="learn-link" ${admin?'data-view="admin"':'data-learn="overview"'}>${acIcon("back",16)} ${admin?"Volver al panel":"Volver a mi aula"}</button>
         </aside>
         <div class="desk-main"><header class="desk-banner">${acWaves()}<div><span>CIORATORIA · ${admin?"ADMINISTRACIÓN":"MI AULA"}</span><h1>${admin?"Mi perfil administrativo":"Mi perfil de orador"}</h1></div>${admin?'':`<button type="button" id="public-preview">Vista previa pública</button>`}</header>
-        <section class="desk-box profile-block"><h2>${acIcon("people",20)} Datos de cuenta</h2>
+        <nav class="pref-tabs" aria-label="Configuración del perfil">${(admin?[["account","Cuenta","people"],["prefs","Preferencias","settings"]]:[["account","Cuenta","people"],["career","Trayectoria","mic"],["privacy","Visibilidad","eye"]]).map(([id,title,icon])=>`<button type="button" data-pref="${id}" aria-controls="pref-${id}" aria-pressed="${id==="account"}">${acIcon(icon,18)}${title}</button>`).join("")}</nav>
+        <section id="pref-account" class="desk-box profile-block"><h2>${acIcon("people",20)} Datos de cuenta</h2>
         <div class="profile-pair"><label>Nombre para mostrar<input class="ac-input" name="name" required maxlength="100" value="${escapeHtml(p.name)}"></label>
-        ${registrationDetails(p)}</div><p class="profile-note">El celular no se muestra en el perfil público.</p></section>
-        ${admin?`<section class="desk-box profile-block"><h2>${acIcon("settings",20)} Preferencias del panel</h2>
+        ${registrationDetails(p)}</div><p class="profile-note">${admin?"El nombre y la foto se muestran en tu panel. El foro conserva la firma del equipo.":"Tu nombre y foto identifican tu perfil público. El celular es privado."}</p></section>
+        ${admin?`<section hidden id="pref-prefs" class="desk-box profile-block"><h2>${acIcon("settings",20)} Preferencias del panel</h2>
         <label>Cargo en el equipo<input class="ac-input" name="position" maxlength="65" value="${escapeHtml(p.position)}"></label>
         <label>Sección al iniciar sesión<select class="ac-input" name="landing">${Object.entries(sections).map(([k,[title]])=>`<option value="${k}" ${state.firstScreen===k?"selected":""}>${title}</option>`).join("")}</select></label>
         <label class="compact-pref"><input type="checkbox" name="dense" ${state.compactRows?"checked":""}>Usar filas compactas en los listados</label></section>`:`
-        <section class="desk-box profile-block"><h2>${acIcon("award",20)} Trayectoria como orador</h2>
+        <section hidden id="pref-career" class="desk-box profile-block"><h2>${acIcon("award",20)} Trayectoria como orador</h2>
         <label>Semblanza<textarea class="ac-input" rows="4" name="bio" placeholder="Presenta tu experiencia y tu estilo al hablar.">${escapeHtml(p.bio)}</textarea></label>
         <label>Temas y especialidades<input class="ac-input" name="topics" value="${escapeHtml(p.topics)}" placeholder="Liderazgo, debate, voz"></label>
         <label>Eventos como orador<textarea rows="3" class="ac-input" name="events" placeholder="Escribe un evento por línea.">${escapeHtml(p.events)}</textarea></label>
-        <p class="profile-note">Separa los temas con comas y escribe un evento por línea.</p></section>`}
-        <section class="desk-box person-actions"><span id="person-state" role="status">${admin?"Los cambios se guardan en este navegador.":"La vista previa incluye tus cambios sin guardar."}</span><button class="learn-btn" type="submit">Guardar perfil</button></section>
+        <p class="profile-note">Separa los temas con comas y escribe un evento por línea.</p></section>
+        <section hidden id="pref-privacy" class="desk-box profile-block"><h2>${acIcon("eye",20)} Visibilidad pública</h2>
+        <p class="profile-note">Elige qué mostrar junto a tu nombre y foto. Puedes comprobar los cambios en la vista previa antes de guardarlos.</p>
+        ${fields.map(([k,label],i)=>`<label class="scope-line"><span>${label}<small>${["Tu presentación como orador.","Las áreas en las que te especializas.","Los eventos que has incluido en tu trayectoria.","Permite que tu ficha acreditada aparezca en el directorio cuando Cioratoria la publique."][i]}</small></span><input type="checkbox" role="switch" name="show-${k}" ${p.visible[k]?"checked":""}></label>`).join("")}</section>`}
+        <section class="desk-box person-actions"><span id="person-state" role="status">${admin?"Los cambios se guardan en este navegador.":"La vista previa incluye tus cambios sin guardar."}</span><button type="button" id="discard-profile" hidden>Deshacer cambios</button><button class="learn-btn" type="submit">Guardar perfil</button></section>
         ${admin?"":verified?renderRatingPanel(state.speakerScores[own.id]||p.ratings,true)+`<section class="desk-box">${badgeShelf(own.id)}</section>`:`<section class="desk-box profile-path"><div>${textCell("Mi acreditación",state.accreditationRequest)}</div><button type="button" class="learn-btn" data-learn="accreditation">Ver requisitos</button></section>`}</div></form>`;
     }
     function bindProfile(){
@@ -3909,6 +3943,26 @@ document.querySelector('.auth-forgot').hidden=!login;
       const admin=form.id==="team-form",base=admin?teamProfile():state.profile;
       const own=state.approvedSpeakers.find(v=>v.own),verified=!!own&&state.accreditationRequest==="Acreditada";
       let photo=base.photo,busy=false;
+      const remove=form.querySelector("#remove-photo"),undo=form.querySelector("#discard-profile");
+      const tabs=[...form.querySelectorAll("[data-pref]")];
+      function selectPref(key){
+        for(const b of tabs){
+          const selected=b.dataset.pref===key;
+          b.setAttribute("aria-pressed",String(selected));
+          form.querySelector("#pref-"+b.dataset.pref).hidden=!selected;
+        }
+      }
+      for(const b of tabs)b.onclick=()=>selectPref(b.dataset.pref);
+      form.addEventListener("invalid",e=>{
+        const pane=e.target.closest(".profile-block");
+        if(pane)selectPref(pane.id.slice(5));
+      },true);
+      function refreshProfile(){
+        const key=tabs.find(b=>b.getAttribute("aria-pressed")==="true")?.dataset.pref;
+        render();document.querySelector('[data-pref="'+key+'"]')?.click();
+      }
+      remove.onclick=()=>{if(!busy){photo="";update()}};
+      undo.onclick=()=>{if(!busy)refreshProfile()};
       form.addEventListener("restore-photo",e=>{photo=e.detail;update()});
       const name=form.elements.namedItem("name"),file=form.querySelector("#photo-input"),status=form.querySelector("#person-state");
       function draft(){
@@ -3922,7 +3976,7 @@ document.querySelector('.auth-forgot').hidden=!login;
         const p=draft();
         form.querySelector("#person-name").textContent=p.name||"Tu nombre";
         form.querySelector("#person-photo").innerHTML=personPortrait(p,!admin&&verified);
-        status.textContent="Cambios sin guardar";
+        remove.hidden=!photo;undo.hidden=false;status.textContent="Cambios sin guardar";
         name.setCustomValidity(p.name?"":"Escribe tu nombre.");
       }
       form.oninput=e=>{if(e.target!==file)update()};
@@ -3946,12 +4000,12 @@ document.querySelector('.auth-forgot').hidden=!login;
           const {teamProfile,firstScreen,compactRows}=state;
           state.teamProfile=p;state.firstScreen=form.elements.landing.value;state.compactRows=form.elements.dense.checked;
           try{saveState()}catch{Object.assign(state,{teamProfile,firstScreen,compactRows});status.textContent="No se pudo guardar. Prueba con una foto más pequeña.";return}
-          render();toast("Perfil administrativo guardado.");return;
+          refreshProfile();toast("Perfil administrativo guardado.");return;
         }
         const old=state.profile,oldName=own?.name;
         state.profile=p;if(own)own.name=p.name;const request=acOwnRequest();if(request)request.name=p.name;prepareChecks();
         try{saveState()}catch{state.profile=old;if(own)own.name=oldName;if(request)request.name=old.name;prepareChecks();status.textContent="No hay espacio para guardar. Prueba con otra foto.";return}
-        photoPreview=p.photo;render();toast("Perfil y visibilidad guardados.");
+        photoPreview=p.photo;refreshProfile();toast("Perfil y visibilidad guardados.");
       };
       if(admin)return;
       form.querySelector("#public-preview").onclick=()=>{
