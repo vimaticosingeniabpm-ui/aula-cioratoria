@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "freestyle-5-2021",
+  "title": "CIJC · Concurso Internacional de Oratoria Freestyle 5",
+  "year": 2021,
+  "startDate": "2021-01-18",
+  "endDate": "2021-01-23",
+  "dateSource": "Afiche principal de Freestyle 5 2021; fecha confirmada por el usuario.",
+  "dateNote": "Otras piezas gráficas indican 11–18 de enero. Para esta ficha se conserva el rango confirmado de 18–23 de enero de 2021.",
+  "modality": "virtual",
+  "venue": "Encuentro virtual · Latinoamérica",
+  "description": "La CIJC invitó a jóvenes a compartir mensajes y fortalecer su oratoria dentro de una comunidad internacional de conferencistas. La convocatoria buscó formar oradores de alto impacto.",
+  "countries": [
+    "Colombia",
+    "Brasil",
+    "Ecuador",
+    "Bolivia",
+    "Argentina",
+    "Costa Rica",
+    "Chile",
+    "Guatemala",
+    "Panamá",
+    "Estados Unidos",
+    "Venezuela",
+    "Uruguay"
+  ],
+  "schedule": [
+    {
+      "localTime": "18:00–20:00",
+      "countries": [
+        "México",
+        "Costa Rica",
+        "Guatemala"
+      ],
+      "source": "Texto de convocatoria; el afiche agrupa México y Centroamérica."
+    },
+    {
+      "localTime": "19:00–21:00",
+      "countries": [
+        "Colombia",
+        "Perú",
+        "Ecuador"
+      ]
+    },
+    {
+      "localTime": "20:00–22:00",
+      "countries": [
+        "Venezuela",
+        "Bolivia"
+      ]
+    }
+  ],
+  "participantsCount": null,
+  "speakersCount": null,
+  "participants": "Por confirmar",
+  "speakers": "Por confirmar",
+  "cover": "assets/freestyle-5-portada-2021.webp",
+  "gallery": [
+    {
+      "src": "assets/freestyle-5-participantes-01-2021.webp",
+      "caption": "Tarjetas de participantes"
+    },
+    {
+      "src": "assets/freestyle-5-participantes-02-2021.webp",
+      "caption": "Tarjetas de participantes"
+    },
+    {
+      "src": "assets/freestyle-5-finalistas-2021.webp",
+      "caption": "Finalistas y semifinalistas"
+    },
+    {
+      "src": "assets/freestyle-5-participantes-03-2021.webp",
+      "caption": "Tarjetas de participantes"
+    },
+    {
+      "src": "assets/freestyle-5-participantes-04-2021.webp",
+      "caption": "Tarjeta de participante"
+    },
+    {
+      "src": "assets/freestyle-5-semifinalistas-2021.webp",
+      "caption": "Semifinalistas"
+    },
+    {
+      "src": "assets/freestyle-5-evaluadores-2021.webp",
+      "caption": "Evaluadores y anfitriones"
+    }
+  ],
+  "publicPage": "https://cioratoria.ingenia-bpm-9224.chatgpt.site/eventos/",
+  "integrationNote": "Historical event archive record. This package is content-only and does not create an agenda event, attendee records, or Firestore documents."
+}
