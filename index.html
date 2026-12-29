@@ -2709,6 +2709,57 @@ summary.unit-row,.unit-hand summary{cursor:pointer}
 @media(max-width:650px){#talk .reply,.moderate-list article .f-comment{margin-left:0;padding:12px}
 #talk .reply .talk-text,#talk .reply .quote-btn,.moderate-list .f-comment p{margin-left:0}
 .f-by small{width:100%;margin:0}.f-by{gap:6px}.f-answered{font-size:11px}#talk .discussion-top{padding:16px}}
+</style><style>
+#talk .discussion-top{background:radial-gradient(ellipse at 80% 160%,#04bce565,transparent 55%),linear-gradient(115deg,#10285f,#17559c 72%,#087696);padding:22px 26px;position:relative;isolation:isolate;overflow:hidden}
+#talk .discussion-top:before{content:"";position:absolute;inset:-70% 4% -130% 38%;background:repeating-radial-gradient(ellipse at center,transparent 0 7px,#89dfff35 8px,transparent 9px);transform:rotate(-24deg);z-index:-1;mask-image:linear-gradient(90deg,transparent,black,transparent)}
+#talk .discussion-top h2{margin:0;line-height:1.25;font-size:25px}
+#talk .discussion-top p{margin:5px 0 0;color:#d9f1ff}
+#talk .discussion-top button{box-shadow:0 4px 16px #05225833}
+#talk .discussion-tools{margin:18px 0 12px;gap:4px;border-bottom:1px solid #dae5f4;padding-bottom:10px}
+#talk .discussion-tools button{font-size:14px;background:transparent;border:none;color:#445878;border-radius:9px;padding:10px}
+#talk .discussion-tools button span{font-size:12px;margin-left:2px}
+#talk .discussion-tools button:hover,#talk .discussion-tools button[aria-pressed=true]{background:#e6f1ff;color:#084aab}
+#talk .discussion-tools label{display:flex;align-items:center;gap:8px;flex:1;min-width:185px;padding:0 12px;border:1px solid #cfdded;border-radius:12px;color:#446087}
+#talk .discussion-tools label:focus-within{outline:2px solid #176ac9}
+#talk .discussion-tools input{margin:0;padding:9px 0;min-width:0;border:0;outline:none;font-size:15px}
+#talk .forum-count:empty{display:none}
+#talk article.class-forum-topic{margin:10px 0;padding:0;background:white;border:1px solid #d8e4f3;border-radius:16px;box-shadow:0 3px 9px #12376306}
+#talk article.class-forum-topic:is(:hover,:has(details[open])){border-color:#94bdec;box-shadow:0 5px 18px #173d770c}
+#talk .class-forum-topic details{border:none;padding:0;margin:0}
+#talk .class-forum-topic details summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto 16px;gap:16px;padding:20px;align-items:center;border-radius:16px}
+#talk .class-forum-topic details[open] summary{background:#f5f9ff;border-radius:16px 16px 0 0}
+#talk .class-forum-topic details summary:after{content:"";width:8px;height:8px;border:solid #4674aa;border-width:0 2px 2px 0;transform:rotate(45deg);background:none;border-radius:0;margin:0}
+#talk .class-forum-topic details[open] summary:after{transform:rotate(225deg)}
+#talk summary>.f-face{width:44px;height:44px;font-size:15px}
+#talk .f-main{min-width:0;display:grid;gap:5px;grid-template-columns:minmax(0,1fr)}
+#talk .f-main strong{color:#112d57;font-size:18px;line-height:1.3;letter-spacing:-.25px}
+#talk .f-sub,#talk .f-activity,#talk .f-divider{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#526788;font-weight:500;font-size:13px}
+#talk .f-sub span{display:inline-flex;align-items:center;gap:3px;font-weight:700;font-size:12px;padding:3px 7px;border-radius:7px}
+.f-pin{background:#e7f0ff;color:#144fae}.f-done{background:#def7ef;color:#056a51}.f-pending{background:#fff3d9;color:#8d5100}
+#talk .f-teaser{font-size:15px;font-weight:400;color:#465c79;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#talk details[open] .f-teaser{display:none}
+#talk .f-activity>span:last-child{display:flex;align-items:center;gap:5px;font-weight:700;color:#174e95}
+#talk .f-body{padding:0 24px 20px}
+#talk .f-body>.talk-text{margin:0;padding:18px 0;font-size:17px}
+#talk .f-divider{border-top:1px solid #dee8f3;padding:16px 0 4px;font-weight:700;color:#233d63;font-size:14px}
+#talk .f-body .reply{margin:0;border:0;background:transparent;padding:16px 12px;position:relative}
+#talk .f-body .reply.by-staff{background:#effaf8}
+#talk .reply:has(+.reply):after{content:"";position:absolute;left:29px;top:58px;bottom:-10px;width:2px;background:#dfebf6}
+#talk .f-body .reply .talk-text{margin:3px 0 4px 44px;font-size:16px}
+#talk .f-body .reply .quote-btn{margin-left:40px}
+#talk #composer{padding:0;border:none}
+@media(max-width:850px){#talk .discussion-tools label{order:-1;flex-basis:100%;margin-bottom:5px}#talk .discussion-tools button{padding:9px 7px}}
+@media(max-width:640px){
+#talk .discussion-top{padding:16px;gap:8px}#talk .discussion-top h2{font-size:20px}#talk .discussion-top button{padding:10px;font-size:13px}
+#talk .discussion-tools button{font-size:13px;padding:9px 5px}#talk .discussion-tools button span{display:none}
+#talk .class-forum-topic details summary{grid-template-columns:34px minmax(0,1fr) 12px;padding:14px;gap:10px}
+#talk summary>.f-face{width:34px;height:34px;font-size:12px;align-self:start}
+#talk .f-activity{grid-row:2;grid-column:2}
+#talk .class-forum-topic details summary:after{grid-column:3;grid-row:1}
+#talk .f-main strong{font-size:16px}#talk .f-sub{font-size:12px;gap:4px}
+#talk .f-body{padding:0 12px 12px}#talk .f-body .reply{padding:13px 6px}
+#talk .f-body .reply .talk-text,#talk .f-body .reply .quote-btn{margin-left:0}#talk .reply:after{display:none}
+}
 </style></head>
 <body>
   <div id="app"></div>
@@ -4085,15 +4136,20 @@ const demoKey="cioratoria-aula-demo-v1",tabKey=firebaseWebKey?"ci-online-v1":"ci
         return `<form data-post="${fresh?"new":i}">${fresh?'<label>Título del tema<input name="subject" maxlength="100" required></label>':""}<label>${fresh?"Mensaje":"Tu respuesta"}<textarea rows="3" name="body" maxlength="1600" required placeholder="Comparte una pregunta o experiencia"></textarea></label><button class="cu-main-button">${fresh?"Publicar tema":"Responder"}</button></form>`;
       }
       function draw(active){
-        const firstDiscussion=orderedTopics(topics).find(({t})=>t.sample&&t.replies.length)?.t;
-        box.innerHTML=`<header class="discussion-top"><div><h2>Foro del curso</h2><p>Pregunta, comparte tu experiencia y responde a tus compañeros.</p></div><button class="cu-main-button" data-new-topic aria-expanded="false">＋ Nuevo tema</button></header>
+        const counts=[topics.length,topics.filter(t=>t.pinned).length,topics.filter(t=>!t.resolved&&!t.replies.length).length,topics.filter(t=>t.resolved).length];
+        box.innerHTML=`<header class="discussion-top"><div><h2>Foro del curso</h2><p>${counts[0]} ${counts[0]===1?"tema":"temas"} · ${topics.reduce((sum,t)=>sum+t.replies.length,0)} respuestas</p></div><button class="cu-main-button" data-new-topic aria-expanded="false">＋ Nuevo tema</button></header>
         <div hidden id="composer">${composer()}</div>
-        <div class="discussion-tools">${["Todos","Fijados","Sin respuesta","Resueltos"].map((label,k)=>`<button type="button" data-scope="${k}" aria-pressed="${k===0}">${label}</button>`).join("")}<input type="search" data-forum-search aria-label="Buscar en el foro" placeholder="Buscar temas, personas o respuestas"></div>
+        <div class="discussion-tools">${["Todos","Fijados","Sin respuesta","Resueltos"].map((label,k)=>`<button type="button" data-scope="${k}" aria-pressed="${k===0}">${label} <span>${counts[k]}</span></button>`).join("")}<label>${acIcon("search",18)}<input type="search" data-forum-search aria-label="Buscar en el foro" placeholder="Buscar en el foro"></label></div>
         <div class="forum-count" role="status"></div>
-        ${orderedTopics(topics).map(({t,i})=>`<article class="class-forum-topic ${t.pinned?"highlight":""}" data-index="${i}" data-forum-topic data-thread="${escapeHtml(JSON.stringify([t.title,t.date,t.author]))}">
-        ${t.pinned?'<span class="pin-label">Fijado</span> ':""}${t.resolved?'<span class="solved">✓ Resuelto</span>':""}
-        ${message(t,t.title)}<details ${active===i||(active===undefined&&t===firstDiscussion)?"open":""}><summary>${forumPeople(t)}${t.replies.length?t.replies.length+(t.replies.length===1?" respuesta":" respuestas")+(t.replies.some(forumTeam)?'<span class="f-answered">Respondió el equipo</span>':""):"Sé el primero en responder"}</summary>
-        ${t.replies.map((r,j)=>`<div class="reply ${forumTeam(r)?"by-staff":""}">${message(r)}<button type="button" class="quote-btn" data-mention="${j}">${acIcon("chat",14)} Responder<span class="f-to"> a ${escapeHtml(r.author)}</span></button></div>`).join("")}${composer(i)}</details></article>`).join("")}`;
+        ${orderedTopics(topics).map(({t,i})=>`<article class="class-forum-topic" data-index="${i}" data-forum-topic data-thread="${escapeHtml(JSON.stringify([t.title,t.date,t.author]))}">
+        <details ${active===i?"open":""}><summary>
+        ${forumFace(t)}
+        <span class="f-main"><span class="f-sub">${t.pinned?'<span class="f-pin"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3l7 7-4 1-4 5-5-5 5-4zM10 14l-7 7"/></svg> Fijado</span>':""}${t.resolved?'<span class="f-done">✓ Resuelto</span>':!t.replies.length?'<span class="f-pending">Sin respuesta</span>':""}${escapeHtml(t.author)} · ${escapeHtml(t.date)}</span>
+        <strong>${escapeHtml(t.title)}</strong><span class="f-teaser">${escapeHtml(t.body)}</span></span>
+        <span class="f-activity">${forumPeople(t)}<span>${acIcon("chat",15)} ${t.replies.length||"Responder"}<span class="f-to"> respuestas</span></span></span>
+        </summary><div class="f-body"><p class="talk-text">${escapeHtml(t.body)}</p>
+        <div class="f-divider">${t.replies.length?t.replies.length+(t.replies.length===1?" respuesta":" respuestas"):"Inicia la conversación"}${t.replies.some(forumTeam)?'<span class="f-answered">Respondió el equipo</span>':""}</div>
+        ${t.replies.map((r,j)=>`<div class="reply ${forumTeam(r)?"by-staff":""}">${message(r)}<button type="button" class="quote-btn" data-mention="${j}">${acIcon("chat",14)} Responder<span class="f-to"> a ${escapeHtml(r.author)}</span></button></div>`).join("")}${composer(i)}</div></details></article>`).join("")}`;
         const search=box.querySelector("[data-forum-search]"),scopes=box.querySelectorAll("[data-scope]");
         let scope=0;
         const clean=x=>String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -4104,9 +4160,9 @@ const demoKey="cioratoria-aula-demo-v1",tabKey=firebaseWebKey?"ci-online-v1":"ci
             const t=topics[row.dataset.index],matches=m=>clean([m.author,m.body].join(" ")).includes(q);
             const replyMatch=q&&t.replies.some(matches);
             row.hidden=!([true,t.pinned,!t.replies.length&&!t.resolved,t.resolved][scope]&&(clean(t.title).includes(q)||matches(t)||replyMatch));
-            if(!row.hidden){n++;if(replyMatch)row.querySelector("details").open=true}
+            if(!row.hidden){n++;if(replyMatch||q&&matches(t))row.querySelector("details").open=true}
           });
-          box.querySelector(".forum-count").textContent=n?n+(n===1?" conversación":" conversaciones"):topics.length?"Sin coincidencias. Prueba con otro término o elige Todos.":"Abre el primer tema del curso.";
+          box.querySelector(".forum-count").textContent=n?q?n+(n===1?" resultado":" resultados"):"":topics.length?"Sin coincidencias. Prueba con otro término o elige Todos.":"Abre el primer tema del curso.";
         }
         scopes.forEach((btn,k)=>btn.onclick=()=>{scope=k;filterForum()});
         search.oninput=filterForum;filterForum();
