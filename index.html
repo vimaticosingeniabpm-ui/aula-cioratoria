@@ -2643,6 +2643,18 @@ summary.unit-row,.unit-hand summary{cursor:pointer}
 .wizard-summary button{background:#eef5ff;border:none;color:#104c9f;border-radius:10px;padding:10px;font-weight:650}
 .ac-wizard .ac-form-actions{position:sticky;bottom:0;background:white;z-index:4;justify-content:space-between}
 @media(max-width:570px){.wizard-track span{font-size:0}.wizard-head,.ac-wizard .ac-fields{padding:18px}.ac-wizard .wizard-head h2{font-size:21px;margin-bottom:12px}}
+
+.login-setting{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin-top:22px;padding-top:20px;border-top:1px solid #dae4f4}
+.login-setting div{flex:1 1 220px;overflow-wrap:anywhere}
+.profile-v2 .login-setting p,.login-dialog p,.local-notice{font:400 14px/1.5 "Segoe UI",sans-serif;color:#395577;margin:5px 0}
+.login-setting button,.login-dialog [data-reveal]{border:0;border-radius:10px;background:#e9f2ff;color:#12458b;padding:12px;font-weight:700}
+.login-dialog .ac-fields{display:grid;gap:13px;padding:30px}
+.login-dialog h2{margin:0 30px 0 0}
+.login-dialog label{display:grid;gap:6px;font-weight:650}
+.login-dialog label span{display:flex;gap:6px}
+.login-dialog input{min-width:0;width:100%;border:1px solid #8aa7cc;border-radius:10px;padding:12px;font-size:16px}
+.login-dialog [role=alert],.login-warning{color:#a21d34;font-weight:600}
+.login-warning:empty{display:none}
 </style>
 </head>
 <body>
@@ -3433,6 +3445,7 @@ document.querySelector('.auth-forgot').hidden=!login;
                   <button type="button" class="auth-password-toggle" data-toggle-password aria-label="Mostrar contraseña">Mostrar</button>
                 </div>
               </div>
+              <small class="local-notice">Acceso local de prueba. Usa un correo y una contraseña ficticios.</small><div class="login-warning" role="alert"></div>
               <button class="auth-submit" id="auth-submit" type="submit">@AUTH_SUBMIT@ <span aria-hidden="true">→</span></button>
             </form>
             
@@ -4086,7 +4099,7 @@ document.querySelector('.auth-forgot').hidden=!login;
         <nav class="pref-tabs" aria-label="Configuración del perfil">${(admin?[["account","Cuenta","people"],["prefs","Preferencias","settings"]]:[["account","Cuenta","people"],["career","Trayectoria","mic"],["privacy","Visibilidad","eye"]]).map(([id,title,icon])=>`<button type="button" data-pref="${id}" aria-controls="pref-${id}" aria-pressed="${id==="account"}">${acIcon(icon,18)}<span>${title}</span><small></small></button>`).join("")}</nav>
         <section id="pref-account" class="desk-box profile-block"><h2>${acIcon("people",20)} Datos de cuenta</h2>
         <div class="profile-pair"><label>Nombre para mostrar *<input class="ac-input" name="name" required maxlength="100" value="${escapeHtml(p.name)}"></label>
-        ${registrationDetails(p,true).replace("Celular con indicativo internacional","Celular (opcional)")}</div><p class="profile-note">${admin?"El nombre y la foto se muestran en tu panel. El foro conserva la firma del equipo.":"Tu nombre y foto identifican tu perfil público. El celular es privado."}</p></section>
+        ${registrationDetails(p,true).replace("Celular con indicativo internacional","Celular (opcional)")}</div><p class="profile-note">${admin?"El nombre y la foto se muestran en tu panel. El foro conserva la firma del equipo.":"Tu nombre y foto identifican tu perfil público. El celular es privado."}</p>${passwordPanel()}</section>
         ${admin?`<section hidden id="pref-prefs" class="desk-box profile-block"><h2>${acIcon("settings",20)} Preferencias del panel</h2>
         <label>Cargo en el equipo<input class="ac-input" name="position" maxlength="65" value="${escapeHtml(p.position)}"></label>
         <label>Sección al iniciar sesión<select class="ac-input" name="landing">${Object.entries(sections).map(([k,[title]])=>`<option value="${k}" ${state.firstScreen===k?"selected":""}>${title}</option>`).join("")}</select></label>
@@ -4102,8 +4115,68 @@ document.querySelector('.auth-forgot').hidden=!login;
         <section class="desk-box person-actions"><span id="person-state" role="status">${admin?"Los cambios se guardan en este navegador.":"La vista previa incluye tus cambios sin guardar."}</span><button type="button" id="discard-profile" hidden>Deshacer cambios</button><button class="learn-btn" type="submit">Guardar perfil</button></section>
         ${admin?"":verified?renderRatingPanel(state.speakerScores[own.id]||p.ratings,true)+`<section class="desk-box">${badgeShelf(own.id)}</section>`:profileAccreditation()}</div></form>`;
     }
-    function bindProfile(){
+    function localKey(role){return "ci-local-login-v1-"+role}
+function localLogin(role){
+  try{return JSON.parse(localStorage.getItem(localKey(role))||"null")}catch{return null}
+}
+async function passwordProof(password,salt){
+  const raw=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",iterations:600000,salt:new Uint8Array(salt)},raw,256);
+  return btoa(String.fromCharCode(...new Uint8Array(bits)));
+}
+async function makeLogin(email,password){
+  const salt=Array.from(crypto.getRandomValues(new Uint8Array(16)));
+  return {email,salt,proof:await passwordProof(password,salt)};
+}
+async function matchesLogin(record,password){
+  return !!record&&(await passwordProof(password,record.salt))===record.proof;
+}
+function passwordPanel(){
+  const record=localLogin(state.role);
+  return `<div class="login-setting"><div><strong>Contraseña de inicio de sesión</strong><p>${record?"Acceso por correo · "+escapeHtml(record.email):"Crea una clave de prueba para entrar por correo en este navegador."}</p></div><button type="button" id="edit-login">${record?"Cambiar contraseña":"Crear contraseña"}</button></div>`;
+}
+function editLogin(){
+  if(!state.authenticated)return;
+  const role=state.role,record=localLogin(role),title=record?"Cambiar contraseña":"Crear contraseña";
+  const field=(key,label)=>`<label>${label}<span><input name="${key}" type="password" autocomplete="off" required minlength="8" maxlength="128"><button type="button" data-reveal="${key}" aria-label="Mostrar ${label.toLowerCase()}">Mostrar</button></span></label>`;
+  const d=acDialog(title,"ac-form-dialog login-dialog",`<form autocomplete="off"><div class="ac-fields"><h2>${title}</h2>
+    <p>Solo para probar el ingreso por correo en este navegador. No uses tu clave real. Tu contraseña de Google no cambia.</p>
+    ${record?`<strong>${escapeHtml(record.email)}</strong>`:`<label>Correo de prueba<input type="email" name="email" required maxlength="150" placeholder="nombre@example.com"></label>`}
+    ${record?field("previous","Contraseña actual"):""}
+    ${field("fresh","Nueva contraseña")}<small>Usa entre 8 y 128 caracteres.</small>
+    ${field("repeat","Confirmar nueva contraseña")}<div role="alert"></div></div>
+    <div class="ac-form-actions"><button type="button" class="ac-btn ac-secondary" data-ac-close>Cancelar</button><button type="submit" class="ac-btn">Guardar contraseña</button></div></form>`);
+  const form=d.querySelector("form"),error=d.querySelector("[role=alert]"),submit=d.querySelector("[type=submit]");
+  d.querySelectorAll("[data-reveal]").forEach(b=>b.onclick=()=>{
+    const f=form.elements[b.dataset.reveal],show=f.type==="password";
+    f.type=show?"text":"password";b.textContent=show?"Ocultar":"Mostrar";
+    b.setAttribute("aria-label",b.textContent+" "+f.closest("label").firstChild.textContent.toLowerCase());
+  });
+  form.onsubmit=async e=>{
+    e.preventDefault();if(submit.disabled)return;
+    const data=new FormData(form),password=data.get("fresh"),email=record?.email||data.get("email").trim().toLowerCase();
+    const fail=t=>error.textContent=t;
+    if(!password.trim())return fail("La contraseña no puede contener solo espacios.");
+    if(password!==data.get("repeat"))return fail("Las contraseñas nuevas no coinciden.");
+    if(password===data.get("previous"))return fail("Elige una contraseña distinta de la actual.");
+    submit.disabled=true;error.textContent="";
+    try{
+      if(record&&!await matchesLogin(record,data.get("previous")))return fail("La contraseña actual no es correcta.");
+      const next=await makeLogin(email,password);
+      if(!d.open||!state.authenticated||state.role!==role)return;
+      if(localLogin(role)?.proof!==record?.proof)return fail("La clave cambió en otra pestaña. Vuelve a abrir este formulario.");
+      if(localLogin(role==="admin"?"learner":"admin")?.email===email)return fail("Ese correo ya está en uso. Elige otro.");
+      localStorage.setItem(localKey(role),JSON.stringify(next));
+      d.close();document.querySelector(".login-setting").outerHTML=passwordPanel();
+      document.getElementById("edit-login").onclick=editLogin;
+      toast("Contraseña guardada para el ingreso local por correo.");
+    }catch{fail("No se pudo guardar la contraseña en este navegador.")}
+    finally{submit.disabled=false}
+  };
+}
+function bindProfile(){
       const form=document.querySelector("#profile-form,#team-form");if(!form)return;
+      form.querySelector("#edit-login").onclick=editLogin;
       const admin=form.id==="team-form",base=admin?teamProfile():state.profile;
       const own=state.approvedSpeakers.find(v=>v.own),verified=!!own&&state.accreditationRequest==="Acreditada";
       let photo=base.photo,busy=false;
@@ -5853,13 +5926,33 @@ document.querySelector('.auth-forgot').hidden=!login;
       bindProfile();
       const authForm = document.getElementById("auth-form");
       if(authForm)toggleRegistration(authMode==="login");
-      if (authForm) authForm.addEventListener("submit", event => {
+      if (authForm) authForm.addEventListener("submit", async event => {
         event.preventDefault();
-        const nameField = document.getElementById("auth-name");
-        if(authMode==="register"){state.profile.cell=authForm.elements.cell.value.trim();}
-        state.role = "learner";
-        state.authenticated = true;
-        if (authMode === "register" && nameField && nameField.value.trim()) state.profile.name = nameField.value.trim();
+        const button=authForm.querySelector("#auth-submit"),warning=authForm.querySelector(".login-warning");
+        if(button.disabled)return;
+        const email=authForm.elements.email.value.trim().toLowerCase(),password=authForm.elements.password.value;
+        const registering=authMode==="register",name=authForm.elements.namedItem("name").value.trim();
+        const role=localLogin("admin")?.email===email?"admin":"learner",record=localLogin(role);
+        warning.textContent="";button.disabled=true;
+        try{
+          if(registering){
+            if(record){warning.textContent="Este perfil ya tiene una clave local. Selecciona Ingresar.";return}
+            if(!name||!password.trim()||password.length>128){warning.textContent="Revisa tu nombre y usa una clave de 8 a 128 caracteres.";return}
+            const next=await makeLogin(email,password);
+            if(!authForm.isConnected||authMode!=="register")return;
+            if(localLogin("learner")||localLogin("admin")?.email===email){warning.textContent="Ya existe un acceso local. Vuelve a ingresar.";return}
+            localStorage.setItem(localKey("learner"),JSON.stringify(next));
+            state.profile.name=name;state.profile.cell=authForm.elements.cell.value.trim();
+          }else{
+            if(!record){warning.textContent="Primero crea una cuenta de prueba en este navegador o entra con el selector de Google.";return}
+            if(record.email!==email||!await matchesLogin(record,password)||record.proof!==localLogin(role)?.proof){warning.textContent="El correo o la contraseña no coinciden.";return}
+            if(!authForm.isConnected||authMode!=="login")return;
+          }
+        }catch{warning.textContent="No se pudo comprobar el acceso local.";return}
+        finally{button.disabled=false}
+        state.role=role;
+        state.authenticated=true;
+        if(role==="admin")state.adminTab=state.firstScreen||"overview";
         saveState();
         if (pendingAcRequest) {
           returnToAcRequest();
@@ -5867,7 +5960,7 @@ document.querySelector('.auth-forgot').hidden=!login;
         }
         learnerTab="overview";schoolFilter=schoolSearch=returnToSchool="";state.activeView = "home";
         render();
-        toast(authMode === "register" ? "Cuenta de usuario creada en la demostración." : "Ingreso de usuario de demostración.");
+        toast(registering?"Cuenta de prueba creada.":"Sesión iniciada.");
       });
     }
     function handleAction(action, courseId) {
