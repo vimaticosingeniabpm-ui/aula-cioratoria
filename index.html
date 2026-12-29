@@ -2358,6 +2358,44 @@
 .my-summary .spot-ring{position:absolute;right:0;top:0}
 .my-summary .spot-lesson{margin-right:88px}
 @media(max-width:540px){.course-switch button{font-size:14px;padding:9px 10px;gap:6px}.course-switch svg{display:none}.my-summary .spot-top{padding-right:64px}.my-summary .spot-lesson{margin-right:0}.my-summary .spot-actions{gap:6px}}
+
+.cu-detail.study-room{max-width:920px;display:grid;gap:18px;color:#142f5b;overflow-wrap:anywhere}
+.study-room>[hidden]{display:none!important}
+.study-room>.cu-back{justify-self:start;margin:0}
+.room-title{display:flex;align-items:center;justify-content:space-between;gap:22px;border-radius:20px;background:linear-gradient(115deg,#102857,#174994 68%,#087a9b);color:white;padding:28px}
+.room-title h1{font:750 clamp(23px,3vw,32px)/1.2 var(--head);color:white;margin:5px 0 0;letter-spacing:-.025em}
+.room-title>div>span{font-size:14px;color:#c7efff}
+.room-title .school-progress{width:225px;flex:none;margin:0}
+.room-title .school-progress :is(span,strong){color:white}
+.room-title .ops-track{background:#ffffff38}
+.room-title .ops-track i{background:#54e9de}
+.room-tabs{display:flex;gap:6px;border-bottom:1px solid #ceddf0}
+.room-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;border:0;background:none;border-bottom:3px solid transparent;color:#456084;font-size:16px;font-weight:650}
+.room-tabs button:hover{background:#edf4ff}
+.room-tabs button[aria-pressed=true]{color:#104fb0;border-color:#1570d6}
+.unit-list,.unit-deliveries{display:grid;gap:12px}
+.unit-box,.unit-row.locked,.unit-hand,.unit-list .cu-lesson-action{border-radius:16px;border:1px solid #d7e4f5;background:white;scroll-margin:100px}
+.unit-box[open]{border-color:#9fc5f7;box-shadow:0 4px 18px #1645810a}
+.unit-row{padding:17px 20px;display:flex;align-items:center;gap:13px;list-style:none}
+.unit-row::-webkit-details-marker{display:none}
+summary.unit-row,.unit-hand summary{cursor:pointer}
+.unit-num{display:grid;place-items:center;background:#e6f1ff;color:#1257b1;width:34px;height:34px;border-radius:50%;font-weight:700;flex:none}
+.finished .unit-num{background:#dff7ef;color:#00745d}
+.unit-name{flex:1;font-weight:650;font-size:17px}
+.unit-row small{font-size:13px;color:#496586}
+.unit-box[open] summary>svg{transform:rotate(180deg)}
+.unit-row.locked,.locked .unit-num{background:#f1f5fb;color:#587091}
+.unit-body{padding:0 20px 20px}
+.unit-body .lab-work{display:grid;gap:12px}
+.unit-body .lab-answer textarea{width:100%;padding:14px;border-radius:12px;border:1px solid #bed3ed;resize:vertical}
+.unit-hand,.unit-list .cu-lesson-action{padding:20px}
+.unit-hand p{white-space:pre-wrap;color:#415979;line-height:1.5}
+.unit-hand summary{color:#1256aa;font-weight:650}
+.study-room #talk{margin:0}
+.study-room .class-forum-head>div> :is(.cu-section-kicker,h2,.school-forum-help){display:none}
+.study-room :is(button,summary):focus-visible{outline:3px solid #08a2d2;outline-offset:2px}
+@media(max-width:640px){.room-title{display:grid;gap:14px;padding:20px}.room-title .school-progress{width:100%}.room-tabs button{flex:1;padding:12px 4px;font-size:14px}.unit-row{padding:14px;gap:10px;flex-wrap:wrap}.unit-name{font-size:15px}.unit-row small{order:5;width:100%;padding-left:44px}.unit-body{padding:0 14px 14px}.unit-hand{padding:15px}}
+@media(max-width:410px){.room-tabs button svg{display:none}}
 </style>
 </head>
 <body>
@@ -2862,10 +2900,10 @@ document.querySelector('.auth-forgot').hidden=!login;
           const pay=!requested&&c.paid&&!c.paymentValidated&&coursePayment(c);
           const group=!accessible?"Por resolver":courseProgress(c)===100?"Completados":courseProgress(c)?"En curso":"Para empezar";
           const unit=c.lessons[progressCount(c)];
-          const desc=pay?(correction(pay)||note):note||"Siguiente lección · "+unit;
+          const desc=pay?(correction(pay)||note):accessible&&unit?"Siguiente · "+unit:note;
           return `<article class="ops-course" data-study="${group}"><div class="ops-cover color-${c.tone||"blue"}">${acWaves(true)}${acIcon("book",25)}<span>${escapeHtml(c.category)}</span></div>
-            <div class="ops-course-body">${pill(label,color)}<h2>${escapeHtml(c.title)}</h2><p>${escapeHtml(desc)}</p>${learningProgress(c)}</div>
-            <div class="ops-actions">${cta?courseLink(c,cta,true):""}${pay?supportButton(pay):""}${!accessible?schoolButton("Ver requisitos",`data-access="${escapeHtml(c.id)}"`):courseProgress(c)===100?visitSchool("certs","Certificado","medal"):lessonQuestion(c,progressCount(c))?visitSchool("work","Mis entregas","file"):""}</div></article>`;
+            <div class="ops-course-body">${pill(label,color)}<h2>${escapeHtml(c.title)}</h2><p>${escapeHtml(desc)}</p>${accessible?learningProgress(c):""}</div>
+            <div class="ops-actions">${accessible?courseLink(c,"Abrir curso",true):cta?courseLink(c,cta,true):""}${pay?supportButton(pay):""}${!accessible?schoolButton("Ver requisitos",`data-access="${escapeHtml(c.id)}"`):courseProgress(c)===100?visitSchool("certs","Certificado","medal"):""}</div></article>`;
         }).join("")}</div></section>`;
     }
     function studentWork(work){
@@ -3398,7 +3436,7 @@ document.querySelector('.auth-forgot').hidden=!login;
       if(body)submissions(c).unshift({...teamMessage(body),author:state.profile.name,lesson:i,own:true});
       c.completedUnits=i+1;c.progress=Math.min(i+1===c.lessons.length?100:99,Math.round(100*(i+1)/c.lessons.length));
       try{saveState()}catch{if(body)c.entries.shift();c.completedUnits=i;c.progress=previous;return toast("No se pudo guardar el avance.")}
-      render();document.querySelector(".cu-lesson.current,.cu-lesson-action")?.scrollIntoView({block:"center"});
+      render();document.querySelector(".unit-box.current,.cu-lesson.current,.cu-lesson-action")?.scrollIntoView({block:"center"});
       toast(c.progress===100?"Curso completado. Revisa los requisitos de tu certificado.":body?"Respuesta entregada. Continúa con la siguiente lección.":"Lección completada.");
     }
     function reviewAnswers(c){
@@ -3441,9 +3479,32 @@ document.querySelector('.auth-forgot').hidden=!login;
     function insideCourse(c){
       return enabledCourse(c) && state.activeView==="courseDetail" && activeCourseId===c.id;
     }
-    function forumEntry(c){
-      if(!insideCourse(c))return "";
-      return `<div class="talk-tabs"><button aria-pressed="true" data-section="lessons">Lecciones</button><button aria-pressed="false" data-section="forum"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5Q3 3 5 3H19Q21 3 21 5V15Q21 17 19 17H10L4 21V17Q3 17 3 15Z M7 8H17 M7 12H14"/></svg> Foro del curso</button></div><section id="talk" hidden></section>`;
+    function courseRoom(c){
+      const done=progressCount(c),id=escapeHtml(c.id),work=assignedWork([c]);
+      const open=jumpLesson!==null&&jumpLesson<=done?jumpLesson:Math.min(done,c.lessons.length-1);
+      const lessons=c.lessons.map((title,i)=>{
+        const locked=i>done,complete=i<done;
+        const label=complete?"Completada":locked?"Por desbloquear":"Actual";
+        const head=`<span class="unit-num">${complete?acIcon("check",18):i+1}</span><span class="unit-name">${escapeHtml(title)}</span><small>${label}</small>`;
+        if(locked)return `<div class="unit-row locked">${head}</div>`;
+        const url=!c.videos?.[i]&&c.youtube&&/^https?:/.test(c.youtube)&&!/^https?:\/\/(www\.)?youtube\.com\/?$/.test(c.youtube)?c.youtube:"";
+        return `<details class="unit-box ${complete?"finished":"current"}" ${i===open?"open":""}>
+          <summary class="unit-row">${head}${acIcon("down",17)}</summary>
+          <div class="unit-body">${url?`<a class="lab-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Ver video en YouTube ↗</a>`:""}
+          ${lessonWork(c,i,done)}
+          ${!lessonQuestion(c,i)?complete?'<p>Lección completada.</p>':`<button class="cu-main-button" data-action="complete-lesson" data-course="${id}">Completar lección ${acIcon("check",16)}</button>`:""}</div></details>`;
+      }).join("");
+      const deliveries=work.map(({i,title,answer,label})=>`<article class="unit-hand">
+        <div class="ops-next"><strong>Lección ${i+1} · ${escapeHtml(title)}</strong>${pill(label,answer?.feedback?"green":answer?"blue":"amber")}</div>
+        <p>${escapeHtml(lessonQuestion(c,i))}</p>
+        ${answer?`<details><summary>Mi respuesta · ${escapeHtml(answer.date)}</summary><p>${escapeHtml(answer.body)}</p></details>${answer.feedback?`<div class="lab-note"><b>Comentario del equipo</b><p>${escapeHtml(answer.feedback)}</p></div>`:""}`:`<button class="cu-main-button" data-resolve="${i}">Resolver actividad ${acIcon("right",16)}</button>`}</article>`).join("");
+      return `<div class="cu-detail study-room"><button class="cu-back" data-learn="courses">${acIcon("back",17)} Mis cursos</button>
+        <header class="room-title"><div><span>${escapeHtml(c.category||"Mi aula")}</span><h1>${escapeHtml(c.title)}</h1></div>${learningProgress(c)}</header>
+        <nav class="room-tabs" aria-label="Contenido del curso">${[["lessons","Lecciones","book"],["work","Entregas","file"],["forum","Foro","chat"]].map(([key,title,icon])=>`<button data-section="${key}" aria-pressed="${key==="lessons"}">${acIcon(icon,18)}${title}</button>`).join("")}</nav>
+        <section class="unit-list">${lessons}
+        ${done===c.lessons.length?`<div class="ops-next cu-lesson-action"><strong>Curso completado</strong>${isCertificateEligible(c)?`<button class="cu-main-button" data-action="issue-certificate" data-course="${id}">${certificateFor(c)?"Ver":"Emitir"} certificado</button>`:visitSchool("certs","Ver requisitos del certificado")}</div>`:""}</section>
+        <section class="unit-deliveries" hidden>${deliveries||`<div class="unit-hand"><strong>Sin entregas disponibles</strong><p>${c.lessons.some((_,i)=>lessonQuestion(c,i))?"Las actividades se habilitan al avanzar en las lecciones.":"Este curso no requiere entregas escritas."}</p></div>`}</section>
+        <section id="talk" hidden></section></div>`;
     }
     function canModerate(){
       return state.authenticated && state.role==="admin" && state.activeView==="admin" && state.adminTab==="courses";
@@ -3534,14 +3595,21 @@ document.querySelector('.auth-forgot').hidden=!login;
     function bindForum(){
       const box=document.getElementById("talk"),c=state.courses.find(v=>v.id===activeCourseId);
       if(!box||!insideCourse(c))return;
-      const grid=box.parentElement.querySelector(".cu-detail-grid");
+      const grid=box.parentElement.querySelector(".unit-list"),deliveries=box.parentElement.querySelector(".unit-deliveries");
       const topics=courseTopics(c);
       const tabs=box.parentElement.querySelectorAll("[data-section]");
       tabs.forEach(b=>b.onclick=()=>{
         if(!insideCourse(c))return;
         tabs.forEach(t=>t.setAttribute("aria-pressed",String(t===b)));
         box.hidden=b.dataset.section!=="forum";
-        grid.hidden=!box.hidden;
+        grid.hidden=b.dataset.section!=="lessons";
+        deliveries.hidden=b.dataset.section!=="work";
+      });
+      deliveries.querySelectorAll("[data-resolve]").forEach(btn=>btn.onclick=()=>{
+        tabs[0].click();
+        const unit=grid.children[Number(btn.dataset.resolve)];
+        unit.open=true;unit.querySelector("textarea")?.focus({preventScroll:true});
+        unit.scrollIntoView({block:"center"});
       });
       function message(m){
         return `<div class="talk-by ${m.author==="Equipo Cioratoria"?"by-team":""}"><b>${escapeHtml(initials(m.author))}</b><strong>${escapeHtml(m.author)}</strong><small>${escapeHtml(m.date)}</small></div><p class="talk-text">${escapeHtml(m.body)}</p>`;
@@ -3582,6 +3650,7 @@ document.querySelector('.auth-forgot').hidden=!login;
       const course = state.courses.find(item => item.id === activeCourseId) || state.courses.find(c=>c.id==="intro");
       if (!course) return `<div class="cu-empty"><h2>Este curso no está disponible.</h2><button data-view="catalog">Volver a cursos</button></div>`;
       const personal = state.authenticated && state.role === "learner";
+      if(insideCourse(course))return courseRoom(course);
       const progress = personal ? courseProgress(course) : 0;
       const done = personal ? progressCount(course) : 0;
       const current = Math.min(done,course.lessons.length - 1);
@@ -3608,7 +3677,7 @@ document.querySelector('.auth-forgot').hidden=!login;
               <span>${youtube||course.videos?.some(Boolean)?acIcon("play",18)+"Videos de YouTube":acIcon("file",18)+"Práctica individual"}</span></div>
           </div><img src="${courseImage(course)}" alt="" loading="lazy">
         </header>
-        ${forumEntry(course)}
+        
         <div class="cu-detail-grid">
           <section class="cu-lessons" aria-labelledby="cu-lessons-heading">
             <div class="cu-block-heading"><div><span class="cu-section-kicker">Tu recorrido</span><h2 id="cu-lessons-heading">Lecciones del curso</h2>
@@ -5213,7 +5282,7 @@ document.querySelector('.auth-forgot').hidden=!login;
         if(student()&&enabledCourse(state.courses.find(c=>c.id===activeCourseId)))state.lastCourseId=activeCourseId;
         render();
         if(jumpLesson!==null){
-          document.querySelectorAll(".cu-lesson-list .cu-lesson")[jumpLesson]?.scrollIntoView({block:"center"});jumpLesson=null;
+          if(returnToSchool==="work")document.querySelector(".unit-box[open]")?.scrollIntoView({block:"center"});else window.scrollTo(0,0);jumpLesson=null;
         }else window.scrollTo(0,0);
       }));
       document.querySelectorAll("[data-filter]").forEach(button => button.addEventListener("click", () => { currentFilter = button.dataset.filter; render(); }));
