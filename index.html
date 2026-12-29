@@ -2587,7 +2587,13 @@ summary.unit-row,.unit-hand summary{cursor:pointer}
 
 .profile-v2 .desk-main .profile-ac-info{padding:clamp(18px,3vw,26px);background:linear-gradient(120deg,#edf6ff,#fff 80%);border:1px solid #c9def5}
 .profile-ac-title,.profile-ac-next{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.profile-ac-title>span:first-child{display:grid;place-items:center;width:44px;height:44px;color:#fff;background:linear-gradient(135deg,#164694,#007ea5);border-radius:14px}
+.profile-ac-main{display:grid;grid-template-columns:minmax(0,1fr) 34%;gap:24px;align-items:center}
+.profile-ac-main .profile-ac-title{justify-content:flex-start}
+.profile-v2 .profile-ac-main .profile-ac-title h2{margin:0;font-size:22px}
+.profile-ac-main figure{margin:0;display:grid;justify-items:center;gap:8px;padding:22px 14px 16px;background:radial-gradient(ellipse at 50% 100%,#dbedff,transparent 78%),#f5faff;border:1px solid #d5e6fb;border-radius:16px}
+.profile-ac-main figure .custom-mark{display:block;width:100%;height:auto;max-height:90px;object-fit:contain}
+.profile-ac-main figcaption{text-align:center;color:#375478;font:600 13px/1.4 "Segoe UI",Arial,sans-serif}
+@container(max-width:620px){.profile-ac-main{grid-template-columns:1fr;gap:16px}.profile-ac-main figure{padding:15px 12px 12px;gap:4px}.profile-ac-main figure .custom-mark{max-width:245px}}
 .profile-v2 .profile-ac-title h2{font-size:20px;color:#102e61;margin:0 auto 0 0}
 .profile-v2 .profile-ac-info p{font:500 16px/1.52 "Segoe UI",Arial,sans-serif;color:#253f62;margin:12px 0 0}
 .profile-ac-next{margin-top:18px;border-top:1px solid #cbdff1;padding-top:16px}
@@ -4007,11 +4013,14 @@ document.querySelector('.auth-forgot').hidden=!login;
       const request=acOwnRequest(),status=request?.status||state.accreditationRequest||"Sin iniciar";
       const revise=request&&[needsInfo,notApproved].includes(status);
       const action=revise?"Ver observaciones":request?"Seguir mi solicitud":"Cómo obtenerla";
-      const note=revise?"Revisa los comentarios del equipo antes de volver a enviar tu solicitud.":request?"Consulta qué requisitos ha validado el equipo y cuáles siguen pendientes.":"Para solicitarla, prepara tu hoja de vida y un video de una charla o pide una entrevista.";
+      const note=revise?"Revisa los comentarios del equipo antes de volver a enviar tu solicitud.":request?"Consulta qué requisitos ha validado el equipo y cuáles siguen pendientes.":"Prepara tu hoja de vida y elige entre presentar un video o realizar una entrevista.";
       return `<section class="desk-box profile-ac-info" aria-labelledby="profile-ac-title">
-        <div class="profile-ac-title"><span>${acIcon("award",24)}</span><h2 id="profile-ac-title">Mi acreditación</h2>${pill(status,revise?"red":request?"amber":"blue")}</div>
-        <p>Cioratoria evalúa tu trayectoria como orador. Si aprueba tu solicitud, recibes un sello y un código que respaldan tu experiencia.</p>
-        <p>Con tu autorización, el equipo puede publicar tu ficha en el directorio para que los organizadores te soliciten conferencias.</p>
+        <div class="profile-ac-main">
+          <div><div class="profile-ac-title"><h2 id="profile-ac-title">Mi acreditación</h2>${pill(status,revise?"red":request?"amber":"blue")}</div>
+          <p>Si Cioratoria acredita tu experiencia como orador, recibes un sello y un código de acreditación.</p>
+          <p>Con tu permiso, tu perfil podrá aparecer en el directorio para que te soliciten conferencias.</p></div>
+          <figure>${mark()}<figcaption>Ejemplo del sello que recibirás</figcaption></figure>
+        </div>
         <div class="profile-ac-next"><span>${note}</span><button type="button" class="learn-btn" data-learn="accreditation">${action} ${acIcon("right",16)}</button></div>
       </section>`;
     }
