@@ -401,3 +401,12 @@ body .account-bar #ci-bell b{top:0;right:0;line-height:1.2;max-width:100%}
   body #app .discussion-tools button{padding-inline:4px;flex:1 1 auto;min-height:44px}
   body #app :is(.talk-text,.class-topic-title,.unit-box p, .desk-box p){overflow-wrap:anywhere}
 }
+
+.ci-infra{border:1px solid #c6defa;border-radius:16px;background:linear-gradient(115deg,#eff7ff,#f9fcff);padding:clamp(14px,2vw,24px);margin-bottom:20px;color:#133561}
+.ci-infra header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ci-infra header h2{margin:0}
+.ci-infra header strong{color:#006655;background:#d4f6ef;border-radius:20px;font-size:13px;padding:6px 12px}
+.ci-infra p,.ci-services span{font-size:14px;line-height:1.55;color:#425b79}
+.ci-infra summary{cursor:pointer;font-weight:700;color:#154f9b;padding:12px 0}
+.ci-services{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.ci-services div{display:grid;gap:5px;padding:14px;border:1px solid #dbe8f8;border-radius:12px;background:white}

@@ -16,5 +16,19 @@ const connections=Object.freeze({
   alerts:disabledPort("Notificaciones externas","subscribe","notify")
 });
 function connectionSummary(){
-  return '<section class="desk-box"><h2>Datos y conexiones</h2><p>Los cambios se guardan en este navegador. No se sincronizan entre dispositivos.</p><div class="lab-pair">'+Object.values(connections).map(c=>'<div style="padding:12px;background:#f2f7ff;border-radius:10px">'+c.label+' · <strong>Sin conectar</strong></div>').join("")+'</div></section>';
+  const services=[
+    ['Cloud Firestore','Cursos, perfiles, foros y solicitudes'],
+    ['Authentication','Correo, Google y permisos de acceso'],
+    ['Cloud Storage','Fotos, entregas y documentos privados'],
+    ['Cloud Functions','Aprobaciones y emisión de certificados'],
+    ['Cloud Messaging','Avisos en dispositivos'],
+    ['Firebase Hosting','Publicación futura del aula']
+  ];
+  return `<section class="ci-infra" aria-label="Estado de Firebase">
+    <header><h2>Datos y conexiones</h2><strong>Modo local</strong></header>
+    <p>Los datos se guardan en este navegador. Firebase está sin conectar y no se han transferido datos.</p>
+    <details><summary>Ver arquitectura de Firebase</summary>
+    <div class="ci-services">${services.map(([name,info])=>`<div><b>${name}</b><span>${info}</span></div>`).join('')}</div>
+    <p>Servicios previstos para próximas fases. No se envían correos ni se realizan cobros.</p></details>
+  </section>`;
 }

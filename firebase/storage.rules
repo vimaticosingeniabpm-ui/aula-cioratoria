@@ -1,0 +1,9 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Solo las copias saneadas por el servidor se sirven públicamente.
+    match /publico/{file} { allow read: if true; }
+    // Documentos, fotos originales, entregas y certificados requieren mediación del servidor.
+    match /{path=**} { allow read,write: if false; }
+  }
+}

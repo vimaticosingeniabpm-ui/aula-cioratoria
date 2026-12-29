@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function active() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.activo == true;
+    }
+    function admin() { return active() && request.auth.token.admin == true; }
+    function own(uid) { return active() && request.auth.uid == uid; }
+    function privateRecord() { return own(resource.data.uid) || admin(); }
+    function member(course) {
+      return active() && exists(/databases/$(database)/documents/cursos/$(course))
+        && exists(/databases/$(database)/documents/cursos/$(course)/inscripciones/$(request.auth.uid))
+        && get(/databases/$(database)/documents/cursos/$(course)/inscripciones/$(request.auth.uid)).data.estado == 'activa';
+    }
+    function text(value,max) { return value is string && value.size()>0 && value.size()<=max; }
+    function post() {
+      let d=request.resource.data;
+      return d.uid==request.auth.uid && d.creado==request.time && text(d.texto,4000);
+    }
+    match /usuarios/{uid} {
+      allow read: if own(uid) || admin();
+      match /avisos/{id} {
+        allow read: if own(uid);
+        allow update: if own(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['leido'])
+          && request.resource.data.leido is bool;
+      }
+    }
+    match /perfiles/{uid} {
+      allow read: if own(uid) || admin();
+      allow create,update: if own(uid) && request.resource.data.keys().hasOnly(['nombre','semblanza','temas','trayectoria','publicar'])
+        && text(request.resource.data.nombre,100) && request.resource.data.semblanza is string
+        && request.resource.data.semblanza.size()<=3000 && request.resource.data.temas is string
+        && request.resource.data.temas.size()<=500 && request.resource.data.trayectoria is string
+        && request.resource.data.trayectoria.size()<=4000 && request.resource.data.publicar is bool;
+    }
+    // Proyecciones públicas sin correo, teléfono ni evidencias.
+    match /directorio/{id} { allow read: if resource.data.visible == true || admin(); }
+    match /verificar/{code} { allow get: if true; }
+    match /distinciones/{id} { allow read: if true; }
+    match /cursos/{course} {
+      allow read: if resource.data.publicado==true || admin() || member(course);
+      match /inscripciones/{uid} { allow read: if own(uid) || admin(); }
+      match /lecciones/{lesson} { allow read: if member(course) || admin(); }
+      match /actividades/{task} { allow read: if member(course) || admin(); }
+      match /temas/{topic} {
+        allow read: if member(course) || admin();
+        allow create: if (member(course) || admin()) && post()
+          && request.resource.data.keys().hasOnly(['uid','titulo','texto','creado'])
+          && text(request.resource.data.titulo,160);
+        match /respuestas/{reply} {
+          allow read: if member(course) || admin();
+          allow create: if (member(course) || admin()) && post()
+            && exists(/databases/$(database)/documents/cursos/$(course)/temas/$(topic))
+            && request.resource.data.keys().hasOnly(['uid','texto','creado']);
+        }
+      }
+    }
+    match /eventos/{event} {
+      allow read: if resource.data.publicado==true || admin();
+      match /asistentes/{uid} { allow read: if own(uid) || admin(); }
+    }
+    match /solicitudes/{id} {
+      allow read: if privateRecord();
+      match /requisitos/{kind} {
+        allow read: if own(get(/databases/$(database)/documents/solicitudes/$(id)).data.uid) || admin();
+      }
+    }
+    match /{area}/{id} {
+      allow read: if area in ['pagos','entregas','progreso','certificados','calificaciones','identidades'] && privateRecord();
+      allow read: if area in ['auditoria','configuracion','evaluacionesPrivadas'] && admin();
+    }
+    // Las operaciones privilegiadas se reservan al servidor.
+    match /{path=**} { allow read,write: if false; }
+  }
+}
