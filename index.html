@@ -2982,6 +2982,57 @@ body .ac-wizard .wizard-track{grid-template-columns:repeat(auto-fit,minmax(76px,
 .speaker-offer .case-path>div{align-items:start;display:flex;flex-wrap:wrap}
 .speaker-offer .case-path>div span{font-size:13px;line-height:1.3;color:inherit}
 .case-queue button span strong{font-variant-numeric:tabular-nums}
+</style><style>
+body .account-bar #ci-bell{width:44px;height:44px;flex:none;justify-content:center;position:relative;background:#edf5ff;color:#11448f;padding:0}
+#ci-bell b{position:absolute;top:-3px;right:-4px;background:#c91d44;border-radius:18px;padding:2px 5px;font-size:11px;color:white;border:2px solid white}
+body .inbox-panel{width:min(550px,95vw);padding:0}
+.inbox-head{padding:24px 48px 18px 22px;background:linear-gradient(115deg,#e5f3ff,#f4faff)}
+.inbox-head h2,.inbox-head p{margin:0 0 6px}
+.inbox-panel button[data-read-all]{color:#134e9c;background:white;border:1px solid #bfdaef;padding:7px 10px}
+.inbox-tools,.social-tools,.meeting-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.inbox-tools{padding:12px 20px;font-weight:600;justify-content:space-between}
+.inbox-tools select{border:1px solid #c9d8ed;border-radius:10px;padding:7px;max-width:100%}
+.inbox-list button{border:0;border-top:1px solid #d9e5f5;background:white;padding:16px 18px;width:100%;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;text-align:left;color:#415676;font-size:15px;overflow-wrap:anywhere}
+.inbox-list button.fresh{background:#f1f8ff;border-left:4px solid #1a71cc}
+.inbox-list button:hover{background:#e5f1ff}
+.inbox-list strong{display:block;color:#123066;font-size:16px;margin:3px 0}
+.inbox-list small{color:#42668e}
+.meeting-card{display:grid;grid-template-columns:72px minmax(0,1fr);gap:18px;padding:20px;border:1px solid #d9e5f4;border-radius:18px;margin:15px 0;background:linear-gradient(115deg,#f8fbff,#fff)}
+.meeting-card[hidden],.moderate-list article[hidden],#ci-bell b[hidden]{display:none!important}
+.meeting-card:focus{outline:2px solid #2276cd}
+.meeting-date{display:grid;align-self:start;text-align:center;color:#17438c;box-shadow:0 2px 9px #193d700e;border-radius:14px;background:white;border:1px solid #d7e4f4;overflow:hidden}
+.meeting-date span{background:#164998;color:white;font-size:13px;text-transform:uppercase;padding:6px;letter-spacing:.08em}
+.meeting-date strong{font-size:28px;padding:5px}
+.meeting-meta{color:#405c80;font-weight:600}
+.meeting-copy h2{margin:10px 0}.meeting-copy p{color:#375473;margin:7px 0}.meeting-copy .ops-actions{margin-top:14px}
+.social-tools button,#talk [data-social],.moderate-list [data-helpful],.f-report button,.moderate-list [data-close-topic]{padding:8px 12px;border:1px solid #cddff4;border-radius:10px;background:white;color:#164c9a;font-size:14px;font-weight:600}
+#talk [data-social][aria-pressed=true]{background:#e3f6f2;color:#026657}
+.f-report,.closed-thread{background:#fff1d6;color:#834807;padding:7px 10px;border-radius:9px;font-weight:600}
+.f-report{margin-bottom:12px}
+#talk .reply>.f-answered{display:inline-block;margin-bottom:10px}
+@media(max-width:650px){
+body .account-bar>div{gap:6px;padding-inline:9px}
+body .account-bar .account-home{min-width:0;max-width:calc(100% - 153px)}
+body .account-bar .account-home img{max-width:100%;object-fit:contain}
+.meeting-card{grid-template-columns:48px minmax(0,1fr);gap:10px;padding:12px}
+.meeting-date strong{font-size:21px}.meeting-date span{padding:4px}
+.meeting-card .meeting-meta{gap:4px 8px}
+.meeting-card .ops-actions button{width:100%;white-space:normal}
+#talk .discussion-tools{row-gap:6px}
+.inbox-tools{padding:10px}
+}
+.month-box{border:1px solid #d7e5f6;border-radius:14px;margin:0 0 18px;background:#f5f9ff;color:#174991}
+.month-box summary{padding:14px;font-weight:650;cursor:pointer}
+[data-calendar]{max-width:590px;margin:auto;padding:0 10px 16px;text-align:center}
+.month-head{display:flex;align-items:center;justify-content:space-between;text-transform:capitalize}
+.month-box button{background:white;border:1px solid #d2e4fa;border-radius:10px;min-height:38px;color:#154585;font-weight:650}
+.month-head button{font-size:22px;width:40px}
+.month-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:center;margin:16px 0;font-size:14px}
+.month-days span{padding:9px 0;color:#566b86}
+.month-days button{background:#1355b3;color:white}
+.month-days button[aria-pressed=true]{background:#007763}
+.day-list{display:grid;gap:6px;font-size:14px}
+.day-list button{padding:9px}
 </style></head>
 <body>
   <div id="app"></div>
@@ -3315,12 +3366,181 @@ const demoKey="cioratoria-aula-demo-v1",tabKey=firebaseWebKey?"ci-online-v1":"ci
       if(!e.target.closest(".sidebar")&&document.querySelector(".ci-menu[aria-expanded=true]"))setPublicMenu(false);
     });
     matchMedia("(max-width:1000px)").addEventListener("change",()=>setPublicMenu(false));
+    function news(role,kind,title,body,id,thread=""){
+      state.inbox??=[];
+      state.inbox.unshift({key:crypto.randomUUID(),role,kind,title,body,id,thread,at:Date.now()});
+      state.inbox=state.inbox.slice(0,160);
+    }
+    function alertsForRole(){
+      const staff=isStaff(),items=(state.inbox||[]).filter(n=>n.role===state.role);
+      const shown=items.filter(n=>{
+        if(n.kind==="Eventos")return (state.adminEvents||[]).some(e=>e.id===n.id&&(staff||e.forStudents));
+        if(n.kind==="Foro"||n.kind==="Entregas"){
+          const c=state.courses.find(x=>x.id===n.id);
+          return c&&(staff||enabledCourse(c))&&(!n.thread||state.discussions?.[n.id]?.some(t=>t.uid===n.thread));
+        }
+        return true;
+      });
+      for(const e of sortedEvents()){
+        if(e.cancelled||!e.forStudents||!e.registered)continue;
+        const diff=eventInstant(e)-Date.now();
+        if(diff>0&&diff<=86400000)shown.unshift({key:"soon-"+e.id+e.date+e.time,kind:"Eventos",title:"En las próximas 24 horas",body:e.title+" · "+displayDate(e),id:e.id});
+      }
+      return shown;
+    }
+    function readSet(){
+      try{return new Set(JSON.parse(localStorage.getItem(schoolKey+"-read-"+state.role)||"[]"))}catch{return new Set()}
+    }
+    function updateBell(){
+      const btn=document.querySelector("#ci-bell");if(!btn)return;
+      const read=readSet(),n=alertsForRole().filter(x=>!read.has(x.key)).length;
+      btn.setAttribute("aria-label","Notificaciones · "+n+" sin leer");
+      btn.querySelector("b").hidden=!n;btn.querySelector("b").textContent=n>99?"99+":n;
+    }
+    function inboxPanel(){
+      if(!state.authenticated)return;
+      const d=acDialog("Notificaciones","inbox-panel",`<div class="inbox-head"><h2>Notificaciones</h2><p></p><div><button class="ops-btn" data-read-all>Marcar todas como leídas</button></div></div>
+        <div class="inbox-tools"><select aria-label="Tipo de notificación"><option value="">Todas las categorías</option><option>Foro</option><option>Eventos</option><option>Entregas</option><option>Acreditación</option></select><label><input type="checkbox"> Solo sin leer</label></div><div class="inbox-list"></div>`);
+      const select=d.querySelector("select"),check=d.querySelector("input"),list=d.querySelector(".inbox-list"),all=d.querySelector("[data-read-all]"),read=readSet(),items=alertsForRole();
+      function paint(){
+        const n=items.filter(x=>!read.has(x.key)).length;
+        d.querySelector(".inbox-head p").textContent=n?n+" sin leer":"Estás al día";
+        all.disabled=!n;
+        list.innerHTML=items.map((x,i)=>(check.checked&&read.has(x.key)||select.value&&x.kind!==select.value)?"":`<button data-news="${i}" class="${read.has(x.key)?"":"fresh"}"><span class="ops-icon">${acIcon(({Foro:"chat",Eventos:"calendar",Entregas:"file"})[x.kind]||"award",20)}</span><span><small>${x.kind} · ${x.at?new Date(x.at).toLocaleString("es-CO",{dateStyle:"short",timeStyle:"short"}):"Recordatorio"}</small><strong>${escapeHtml(x.title)}</strong>${escapeHtml(x.body)}</span>${acIcon("right",16)}</button>`).join("")||'<p class="ops-empty">No hay avisos en esta selección.</p>';
+      }
+      function persist(){
+        localStorage.setItem(schoolKey+"-read-"+state.role,JSON.stringify([...read].slice(-300)));updateBell();
+      }
+      all.onclick=()=>{items.forEach(x=>read.add(x.key));persist();paint()};
+      select.onchange=check.onchange=paint;
+      list.onclick=ev=>{
+        const btn=ev.target.closest("[data-news]");if(!btn)return;
+        const x=items[btn.dataset.news];read.add(x.key);persist();d.close();openNews(x)
+      };
+      paint();
+    }
+    function openNews(x){
+      const staff=isStaff();
+      if(x.kind==="Acreditación"){
+        if(staff)return goDesk("reviews",{file:x.id});
+        learnerTab="accreditation";
+      }else if(x.kind==="Eventos"){
+        if(staff)goDesk("agenda");else learnerTab="events";
+      }else{
+        const c=state.courses.find(c=>c.id===x.id),forum=x.kind==="Foro";
+        if(!c||(!staff&&!enabledCourse(c)))return toast("Este curso no está disponible.");
+        const idx=forum?courseTopics(c).findIndex(t=>t.uid===x.thread):-1;
+        if(staff){
+          goDesk(forum?"forums":"grading");
+          if(!forum)return reviewAnswers(c);
+          moderateForum(c.id);
+          document.querySelector('dialog[open] [data-pin="'+idx+'"]')?.closest("article")?.scrollIntoView({block:"start"});return;
+        }
+        activeCourseId=c.id;state.activeView="courseDetail";returnToSchool="courses";jumpLesson=null;render();
+        const tab=document.querySelector(forum?'[data-section="forum"]':'[data-section="work"]');tab?.click();
+        const row=document.querySelector('#talk [data-index="'+idx+'"]');
+        if(row)row.querySelector("details").open=true;
+        (row||tab)?.scrollIntoView({block:"start"});return;
+      }
+      if(!staff){schoolSearch=schoolFilter="";state.activeView="home";render();window.scrollTo(0,0)}
+      if(x.kind==="Eventos"){
+        const el=[...document.querySelectorAll("[data-event-card]")].find(b=>b.dataset.eventCard===x.id);
+        if(el){el.scrollIntoView({block:"center"});el.focus({preventScroll:true})}
+      }
+    }
+    function seedAgenda(){
+      if(state.agendaReady)return;
+      state.agendaReady=true;
+      if(state.adminEvents?.length)return;
+      state.adminEvents=[];
+      for(const [days,title,place,host,about] of [[3,"Domina los primeros 30 segundos","Virtual","Equipo Cioratoria","Ensaya dos formas de abrir una charla y recibe comentarios del grupo."],[10,"Laboratorio de debate","Bogotá · Aula de práctica","Equipo Cioratoria","Practica cómo responder una objeción sin perder el hilo de tu argumento."],[-5,"Voz, ritmo y pausas","Virtual","Equipo Cioratoria","Ejercicios para mejorar la claridad al hablar."]]){
+        const date=new Date(Date.now()+days*86400000).toISOString().slice(0,10);
+        const e={id:"sample-event-"+days,title,date,time:"18:00",zone:"-05:00",place,host,about,capacity:24,forStudents:true,sample:true};
+        state.adminEvents.push(e);
+        if(days>0)news("learner","Eventos","Nueva actividad de práctica",title,e.id);
+      }
+      news("admin","Eventos","Revisa la agenda de práctica","Dos próximos encuentros disponibles.","sample-event-3");try{saveState()}catch{toast("No se pudo conservar la agenda de ejemplo.")}
+    }
+    function eventInstant(e){return new Date(e.date+"T"+(e.time||"23:59")+(e.zone||"")).getTime()}
+    function attendeeCount(e){return (e.guests?.length||0)+Number(!!e.registered)}
+    function eventCard(e,staff){
+      const stage=eventStage(e),past=stage==="Pasados",live=stage==="Próximos",n=attendeeCount(e),full=e.capacity&&n>=e.capacity;
+      const date=new Date(e.date+"T12:00:00"),esc=escapeHtml;
+      const status=e.cancelled?"Cancelado":past?"Finalizado":!e.forStudents?"Solo equipo":staff?"Publicado":e.registered?"Inscrito":full?"Sin cupos":"Inscripción abierta";
+      return `<article class="meeting-card" tabindex="-1" data-event-card="${esc(e.id)}" ${staff?'data-row="'+stage+(e.registered?'|Con inscritos':'')+'"':'data-study="'+stage+'" data-signed="'+!!e.registered+'"'}>
+        <div class="meeting-date"><span>${date.toLocaleDateString("es",{month:"short"})}</span><strong>${date.getDate()}</strong></div>
+        <div class="meeting-copy"><div class="meeting-meta">${pill(status,e.cancelled?"red":live?"green":"blue")}${e.sample?'<small>Ejemplo</small>':""}<small>${esc(displayDate(e))}</small></div><h2>${esc(e.title)}</h2>
+        <p>${esc([e.place,e.host].filter(Boolean).join(" · "))}</p>${e.about?`<p>${esc(e.about)}</p>`:""}
+        <div class="meeting-meta"><small>${n} ${n===1?"inscripción":"inscripciones"}${e.capacity?" · "+Math.max(0,e.capacity-n)+" cupos libres":""}</small>${e.attended&&!e.cancelled?pill("Asistencia confirmada","green"):""}</div>
+        <div class="ops-actions">${staff?toolButton("Gestionar","event",e.id,"edit")+`<button class="ops-btn" data-roster>Participantes (${n})</button>`:
+        live?e.registered?`${safeMaterial(e.link)?`<a href="${esc(safeMaterial(e.link))}" class="ops-btn primary" target="_blank" rel="noopener noreferrer">Entrar a la sala ↗</a>`:""}<button class="ops-btn" data-join>Cancelar inscripción</button>`:`<button class="ops-btn primary" data-join ${full?"disabled":""}>Reservar cupo</button>`:""}</div></div></article>`;
+    }
+    function bindCalendar(){
+      const host=document.querySelector("[data-calendar]");if(!host)return;
+      const items=isStaff()?sortedEvents():learnerEvents();
+      const visible=()=>items.filter(e=>!e.cancelled);
+      const first=visible().find(e=>eventStage(e)==="Próximos")||visible().at(-1);
+      let month=first?new Date(first.date+"T12:00:00"):new Date();
+      month.setDate(1);
+      function paint(){
+        const y=month.getFullYear(),m=month.getMonth(),n=new Date(y,m+1,0).getDate(),pad=(month.getDay()+6)%7;
+        const name=month.toLocaleDateString("es",{month:"long",year:"numeric"});
+        const days=Array.from({length:n},(_,i)=>{
+          const date=y+"-"+String(m+1).padStart(2,"0")+"-"+String(i+1).padStart(2,"0"),events=visible().filter(e=>e.date===date);
+          return events.length?`<button type="button" data-day="${date}" aria-label="${i+1} de ${name}, ${events.length} eventos">${i+1}</button>`:`<span>${i+1}</span>`
+        });
+        host.innerHTML=`<div class="month-head"><button data-shift="-1" aria-label="Mes anterior">‹</button><strong aria-live="polite">${name}</strong><button data-shift="1" aria-label="Mes siguiente">›</button></div>
+        <div class="month-days">${["L","M","X","J","V","S","D"].map(x=>`<b>${x}</b>`).join("")}${"<span></span>".repeat(pad)}${days.join("")}</div><div class="day-list">Selecciona una fecha resaltada para ver los eventos.</div>`;
+      }
+      host.onclick=e=>{
+        const b=e.target.closest("button");if(!b)return;
+        if(b.dataset.shift){month.setMonth(month.getMonth()+Number(b.dataset.shift));paint();return}
+        if(b.dataset.day){
+          host.querySelectorAll("[data-day]").forEach(day=>day.setAttribute("aria-pressed",String(day===b)));
+          host.querySelector(".day-list").innerHTML=visible().filter(x=>x.date===b.dataset.day).map(x=>`<button data-go-event="${escapeHtml(x.id)}">${escapeHtml(x.time)} · ${escapeHtml(x.title)} →</button>`).join("");return;
+        }
+        const bar=host.closest(".desk-box").querySelector(".ops-tools");
+        if(bar){bar.querySelector("input").value="";bar.querySelector("select").value="";bar.querySelector("input").dispatchEvent(new Event("input"))}
+        const el=[...document.querySelectorAll("[data-event-card]")].find(x=>x.dataset.eventCard===b.dataset.goEvent);
+        if(el){el.focus({preventScroll:true});el.scrollIntoView({block:"center"})}
+      };paint();
+    }
+    function bindCommunity(){
+      bindCalendar();const bell=document.getElementById("ci-bell");
+      if(bell){updateBell();bell.onclick=inboxPanel}
+      document.querySelectorAll("[data-event-card]").forEach(card=>{
+        const event=state.adminEvents?.find(e=>e.id===card.dataset.eventCard);if(!event)return;
+        card.querySelector("[data-join]")?.addEventListener("click",()=>{
+          if(!student()||!event.forStudents||eventStage(event)!=="Próximos")return;
+          if(!event.registered&&event.capacity&&attendeeCount(event)>=event.capacity)return toast("No quedan cupos.");
+          if(event.registered&&!confirm("¿Cancelar tu inscripción en "+event.title+"?"))return;
+          const old=structuredClone(state);
+          event.registered=!event.registered;event.attended=false;
+          const action=event.registered?"Inscripción confirmada":"Inscripción cancelada";
+          news("admin","Eventos",action,state.profile.name+" · "+event.title,event.id);
+          news("learner","Eventos",action,event.title,event.id);
+          try{saveState()}catch{state=old;return toast("No se pudo guardar la inscripción.")}
+          render();toast(action);
+        });
+        card.querySelector("[data-roster]")?.addEventListener("click",()=>{
+          if(!isStaff())return;
+          const canMark=!event.cancelled&&eventInstant(event)<=Date.now();
+          const d=acDialog("Participantes","ac-form-dialog ops-dialog",`${acRequestHeader("Inscripciones",event.title,displayDate(event))}<div class="ac-fields">${event.registered?`${textCell(state.profile.name,event.attended?"Asistió":"Inscripción confirmada")}<button class="ops-btn primary" data-attend ${canMark?"":"disabled"}>${event.attended?"Retirar asistencia":"Confirmar asistencia"}</button>${canMark?"":"<small>La asistencia se habilita al iniciar el evento, salvo cancelación.</small>"}`:"<p>Aún no hay personas inscritas.</p>"}</div>`);
+          d.querySelector("[data-attend]")?.addEventListener("click",()=>{if(canMark)commitAdmin(()=>{event.attended=!event.attended;news("learner","Eventos",event.attended?"Asistencia confirmada":"Asistencia actualizada",event.title,event.id)},"Asistencia actualizada.",d)});
+        });
+      });
+    }
+    function forumAlert(c,t,title){
+      t.uid??=crypto.randomUUID();
+      news(isStaff()?"learner":"admin","Foro",title,c.title+" · "+t.title,c.id,t.uid);
+    }
     function shell(content) {
       if(state.authenticated){
         const admin=state.role==="admin";
         return `<div class="app-shell private-area">
           <header class="account-bar"><div>
             <button class="account-home" ${admin?'data-view="admin"':'data-learn="overview"'}><img src="cioratoria-logo-mejorado.png" alt="Cioratoria"><span>${admin?"Panel administrativo":"Mi aula"}</span></button>
+<button id="ci-bell" title="Notificaciones" aria-label="Notificaciones"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 5-2.5 6-2.5 8h17C20.5 15 18 14 18 9ZM10 20a2.4 2.4 0 0 0 4 0M12 2v1"/></svg><b hidden></b></button>
             <button class="account-trigger" data-view="profile" aria-label="Abrir perfil" title="Mi perfil">${avatarMarkup()}<span>Mi perfil</span></button>
             <button class="account-out" data-action="logout" aria-label="Cerrar sesión" title="Cerrar sesión">${acIcon("exit",18)}<span>Cerrar sesión</span></button>
           </div></header>
@@ -3674,6 +3894,7 @@ const req=acOwnRequest();if(req&&accreditationChecks(req).includes(v)){trackCase
       if(!a)return;
       a.trail??=[{title:"Solicitud recibida",date:a.date||"",detail:""}];
       a.trail.push({title,detail,date:new Date().toLocaleString("es-CO",{dateStyle:"medium",timeStyle:"short"})});
+if(state.authenticated)news(isStaff()?"learner":"admin","Acreditación",title,isStaff()?"Consulta el estado de tu solicitud.":a.name,applicantKey(a));
     }
     function caseTrail(a){
       const events=a?.trail||[{title:"Solicitud recibida",date:a?.date}];
@@ -3803,15 +4024,15 @@ ${a?processLine(a)+interviewBox(a):""}
       const events=learnerEvents();
       if(!events.length)return studentEmpty("No hay eventos publicados","Aquí aparecerán los encuentros que Cioratoria comparta con el aula.","calendar",visitSchool("overview","Volver al resumen"));
       const stages=["Próximos","Pasados","Cancelados"];
-      return `<section class="desk-box">${studentFilters("Buscar por evento o lugar",stages)}
+      return `<section class="desk-box"><details class="month-box"><summary>Calendario mensual</summary><div data-calendar></div></details>${studentFilters("Buscar por evento o lugar",["Mis inscripciones",...stages])}
       ${stages.map(stage=>{
         const items=events.filter(e=>eventStage(e)===stage);
         if(stage==="Pasados")items.reverse();
         return items.map(e=>{
           const date=new Date(e.date+"T12:00:00");
-          return `<article class="school-line" data-study="${stage}"><span class="event-date">${date.toLocaleDateString("es",{month:"short"})}<strong>${date.getDate()}</strong></span>
-          ${textCell(e.title,displayDate(e)+" · "+e.place)}
-          ${pill(e.cancelled?"Cancelado":stage==="Próximos"?"Programado":"Finalizado",e.cancelled?"red":stage==="Próximos"?"green":"blue")}</article>`;
+return eventCard(e,false);
+
+
         }).join("");
       }).join("")}</section>`;
     }
@@ -3849,7 +4070,7 @@ ${a?processLine(a)+interviewBox(a):""}
         const terms=fold(schoolSearch).split(/\s+/);
         let count=0;
         for(const item of items){
-          item.hidden=!!schoolFilter&&item.dataset.study!==schoolFilter||!terms.every(t=>fold(item.textContent).includes(t));
+          item.hidden=!!schoolFilter&&(learnerTab==="events"&&schoolFilter==="Mis inscripciones"?item.dataset.signed!=="true":item.dataset.study!==schoolFilter)||!terms.every(t=>fold(item.textContent).includes(t));
           if(!item.hidden)count++;
         }
         panel.querySelector(".result-count").textContent=count+" de "+items.length;
@@ -4262,6 +4483,7 @@ ${q&&insideCourse(c)&&((!a&&i===done)||a?.result==="revise")?answerForm(c,i,a):"
       if(i>=c.lessons.length||!!lessonQuestion(c,i)!==!!body)return;
       if(body)submissions(c).unshift({...teamMessage(body),author:state.profile.name,lesson:i,own:true});
       c.completedUnits=i+1;c.progress=Math.min(i+1===c.lessons.length?100:99,Math.round(100*(i+1)/c.lessons.length));
+if(body)news("admin","Entregas","Nueva entrega",state.profile.name+" · "+c.title,c.id);
       try{saveState()}catch{if(body)c.entries.shift();c.completedUnits=i;c.progress=previous;return toast("No se pudo guardar el avance.")}
       render();document.querySelector("[data-section=lessons]")?.click();document.querySelector(".unit-box.current,.cu-lesson.current,.cu-lesson-action")?.scrollIntoView({block:"center"});
       toast(c.progress===100?evaluationReady(c)?"Curso completado. Revisa los requisitos de tu certificado.":"Lecciones completadas. Revisa tus evaluaciones en Entregas.":body?"Respuesta entregada. Continúa con la siguiente lección.":"Lección completada.");
@@ -4299,6 +4521,7 @@ const f=e.target,a=items[f.dataset.entry],prev=structuredClone(a),note=f.element
 if(!note)return f.elements.note.focus();
 if(!submissions(c).includes(a)||!d.open)return;
 a.result=f.elements.decision.value;a.score=Number(f.elements.score.value);a.feedback=note;a.gradedBy=teamProfile().name;a.gradedAt=new Date().toLocaleString("es-CO");
+if(a.own)news("learner","Entregas",a.result==="revise"?"Revisa tu entrega":"Entrega aprobada",c.title+" · "+c.lessons[a.lesson],c.id);
 
 
 try{saveState()}catch{for(const key of Object.keys(a))delete a[key];Object.assign(a,prev);return alert("No se pudo guardar.")}
@@ -4384,13 +4607,13 @@ ${answer?submissionCard(answer):""}${!answer||answer.result==="revise"?`<button 
       const topics=courseTopics(c);
       const dialog=acDialog("Moderar foro","moderate",`
         ${acRequestHeader("Moderación del foro",c.title,"Fija avisos importantes y marca como resueltas las consultas atendidas.")}
-        <div class="ops-tools mod-tools"><label>${acIcon("search",18)}<input type="search" placeholder="Buscar tema, autor o comentario" aria-label="Buscar en el foro"></label><select aria-label="Filtrar temas"><option>Todos los temas</option><option>Fijados</option><option>Sin respuesta</option><option>Resueltos</option></select></div>
+        <div class="ops-tools mod-tools"><label>${acIcon("search",18)}<input type="search" placeholder="Buscar tema, autor o comentario" aria-label="Buscar en el foro"></label><select aria-label="Filtrar temas"><option>Todos los temas</option><option>Fijados</option><option>Sin respuesta</option><option>Resueltos</option><option>Reportados</option><option>Cerrados</option></select></div>
         <div class="moderate-list"></div><p class="ops-empty" hidden data-no-topic>Sin coincidencias para esta búsqueda.</p>`);
       const list=dialog.querySelector(".moderate-list"),search=dialog.querySelector(".mod-tools input"),filter=dialog.querySelector(".mod-tools select");
       function narrow(){
         let shown=0;
         list.querySelectorAll("article").forEach(row=>{
-          row.hidden=!row.textContent.toLowerCase().includes(search.value.trim().toLowerCase())||(filter.selectedIndex===1&&!row.classList.contains("highlight"))||(filter.selectedIndex===2&&!!row.querySelector("[data-reply],.solved")||filter.selectedIndex===3&&!row.querySelector(".solved"));
+          row.hidden=!row.textContent.toLowerCase().includes(search.value.trim().toLowerCase())||(filter.selectedIndex===1&&!row.classList.contains("highlight"))||(filter.selectedIndex===2&&!!row.querySelector("[data-reply],.solved")||filter.selectedIndex===3&&!row.querySelector(".solved"))||(filter.selectedIndex===4&&!row.querySelector("[data-clear-report]"))||(filter.selectedIndex===5&&!row.querySelector(".closed-thread"));
           if(!row.hidden)shown++;
         });
         dialog.querySelector("[data-no-topic]").hidden=!!shown||!topics.length;
@@ -4401,10 +4624,13 @@ ${answer?submissionCard(answer):""}${!answer||answer.result==="revise"?`<button 
           ${t.pinned?'<span class="pin-label">Publicación fijada</span>':""}
           <h3>${escapeHtml(t.title)}</h3>${forumBy(t)}
           <p>${escapeHtml(t.body)}</p>
+${t.closed?'<span class="closed-thread">Conversación cerrada</span>':""}
+${t.reported?`<div class="f-report">Se solicitó revisar este hilo. <button data-clear-report="${i}">Marcar como revisado</button></div>`:""}
+<button class="ops-btn" data-close-topic="${i}">${t.closed?"Permitir respuestas":"Cerrar conversación"}</button>
           ${t.resolved?'<span class="solved">✓ Resuelto</span>':""}<div class="mod-actions"><button data-resolve-thread="${i}">${t.resolved?"Reabrir tema":"Marcar como resuelto"}</button><button data-pin="${i}">${t.pinned?"Dejar de fijar":"Fijar publicación"}</button><button class="remove" data-remove="${i}">Eliminar publicación</button></div>
           <h4>Comentarios (${t.replies.length})</h4>
-          ${t.replies.map((r,j)=>`<section class="f-comment ${forumTeam(r)?"by-staff":""}">${forumBy(r)}<p>${escapeHtml(r.body)}</p><button class="remove" data-remove="${i}" data-reply="${j}">Eliminar comentario</button></section>`).join("")||"<p>Aún no hay comentarios.</p>"}
-        <details><summary class="lab-link">Responder como equipo</summary>${staffForm(i)}</details></article>`).join("")||'<p>Este foro aún no tiene publicaciones.</p>');narrow();
+          ${t.replies.map((r,j)=>`<section class="f-comment ${forumTeam(r)?"by-staff":""}">${forumBy(r)}<p>${escapeHtml(r.body)}</p><button data-helpful="${i}" data-index="${j}">${r.pick?"Quitar destacada":"Destacar respuesta"}</button> ${r.useful?"Marcada como útil":""}<button class="remove" data-remove="${i}" data-reply="${j}">Eliminar comentario</button></section>`).join("")||"<p>Aún no hay comentarios.</p>"}
+        ${t.closed?"":`<details><summary class="lab-link">Responder como equipo</summary>${staffForm(i)}</details>`}</article>`).join("")||'<p>Este foro aún no tiene publicaciones.</p>');narrow();
       }
       function commit(change){
         const previous=structuredClone(topics);
@@ -4417,11 +4643,23 @@ ${answer?submissionCard(answer):""}${!answer||answer.result==="revise"?`<button 
         e.preventDefault();if(!canModerate())return;
         const form=e.target,key=form.dataset.target,data=new FormData(form),title=data.get("title")?.trim(),body=data.get("body").trim();
         if(!body||key==="new"&&!title)return alert("Completa los campos con texto.");
-        search.value="";filter.selectedIndex=0;commit(()=>key==="new"?topics.unshift({...teamMessage(body),title,replies:[]}):topics[key].replies.push(teamMessage(body)));
+if(key!=="new"&&topics[key].closed)return;
+search.value="";filter.selectedIndex=0;commit(()=>{if(key==="new")topics.unshift({...teamMessage(body),title,replies:[]});else topics[key].replies.push(teamMessage(body));forumAlert(c,topics[key==="new"?0:key],key==="new"?"Nuevo tema del equipo":"El equipo respondió")});
         list.querySelector('[data-target="'+(key==="new"?0:key)+'"]')?.closest("article")?.scrollIntoView({block:"nearest"});
       };
       list.onclick=event=>{
-        const resolveButton=event.target.closest("[data-resolve-thread]");if(resolveButton&&canModerate()){const topic=topics[resolveButton.dataset.resolveThread];return commit(()=>topic.resolved=!topic.resolved)}
+const action=event.target.closest("[data-close-topic],[data-clear-report],[data-helpful]");
+if(action&&canModerate()){
+ const {closeTopic,clearReport,helpful,index}=action.dataset;
+ const i=closeTopic??clearReport??helpful,t=topics[i];
+ commit(()=>{
+ if(closeTopic!==undefined){t.closed=!t.closed;forumAlert(c,t,t.closed?"Conversación cerrada":"Conversación reabierta")}
+ if(clearReport!==undefined){t.reported=false;forumAlert(c,t,"Reporte revisado")}
+ if(helpful!==undefined){const active=!t.replies[index].pick;t.replies.forEach((r,j)=>r.pick=active&&j===Number(index));if(active)forumAlert(c,t,"Respuesta destacada por el equipo")}
+ });
+ return;
+}
+        const resolveButton=event.target.closest("[data-resolve-thread]");if(resolveButton&&canModerate()){const topic=topics[resolveButton.dataset.resolveThread];return commit(()=>{topic.resolved=!topic.resolved;forumAlert(c,topic,topic.resolved?"Consulta resuelta":"Consulta reabierta")})}
         const b=event.target.closest("[data-pin],[data-remove]");
         if(!b||!canModerate())return;
         if(b.hasAttribute("data-pin")){
@@ -4520,7 +4758,7 @@ ${answer?submissionCard(answer):""}${!answer||answer.result==="revise"?`<button 
         if(post!==undefined){
           const search=box.querySelector("[data-forum-search]");
           search.value="";box.querySelector("[data-scope]").click();search.dispatchEvent(new Event("input"));
-          const row=box.querySelector('[data-post="'+post+'"]')?.closest("article");
+          const row=box.querySelector('[data-index="'+post+'"]')?.closest("article");
           if(row){row.querySelector("details").open=true;row.scrollIntoView({block:"start"});return}
         }
         tabs[0].parentElement.scrollIntoView({block:"start"});
@@ -4546,20 +4784,21 @@ ${answer?submissionCard(answer):""}${!answer||answer.result==="revise"?`<button 
         return `<form data-post="${fresh?"new":i}">${fresh?'<label>Título del tema<input name="subject" maxlength="100" required></label>':""}<label>${fresh?"Mensaje":"Tu respuesta"}<textarea rows="3" name="body" maxlength="1600" required placeholder="Comparte una pregunta o experiencia"></textarea></label><button class="cu-main-button">${fresh?"Publicar tema":"Responder"}</button></form>`;
       }
       function draw(active){
-        const counts=[topics.length,topics.filter(t=>t.pinned).length,topics.filter(t=>!t.resolved&&!t.replies.length).length,topics.filter(t=>t.resolved).length];
+        const counts=[topics.length,topics.filter(t=>t.pinned).length,topics.filter(t=>!t.resolved&&!t.replies.length).length,topics.filter(t=>t.resolved).length,topics.filter(t=>t.saved).length];
         box.innerHTML=`<header class="discussion-top"><div><h2>Foro del curso</h2><p>${counts[0]} ${counts[0]===1?"tema":"temas"} · ${topics.reduce((sum,t)=>sum+t.replies.length,0)} respuestas</p></div><button class="cu-main-button" data-new-topic aria-expanded="false">＋ Nuevo tema</button></header>
         <div hidden id="composer">${composer()}</div>
-        <div class="discussion-tools">${["Todos","Fijados","Sin respuesta","Resueltos"].map((label,k)=>`<button type="button" data-scope="${k}" aria-pressed="${k===0}">${label} <span>${counts[k]}</span></button>`).join("")}<label>${acIcon("search",18)}<input type="search" data-forum-search aria-label="Buscar en el foro" placeholder="Buscar en el foro"></label></div>
+        <div class="discussion-tools">${["Todos","Fijados","Sin respuesta","Resueltos","Guardados"].map((label,k)=>`<button type="button" data-scope="${k}" aria-pressed="${k===0}">${label} <span>${counts[k]}</span></button>`).join("")}<label>${acIcon("search",18)}<input type="search" data-forum-search aria-label="Buscar en el foro" placeholder="Buscar en el foro"></label></div>
         <div class="forum-count" role="status"></div>
         ${orderedTopics(topics).map(({t,i})=>`<article class="class-forum-topic" data-index="${i}" data-forum-topic data-thread="${escapeHtml(JSON.stringify([t.title,t.date,t.author]))}">
         <details ${active===i?"open":""}><summary>
         ${forumFace(t)}
-        <span class="f-main"><span class="f-sub">${t.pinned?'<span class="f-pin"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3l7 7-4 1-4 5-5-5 5-4zM10 14l-7 7"/></svg> Fijado</span>':""}${t.resolved?'<span class="f-done">✓ Resuelto</span>':!t.replies.length?'<span class="f-pending">Sin respuesta</span>':""}${escapeHtml(t.author)} · ${escapeHtml(t.date)}</span>
+        <span class="f-main"><span class="f-sub">${t.saved?'<span class="f-pin" data-saved>Guardado</span>':""}${t.closed?'<span class="closed-thread">Cerrado</span>':""}${t.pinned?'<span class="f-pin"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3l7 7-4 1-4 5-5-5 5-4zM10 14l-7 7"/></svg> Fijado</span>':""}${t.resolved?'<span class="f-done">✓ Resuelto</span>':!t.replies.length?'<span class="f-pending">Sin respuesta</span>':""}${escapeHtml(t.author)} · ${escapeHtml(t.date)}</span>
         <strong>${escapeHtml(t.title)}</strong><span class="f-teaser">${escapeHtml(t.body)}</span></span>
         <span class="f-activity">${forumPeople(t)}<span>${acIcon("chat",15)} ${t.replies.length||"Responder"}<span class="f-to"> respuestas</span></span></span>
         </summary><div class="f-body"><p class="talk-text">${escapeHtml(t.body)}</p>
+<div class="social-tools"><button data-social="saved" aria-pressed="${!!t.saved}">${t.saved?"Quitar de guardados":"Guardar tema"}</button><button data-social="reported" ${t.reported?"disabled":""}>${t.reported?"Reporte enviado":"Reportar al equipo"}</button></div>
         <div class="f-divider">${t.replies.length?t.replies.length+(t.replies.length===1?" respuesta":" respuestas"):"Inicia la conversación"}${t.replies.some(forumTeam)?'<span class="f-answered">Respondió el equipo</span>':""}</div>
-        ${t.replies.map((r,j)=>`<div class="reply ${forumTeam(r)?"by-staff":""}">${message(r)}<button type="button" class="quote-btn" data-mention="${j}">${acIcon("chat",14)} Responder<span class="f-to"> a ${escapeHtml(r.author)}</span></button></div>`).join("")}${composer(i)}</div></details></article>`).join("")}`;
+        ${t.replies.map((r,j)=>`<div class="reply ${forumTeam(r)?"by-staff":""}">${r.pick?'<strong class="f-answered">Destacada por el equipo</strong>':""}${message(r)}<button data-social="useful" data-comment="${j}" aria-pressed="${!!r.useful}">${r.useful?"✓ Me resultó útil":"Me resultó útil"}</button>${t.closed?"":`<button type="button" class="quote-btn" data-mention="${j}">${acIcon("chat",14)} Responder<span class="f-to"> a ${escapeHtml(r.author)}</span></button>`}</div>`).join("")}${t.closed?"<p>El equipo cerró esta conversación. Puedes consultar todas las respuestas.</p>":composer(i)}</div></details></article>`).join("")}`;
         const search=box.querySelector("[data-forum-search]"),scopes=box.querySelectorAll("[data-scope]");
         let scope=0;
         const clean=x=>String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -4569,13 +4808,28 @@ ${answer?submissionCard(answer):""}${!answer||answer.result==="revise"?`<button 
           box.querySelectorAll("[data-forum-topic]").forEach(row=>{
             const t=topics[row.dataset.index],matches=m=>clean([m.author,m.body].join(" ")).includes(q);
             const replyMatch=q&&t.replies.some(matches);
-            row.hidden=!([true,t.pinned,!t.replies.length&&!t.resolved,t.resolved][scope]&&(clean(t.title).includes(q)||matches(t)||replyMatch));
+            row.hidden=!([true,t.pinned,!t.replies.length&&!t.resolved,t.resolved,t.saved][scope]&&(clean(t.title).includes(q)||matches(t)||replyMatch));
             if(!row.hidden){n++;if(replyMatch||q&&matches(t))row.querySelector("details").open=true}
           });
           box.querySelector(".forum-count").textContent=n?q?n+(n===1?" resultado":" resultados"):"":topics.length?"Sin coincidencias. Prueba con otro término o elige Todos.":"Abre el primer tema del curso.";
         }
         scopes.forEach((btn,k)=>btn.onclick=()=>{scope=k;filterForum()});
         search.oninput=filterForum;filterForum();
+box.querySelectorAll("[data-social]").forEach(b=>b.onclick=()=>{
+ if(!insideCourse(c))return;
+ const row=b.closest("article"),t=topics[row.dataset.index],key=b.dataset.social;
+ if(key==="reported"&&!confirm("¿Enviar este tema y sus respuestas al equipo para revisión?"))return;
+ const target=key==="useful"?t.replies[b.dataset.comment]:t;target[key]=!target[key];
+ if(key==="reported")forumAlert(c,t,"Tema reportado");
+ try{saveState()}catch{target[key]=!target[key];return toast("No se pudo guardar.")}
+ if(key==="reported"){b.disabled=true;b.textContent="Reporte enviado";return}
+ b.setAttribute("aria-pressed",String(target[key]));
+ if(key==="useful"){b.textContent=target[key]?"✓ Me resultó útil":"Me resultó útil";return}
+ b.textContent=t.saved?"Quitar de guardados":"Guardar tema";
+ const tag=row.querySelector(".f-sub");tag.querySelector("[data-saved]")?.remove();
+ if(t.saved)tag.insertAdjacentHTML("afterbegin",'<span class="f-pin" data-saved>Guardado</span>');
+ scopes[4].querySelector("span").textContent=topics.filter(t=>t.saved).length;filterForum();
+});
         box.querySelectorAll("[data-mention]").forEach(btn=>btn.onclick=()=>{
           const row=btn.closest("article"),field=row.querySelector("textarea"),r=topics[row.dataset.index].replies[btn.dataset.mention];
           field.setRangeText("@"+r.author+" ",field.selectionStart,field.selectionEnd,"end");field.focus();field.dispatchEvent(new Event("input",{bubbles:true}));
@@ -4595,7 +4849,9 @@ ${answer?submissionCard(answer):""}${!answer||answer.result==="revise"?`<button 
             drafts.set(key==="new"?null:topics[key],new FormData(other));
           });
           const i=Number(form.dataset.post);
+if(!fresh&&topics[i].closed)return;
           if(fresh)topics.unshift({...msg,title,replies:[]});else topics[i].replies.push(msg);
+forumAlert(c,topics[fresh?0:i],fresh?"Nuevo tema de "+state.profile.name:"Respuesta de "+state.profile.name);
           try{saveState()}catch{if(fresh)topics.shift();else topics[i].replies.pop();return toast("No hay espacio para guardar el mensaje.")}
           draw(fresh?0:i);
           box.querySelectorAll("form").forEach(other=>{
@@ -6124,6 +6380,7 @@ trackCase(a,"Acreditación otorgada","Ya puedes consultar tu credencial.");
     }
 
     function prepareChecks(){
+if(state.authenticated)seedAgenda();
       const sample=state.courses.find(c=>c.id==="practica");
       if(sample&&!sample.notes&&sample.lessons.length===3){
         sample.teacher??="Equipo Cioratoria";
@@ -6276,7 +6533,7 @@ trackCase(a,"Acreditación otorgada","Ya puedes consultar tu credencial.");
         const entries=forum?courseTopics(c):submissions(c),n=forum?entries.filter(t=>!t.replies.length&&!t.resolved).length:ungraded(c);
         const issued=certificateFor(c),eligible=isCertificateEligible(c);
         const status=cert?(issued?"Emitido":eligible?"Disponible":"Por completar"):forum?(n?"Sin respuesta":"Al día"):(n?"Por revisar":"Al día");
-        const detail=cert?(issued?issued.id+" · "+issued.issued:[!evaluationReady(c)&&"Actividades por aprobar",courseProgress(c)+" %",!state.identityValidated&&"Falta identidad",c.paid&&!c.paymentValidated&&"Falta pago"].filter(Boolean).join(" · ")):forum?entries.length+" temas · "+n+" sin respuesta":entries.length+" entregas · "+n+" por revisar";
+        const detail=cert?(issued?issued.id+" · "+issued.issued:[!evaluationReady(c)&&"Actividades por aprobar",courseProgress(c)+" %",!state.identityValidated&&"Falta identidad",c.paid&&!c.paymentValidated&&"Falta pago"].filter(Boolean).join(" · ")):forum?entries.filter(t=>t.reported).length+" reportados · "+entries.length+" temas · "+n+" sin respuesta":entries.length+" entregas · "+n+" por revisar";
         return `<article class="ops-line" data-row="${status}">${textCell((cert?state.profile.name+" · ":"")+c.title,detail)}${pill(status)}${cert?toolButton("Ver ficha","member",learnerKey):forum?toolButton("Moderar","forum",c.id):toolButton("Ver entregas","answers",c.id)}</article>`;
       });
       return `<section class="desk-box">${controls(cert?"Buscar persona, curso o código":"Buscar curso",cert?["Emitido","Disponible","Por completar"]:forum?["Sin respuesta","Al día"]:["Por revisar","Al día"])}${items.join("")||"<p>Sin registros todavía.</p>"}</section>`;
@@ -6373,7 +6630,7 @@ trackCase(a,"Acreditación otorgada","Ya puedes consultar tu credencial.");
       for(const c of state.courses){
         const number=ungraded(c);
         if(number)tasks.push([c.title,number===1?"Una actividad sin comentario":number+" actividades sin comentario","Entregas","answers",c.id,"book"]);
-      }
+for(const t of state.discussions?.[c.id]||[])if(t.reported)tasks.push([c.title,t.title,"Foro","report-forum",c.id,"chat"]);      }
       const linked=new Set();
       for(const a of state.applications){
         const rows=requirements(a);
@@ -6400,7 +6657,7 @@ trackCase(a,"Acreditación otorgada","Ya puedes consultar tu credencial.");
       const next=sortedEvents().find(event=>eventStage(event)==="Próximos");
       return `<div class="desk-stats">${stats.map(([key,count,title,icon,filter])=>`<button data-jump="${key}" data-filter-key="${filter}"><span>${acIcon(icon,21)}<strong>${count}</strong></span>${title}</button>`).join("")}</div>
         <section class="desk-box"><div class="desk-head"><h2>Tareas pendientes</h2>${pill(tasks.length+" tareas")}</div><p class="admin-intro">Incluye solicitudes, verificaciones independientes y cursos con entregas por revisar.</p>
-        ${tasks.length?controls("Buscar persona o curso",["Inscripción","Acreditación","Identidad","Pago","Entregas"]):emptyPanel("Al día","Las nuevas solicitudes aparecerán aquí.","check")}
+        ${tasks.length?controls("Buscar persona o curso",["Inscripción","Acreditación","Identidad","Pago","Entregas","Foro"]):emptyPanel("Al día","Las nuevas solicitudes aparecerán aquí.","check")}
         ${tasks.map(([name,detail,kind,action,key,icon])=>`<article class="ops-line" data-row="${kind}"><span class="ops-icon">${acIcon(icon,20)}</span>${textCell(name,detail)}${pill(kind)}${toolButton(kind==="Acreditación"?"Abrir ficha":"Revisar",action,key)}</article>`).join("")}</section>
         <section class="desk-box ops-next">${acIcon("calendar",26)}${next?textCell(next.title,displayDate(next)+" · "+next.place):textCell("Agenda de eventos","Programa el próximo encuentro de Cioratoria.")}${toolButton("Abrir agenda","agenda")}</section>`;
     }
@@ -6442,6 +6699,7 @@ trackCase(a,"Acreditación otorgada","Ya puedes consultar tu credencial.");
         if(!note.value.trim()){note.setCustomValidity("Indica el motivo para el estudiante.");note.reportValidity();return}
         commitAdmin(()=>{c.requested=false;c.approved=false;c.rejection=note.value.trim()},"Solicitud rechazada.",d);
       };
+
       d.querySelector("[data-grant]").onclick=()=>commitAdmin(()=>{
         c.requested=false;c.approved=true;delete c.rejection;
       },c.paid&&!c.paymentValidated?"Inscripción aprobada. Falta validar el pago.":"Acceso habilitado.",d);
@@ -6475,24 +6733,24 @@ trackCase(a,"Acreditación otorgada","Ya puedes consultar tu credencial.");
       if(event.cancelled)return "Cancelados";
       const today=new Date();
       today.setHours(0,0,0,0);
-      return new Date(event.date+"T00:00:00")<today?"Pasados":"Próximos";
+return eventInstant(event)+(event.duration||60)*60000<Date.now()?"Pasados":"Próximos";
     }
     function displayDate(event){
       const day=new Date(event.date+"T12:00:00").toLocaleDateString("es-CO",{dateStyle:"long"});
-      return day+(event.time?" · "+event.time:"");
+return day+(event.time?" · "+event.time:"")+(event.zone?" UTC"+event.zone:"")+(event.time?" · "+(event.duration||60)+" min":"");
     }
     function eventAgenda(){
       const events=sortedEvents();
-      return `<section class="desk-box">${events.length?controls("Buscar evento o lugar",["Próximos","Pasados","Cancelados"]):""}
+      return `<section class="desk-box"><details class="month-box"><summary>Calendario mensual</summary><div data-calendar></div></details>${events.length?controls("Buscar evento o lugar",["Próximos","Pasados","Cancelados","Con inscritos"]):""}
       ${["Próximos","Pasados","Cancelados"].map(stage=>{
         const group=events.filter(e=>eventStage(e)===stage);
         if(stage==="Pasados")group.reverse();
         return group.map(e=>{
           const date=new Date(e.date+"T12:00:00");
-          return `<article class="ops-line" data-row="${stage}"><span class="event-date">${date.toLocaleDateString("es",{month:"short"})}<strong>${date.getDate()}</strong></span>
-            ${textCell(e.title,displayDate(e)+" · "+e.place+(e.forStudents?" · En Mi aula":" · Solo equipo"))}
-            ${pill(stage==="Cancelados"?"Cancelado":stage==="Pasados"?"Finalizado":"Programado",stage==="Cancelados"?"red":"blue")}
-            ${toolButton("Gestionar","event",e.id)}</article>`;
+return eventCard(e,true);
+
+
+
         }).join("");
       }).join("")||emptyPanel("Agenda disponible","Crea un evento con su fecha, hora y lugar para verlo en la agenda del equipo.","calendar")}</section>`;
     }
@@ -6500,20 +6758,27 @@ trackCase(a,"Acreditación otorgada","Ya puedes consultar tu credencial.");
       if(!isStaff()||state.adminTab!=="agenda")return;
       const list=state.adminEvents||[],item=list.find(e=>e.id===id);
       const label=item?"Gestionar evento":"Crear evento";
-      const dialog=acDialog(label,"ac-form-dialog ops-dialog",`${acRequestHeader("Agenda del equipo",label,"La agenda se organiza por fecha y hora local.")}
+      const dialog=acDialog(label,"ac-form-dialog ops-dialog",`${acRequestHeader("Agenda del equipo",label,"Define la hora y el aforo. El enlace de acceso se muestra solo a estudiantes inscritos.")}
         <form><div class="ac-fields"><label>Nombre del evento<input name="title" class="ac-input" maxlength="140" required value="${escapeHtml(item?.title)}"></label>
-        <div class="lab-pair"><label>Fecha<input name="date" type="date" class="ac-input" required value="${escapeHtml(item?.date)}"></label><label>Hora (opcional)<input name="time" type="time" class="ac-input" value="${escapeHtml(item?.time)}"></label></div>
+        <div class="lab-pair"><label>Fecha<input name="date" type="date" class="ac-input" required value="${escapeHtml(item?.date)}"></label><label>Hora<input name="time" type="time" required class="ac-input" value="${escapeHtml(item?.time)}"></label></div>
         <label>Lugar o modalidad<input class="ac-input" name="place" maxlength="160" required value="${escapeHtml(item?.place)}" placeholder="Ciudad, auditorio o reunión virtual"></label>
-        <label class="review-tick"><input type="checkbox" name="forStudents" ${!item||item.forStudents?"checked":""}> Mostrar en la agenda de los estudiantes</label>
+<div class="lab-pair"><label>Zona horaria<select class="ac-input" name="zone">${[["-05:00","Bogotá · UTC−5"],["-04:00","La Paz · UTC−4"],["-06:00","Ciudad de México · UTC−6"],["-03:00","Buenos Aires · UTC−3"],["+00:00","UTC"],["","Hora local"]].map(([v,label])=>`<option value="${v}" ${(item?item.zone||"":"-05:00")===v?"selected":""}>${label}</option>`).join("")}</select></label><label>Cupos (opcional)<input type="number" class="ac-input" min="${Math.max(1,item?attendeeCount(item):0)}" max="100000" name="capacity" value="${item?.capacity||""}"></label></div>
+<label>Facilitador o equipo<input name="host" class="ac-input" maxlength="100" value="${escapeHtml(item?.host||"")}"></label>
+<label>Descripción<textarea class="ac-input" rows="3" maxlength="700" name="about">${escapeHtml(item?.about||"")}</textarea></label>
+<label>Enlace de la sala (opcional)<input name="link" type="url" class="ac-input" maxlength="550" placeholder="https://…" value="${escapeHtml(item?.link||"")}"></label>
+<label>Duración en minutos<input class="ac-input" name="duration" type="number" min="1" max="1440" required value="${item?.duration||60}"></label>        <label class="review-tick"><input type="checkbox" name="forStudents" ${!item||item.forStudents?"checked":""}> Mostrar en la agenda de los estudiantes</label>
         ${item?`<label>Estado<select class="ac-input" name="status"><option>Programado</option><option ${item.cancelled?"selected":""}>Cancelado</option></select></label>`:""}</div>
         <div class="ac-form-actions"><button class="ac-btn ac-secondary" type="button" data-ac-close>Volver</button><button class="ac-btn">Guardar evento</button></div></form>`);
       dialog.querySelector("form").onsubmit=e=>{
         e.preventDefault();
         const data=new FormData(e.target);
-        const next={id:item?.id||crypto.randomUUID(),title:data.get("title").trim(),place:data.get("place").trim(),date:data.get("date"),time:data.get("time"),forStudents:data.has("forStudents"),cancelled:data.get("status")==="Cancelado"};
+        const next={...item,duration:Number(data.get("duration")),host:data.get("host").trim(),about:data.get("about").trim(),zone:data.get("zone"),capacity:Number(data.get("capacity")),link:data.get("link").trim(),id:item?.id||crypto.randomUUID(),title:data.get("title").trim(),place:data.get("place").trim(),date:data.get("date"),time:data.get("time"),forStudents:data.has("forStudents"),cancelled:data.get("status")==="Cancelado"};
         if(!next.title||!next.place)return alert("Completa el nombre y el lugar.");
+if(next.link&&!safeMaterial(next.link))return alert("Escribe un enlace HTTPS válido.");
+if(item?.registered&&item.forStudents&&!item.cancelled&&!next.forStudents)return alert("Hay inscripciones. Cancela el evento antes de retirarlo de la agenda de estudiantes.");
+if(item?.attended&&eventInstant(next)!==eventInstant(item))return alert("Este evento ya tiene asistencia registrada.");
         deskStatus=deskQuery="";
-        commitAdmin(()=>state.adminEvents=item?list.map(v=>v.id===id?next:v):[...list,next],"Evento guardado.",dialog);
+commitAdmin(()=>{state.adminEvents=item?list.map(v=>v.id===id?next:v):[...list,next];if(next.forStudents)news("learner","Eventos",next.cancelled?"Evento cancelado":item?"Evento actualizado":"Nuevo evento",next.title+" · "+displayDate(next),next.id)},"Evento guardado.",dialog);
       };
     }
     function scorePanel(){
@@ -6620,7 +6885,7 @@ case "schedule":return scheduleInterview(state.applications.find(a=>a.id===key))
           case "answers":
             if(!canModerate())goDesk("grading");
             return reviewAnswers(course);
-          case "forum":return moderateForum(key);
+          case "report-forum":goDesk("forums");moderateForum(key);{const sel=document.querySelector(".mod-tools select");sel.selectedIndex=4;sel.onchange()}return;case "forum":return moderateForum(key);
           case "event":return editAgenda(key);
           case "check":return reviewCheck(key);
           case "review":
@@ -6667,6 +6932,8 @@ case "schedule":return scheduleInterview(state.applications.find(a=>a.id===key))
 
 
     function bindEvents() {
+bindCommunity();
+
 document.querySelectorAll("[data-slot]").forEach(btn=>btn.onclick=()=>respondSlot(btn.dataset.slot==="change"));
       document.querySelector("[data-complete-profile]")?.addEventListener("click",()=>{
         if(!state.authenticated)return;
@@ -6690,6 +6957,7 @@ if(record?.result==="revise"){
  const {attempts=[],...version}=snapshot;
  const next={author:state.profile.name,own:true,lesson:i,date:new Date().toLocaleString("es-CO"),body:input.value.trim(),attempts:[...attempts,version]};
  const pos=c.entries.indexOf(record);c.entries[pos]=next;
+news("admin","Entregas","Corrección recibida",state.profile.name+" · "+c.title,c.id);
  try{saveState()}catch{c.entries[pos]=record;return toast("No se pudo enviar la corrección.")}
  render();document.querySelector('[data-section="work"]')?.click();toast("Corrección enviada para revisión.");
 }else if(!record&&progressCount(c)===i)finishUnit(c,input.value.trim());
