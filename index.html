@@ -2757,7 +2757,7 @@ document.querySelector('.auth-forgot').hidden=!login;
     function rememberTab(){
       try{
         const {authenticated,role,activeView,adminTab}=state;
-        sessionStorage.setItem(tabKey,JSON.stringify({authenticated,role,activeView,adminTab,learnerTab,activeCourseId,returnToSchool}));
+        sessionStorage.setItem(tabKey,JSON.stringify({authenticated,role,activeView,adminTab,learnerTab,activeCourseId,returnToSchool,loginMethod}));
       }catch{}
     }
     let lastShared="";
@@ -2842,6 +2842,7 @@ document.querySelector('.auth-forgot').hidden=!login;
 
 
     let state = loadState();
+    let loginMethod=tabSession().loginMethod||(state.authenticated&&localLogin(state.role)?"email":"");
     if(!state.courses.some(c=>c.id==="practica"))state.courses.unshift({id:"practica",title:"Tu primera charla",category:"Taller de prueba",description:"Prepara una apertura de 30 segundos y practica con tu grupo.",lessons:["Elige una idea que quieras compartir","Escribe una primera frase que despierte curiosidad","Ensaya y comparte tu apertura"],progress:0,access:"Acceso abierto",paid:false,approval:false});
     state.courses = [mission,...state.courses.filter(c=>c.id!==mission.id)];
     if (!state.authenticated && location.hash === "#acreditacion") state.activeView = "accreditation";
@@ -4133,16 +4134,25 @@ async function matchesLogin(record,password){
 }
 function passwordPanel(){
   const record=localLogin(state.role);
-  return `<div class="login-setting"><div><strong>Contraseña de inicio de sesión</strong><p>${record?"Acceso por correo · "+escapeHtml(record.email):"Crea una clave de prueba para entrar por correo en este navegador."}</p></div><button type="button" id="edit-login">${record?"Cambiar contraseña":"Crear contraseña"}</button></div>`;
+  const note=loginMethod==="google"?"Acceso con Google · La contraseña se gestiona en Google.":record?"Acceso por correo · "+escapeHtml(record.email):"Vuelve a ingresar para confirmar tu método de acceso.";
+  return `<div class="login-setting"><div><strong>Contraseña de inicio de sesión</strong><p>${note}</p></div><button type="button" id="edit-login">Cambiar contraseña</button></div>`;
 }
 function editLogin(){
   if(!state.authenticated)return;
-  const role=state.role,record=localLogin(role),title=record?"Cambiar contraseña":"Crear contraseña";
+  const role=state.role,record=localLogin(role),title="Cambiar contraseña";
+  if(loginMethod==="google"||!record){
+    const google=loginMethod==="google";
+    acDialog(title,"ac-form-dialog login-dialog",`<div class="ac-fields"><h2>Cambiar contraseña</h2>
+      <p>${google?"Este acceso de prueba simula el ingreso con Google. Para cambiar la contraseña de una cuenta real, abre Seguridad en tu cuenta de Google y selecciona Contraseña.":"Esta sesión no tiene una contraseña de correo que podamos verificar. Cierra sesión y vuelve a entrar con el método que usaste al registrarte."}</p>
+      ${google?'<a class="ac-btn" href="https://myaccount.google.com/security" target="_blank" rel="noopener noreferrer">Abrir seguridad de Google ↗</a>':""}</div>
+      <div class="ac-form-actions"><button type="button" class="ac-btn ac-secondary" data-ac-close>Cerrar</button></div>`);
+    return;
+  }
   const field=(key,label)=>`<label>${label}<span><input name="${key}" type="password" autocomplete="off" required minlength="8" maxlength="128"><button type="button" data-reveal="${key}" aria-label="Mostrar ${label.toLowerCase()}">Mostrar</button></span></label>`;
   const d=acDialog(title,"ac-form-dialog login-dialog",`<form autocomplete="off"><div class="ac-fields"><h2>${title}</h2>
     <p>Solo para probar el ingreso por correo en este navegador. No uses tu clave real. Tu contraseña de Google no cambia.</p>
-    ${record?`<strong>${escapeHtml(record.email)}</strong>`:`<label>Correo de prueba<input type="email" name="email" required maxlength="150" placeholder="nombre@example.com"></label>`}
-    ${record?field("previous","Contraseña actual"):""}
+    <strong>${escapeHtml(record.email)}</strong>
+    ${field("previous","Contraseña actual")}
     ${field("fresh","Nueva contraseña")}<small>Usa entre 8 y 128 caracteres.</small>
     ${field("repeat","Confirmar nueva contraseña")}<div role="alert"></div></div>
     <div class="ac-form-actions"><button type="button" class="ac-btn ac-secondary" data-ac-close>Cancelar</button><button type="submit" class="ac-btn">Guardar contraseña</button></div></form>`);
@@ -4154,14 +4164,14 @@ function editLogin(){
   });
   form.onsubmit=async e=>{
     e.preventDefault();if(submit.disabled)return;
-    const data=new FormData(form),password=data.get("fresh"),email=record?.email||data.get("email").trim().toLowerCase();
+    const data=new FormData(form),password=data.get("fresh"),email=record.email;
     const fail=t=>error.textContent=t;
     if(!password.trim())return fail("La contraseña no puede contener solo espacios.");
     if(password!==data.get("repeat"))return fail("Las contraseñas nuevas no coinciden.");
     if(password===data.get("previous"))return fail("Elige una contraseña distinta de la actual.");
     submit.disabled=true;error.textContent="";
     try{
-      if(record&&!await matchesLogin(record,data.get("previous")))return fail("La contraseña actual no es correcta.");
+      if(!await matchesLogin(record,data.get("previous")))return fail("La contraseña actual no es correcta.");
       const next=await makeLogin(email,password);
       if(!d.open||!state.authenticated||state.role!==role)return;
       if(localLogin(role)?.proof!==record?.proof)return fail("La clave cambió en otra pestaña. Vuelve a abrir este formulario.");
@@ -5951,7 +5961,7 @@ function bindProfile(){
         }catch{warning.textContent="No se pudo comprobar el acceso local.";return}
         finally{button.disabled=false}
         state.role=role;
-        state.authenticated=true;
+        loginMethod="email";state.authenticated=true;
         if(role==="admin")state.adminTab=state.firstScreen||"overview";
         saveState();
         if (pendingAcRequest) {
@@ -5965,7 +5975,7 @@ function bindProfile(){
     }
     function handleAction(action, courseId) {
       if (action === "logout") {
-        state.authenticated=false;state.role="learner";state.activeView="catalog";authMode="login";
+        loginMethod="";state.authenticated=false;state.role="learner";state.activeView="catalog";authMode="login";
         learnerTab="overview";state.adminTab="overview";pendingAcRequest=false;returnToSchool=courseQuery=schoolSearch=schoolFilter=deskQuery=deskStatus=activeFile="";
         currentFilter="Todos";activeCourseId=null;jumpLesson=null;photoPreview=null;
         closeModal();render();window.scrollTo(0,0);return;
@@ -6022,6 +6032,7 @@ function bindProfile(){
       if (state.role === "learner") openAcRequest();
     }
     function selectDemoRole(role) {
+      loginMethod="google";
       learnerTab="overview";schoolFilter=schoolSearch=returnToSchool="";
       deskQuery=deskStatus="";activeFile="";if(role==="admin")state.adminTab=state.firstScreen||"overview";
       state.role = role === "admin" ? "admin" : "learner";
