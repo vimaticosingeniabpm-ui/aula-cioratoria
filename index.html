@@ -2396,6 +2396,40 @@ summary.unit-row,.unit-hand summary{cursor:pointer}
 .study-room :is(button,summary):focus-visible{outline:3px solid #08a2d2;outline-offset:2px}
 @media(max-width:640px){.room-title{display:grid;gap:14px;padding:20px}.room-title .school-progress{width:100%}.room-tabs button{flex:1;padding:12px 4px;font-size:14px}.unit-row{padding:14px;gap:10px;flex-wrap:wrap}.unit-name{font-size:15px}.unit-row small{order:5;width:100%;padding-left:44px}.unit-body{padding:0 14px 14px}.unit-hand{padding:15px}}
 @media(max-width:410px){.room-tabs button svg{display:none}}
+
+.class-shelf .desk-main>.desk-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;min-height:0;background:none;padding:4px 0;border:0;box-shadow:none;overflow:visible}
+.class-shelf .desk-banner>.ac-waves,.class-shelf .desk-banner>div>span{display:none}
+.class-shelf .desk-banner h1{margin:0;color:#102b58;font-size:30px}
+.class-shelf .desk-banner .ops-btn{background:#1856ad;color:white;border:0}
+.class-shelf .desk-banner .ops-btn:hover{background:#113c82}
+.class-shelf .class-board{min-width:0;container-type:inline-size}
+.class-shelf .ops-tools label,.class-shelf .ops-tools select{background:white}
+.class-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,318px),1fr));gap:20px}
+.class-tile{--deep:#103e82;--light:#1678c7;display:flex;flex-direction:column;min-width:0;border-radius:18px;background:white;border:1px solid #d4e1f0;box-shadow:0 3px 10px #122c5807;transition:box-shadow .2s}
+.class-tile[hidden]{display:none}
+.class-tile:hover{box-shadow:0 7px 20px #17385d16}
+.class-tile.theme-1{--deep:#075460;--light:#05958d}
+.class-tile.theme-2{--deep:#492e83;--light:#8662ce}
+.class-tile.theme-3{--deep:#822f53;--light:#d8596a}
+.class-cover{isolation:isolate;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:136px;border:0;border-radius:17px 17px 0 0;width:100%;padding:21px 22px 33px;text-align:left;color:white;background:radial-gradient(circle at 88% 100%,#ffffff15 0 60px,transparent 61px 74px,#ffffff12 75px 90px,transparent 91px),linear-gradient(117deg,var(--deep),var(--light))}
+.class-cover .ac-waves{position:absolute;z-index:-1;width:100%;height:65%;inset:auto 0 0;opacity:.22;pointer-events:none}
+.class-cover>span{font-size:12px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:#fff}
+.class-cover>strong{font:700 23px/1.2 var(--head);letter-spacing:-.025em;overflow-wrap:anywhere;max-width:100%}
+.class-cover:hover strong{text-decoration:underline;text-underline-offset:4px}
+.class-cover i{position:absolute;right:18px;bottom:-25px;width:58px;height:58px;border:4px solid white;box-shadow:0 2px 7px #172d5320;border-radius:50%;display:grid;place-items:center;background:var(--deep);color:white}
+.class-body{display:flex;align-items:flex-start;flex-direction:column;flex:1;padding:16px 21px;gap:8px}
+.class-body small{margin-top:7px;color:#586d88;font-size:14px}
+.class-body p{margin:0 0 9px;color:#1d385e;line-height:1.45;font-size:16px;overflow-wrap:anywhere;max-width:100%}
+.class-meter{display:flex;align-items:center;width:100%;gap:12px;color:var(--deep);font-size:14px;font-weight:700;margin-top:auto}
+.class-meter span{height:6px;border-radius:6px;background:#edf2f9;flex:1}
+.class-meter i{display:block;height:100%;background:var(--light);border-radius:inherit}
+.class-links{display:flex;flex-wrap:wrap;justify-content:space-evenly;align-items:center;border-top:1px solid #e2eaf5;gap:3px;padding:8px}
+.class-links button[data-room]{display:flex;align-items:center;gap:5px;color:#385377;font-size:14px;font-weight:600;background:none;border:0;padding:10px 6px;border-radius:9px;min-height:42px}
+.class-links button[data-room=lessons]{color:var(--deep);font-weight:750}
+.class-links button[data-room]:hover{background:#edf4ff}
+.class-tile button:focus-visible{outline:3px solid #1b92d8;outline-offset:2px}
+@container(max-width:340px){.class-links button[data-room]{flex-direction:column;flex:1;font-size:13px}}
+@media(max-width:560px){.class-shelf .desk-banner h1{font-size:24px}.class-shelf .desk-banner .ops-btn{font-size:14px;padding:10px}}
 </style>
 </head>
 <body>
@@ -2892,18 +2926,29 @@ document.querySelector('.auth-forgot').hidden=!login;
     }
     function studentCourses(list){
       if(!list.length)return studentEmpty("Elige tu primer curso","Explora las opciones de formación de Cioratoria.","book",schoolButton("Ir al catálogo",'data-view="catalog"'));
-      return `<section class="desk-box">${studentFilters("Buscar por curso o programa",["Para empezar","En curso","Por resolver","Completados"])}
-        <div class="ops-library">${list.map(c=>{
+      return `<section class="class-board">${studentFilters("Buscar por curso o programa",["Para empezar","En curso","Por resolver","Completados"])}
+        <div class="class-grid">${list.map((c,index)=>{
           const [label,color,cta,note]=courseState(c);
           const accessible=enabledCourse(c);
           const requested=c.approval&&!c.approved;
           const pay=!requested&&c.paid&&!c.paymentValidated&&coursePayment(c);
           const group=!accessible?"Por resolver":courseProgress(c)===100?"Completados":courseProgress(c)?"En curso":"Para empezar";
           const unit=c.lessons[progressCount(c)];
-          const desc=pay?(correction(pay)||note):accessible&&unit?"Siguiente · "+unit:note;
-          return `<article class="ops-course" data-study="${group}"><div class="ops-cover color-${c.tone||"blue"}">${acWaves(true)}${acIcon("book",25)}<span>${escapeHtml(c.category)}</span></div>
-            <div class="ops-course-body">${pill(label,color)}<h2>${escapeHtml(c.title)}</h2><p>${escapeHtml(desc)}</p>${accessible?learningProgress(c):""}</div>
-            <div class="ops-actions">${accessible?courseLink(c,"Abrir curso",true):cta?courseLink(c,cta,true):""}${pay?supportButton(pay):""}${!accessible?schoolButton("Ver requisitos",`data-access="${escapeHtml(c.id)}"`):courseProgress(c)===100?visitSchool("certs","Certificado","medal"):""}</div></article>`;
+          const id=escapeHtml(c.id),title=escapeHtml(c.title),next=accessible&&unit;
+          const open=accessible?`data-course="${id}"`:`data-access="${id}"`;
+          const badge=["mic","book","chat","award"][index%4];
+          const shortcut=(key,icon,text)=>`<button data-course="${id}" data-room="${key}" aria-label="${text} · ${title}">${acIcon(icon,17)}${text}</button>`;
+          return `<article class="class-tile theme-${index%4}" data-study="${group}">
+            <button class="class-cover" ${open} aria-label="${accessible?"Abrir curso":"Ver requisitos"} · ${title}">
+              ${acWaves(true)}<span>${escapeHtml(c.category||"Cioratoria")}</span><strong>${title}</strong>
+              <i aria-hidden="true">${acIcon(badge,29)}</i>
+            </button>
+            <div class="class-body">${pill(label,color)}
+              ${next?`<small>Lección ${progressCount(c)+1} de ${c.lessons.length}</small><p>${escapeHtml(unit)}</p>`:`<p>${escapeHtml(pay?(correction(pay)||note):note)}</p>`}
+              ${accessible?`<div class="class-meter" role="progressbar" aria-label="Progreso del curso" aria-valuenow="${courseProgress(c)}"><span><i style="width:${courseProgress(c)}%"></i></span>${courseProgress(c)}%</div>`:""}
+            </div>
+            <div class="class-links">${accessible?`${shortcut("lessons","book",courseProgress(c)===100?"Repasar":courseProgress(c)?"Continuar":"Empezar")}${shortcut("work","file","Entregas")}${shortcut("forum","chat","Foro")}`:`${cta?courseLink(c,cta,true):""}${pay?supportButton(pay):""}${schoolButton("Ver requisitos",open)}`}</div>
+            </article>`;
         }).join("")}</div></section>`;
     }
     function studentWork(work){
@@ -3052,7 +3097,7 @@ document.querySelector('.auth-forgot').hidden=!login;
       const pages={overview:()=>studentOverview(list,work),courses:()=>studentCourses(list),explore:()=>renderCatalog(),work:()=>studentWork(work),certs:()=>studentCertificates(list),accreditation:personalAccreditation,events:studentAgenda};
       const heading=learnerTab==="overview"?"Hola, "+(state.profile.name.trim().split(/\s+/)[0]||"estudiante"):learnerSections[learnerTab==="work"?"courses":learnerTab][0];
       const link=["courses","work"].includes(learnerTab)?schoolButton("Explorar cursos",'data-view="catalog"',"book"):learnerTab==="accreditation"?schoolButton("Mi perfil",'data-view="profile"',"people"):learnerTab==="events"?visitSchool("overview","Volver al resumen","home"):visitSchool("courses","Ver mis cursos","book");
-      return `<div class="desk ops school ${learnerTab==="overview"?"my-summary":""}">${schoolMenu(list,work)}<div class="desk-main">
+      return `<div class="desk ops school ${learnerTab==="overview"?"my-summary":["courses","work"].includes(learnerTab)?"class-shelf":""}">${schoolMenu(list,work)}<div class="desk-main">
         ${learnerTab==="overview"?`<header class="welcome-row"><div><span>${acIcon("calendar",16)} ${new Intl.DateTimeFormat("es-CO",{weekday:"long",day:"numeric",month:"long"}).format(new Date())}</span><h1>${escapeHtml(heading)}</h1></div></header>`:`
         <header class="desk-banner">${acWaves()}<div><span>Cioratoria · Mi aula</span><h1>${escapeHtml(heading)}</h1></div>${link}</header>`}
         ${["courses","work"].includes(learnerTab)?courseTabs(work):""}${pages[learnerTab]()}<p class="desk-foot">Los datos se guardan en este navegador.</p></div></div>`;
@@ -5281,6 +5326,7 @@ document.querySelector('.auth-forgot').hidden=!login;
         }
         if(student()&&enabledCourse(state.courses.find(c=>c.id===activeCourseId)))state.lastCourseId=activeCourseId;
         render();
+        if(button.dataset.room==="work"||button.dataset.room==="forum")document.querySelector('[data-section="'+button.dataset.room+'"]')?.click();
         if(jumpLesson!==null){
           if(returnToSchool==="work")document.querySelector(".unit-box[open]")?.scrollIntoView({block:"center"});else window.scrollTo(0,0);jumpLesson=null;
         }else window.scrollTo(0,0);
