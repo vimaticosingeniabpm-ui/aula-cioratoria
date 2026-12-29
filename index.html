@@ -2886,6 +2886,40 @@ body .study-room .room-tabs button{font-size:13px}
 body .desk.ops .team-nav :is(#admin-links,#school-links) small.nav-group{letter-spacing:.035em}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition:none!important}}
+</style><style id="ci-people">
+.ops .member-row,.ops .member-intro,.ops .member-item,.ops .member-back{display:flex;align-items:center;gap:14px;min-width:0}
+.ops .member-back,.ops .member-item{justify-content:space-between;flex-wrap:wrap}
+.ops .member-row,.ops .member-item{border-top:1px solid #e2ebf6;padding:15px 0}
+.ops .member-row[hidden]{display:none}
+.ops .member-row:hover{background:#f7faff}
+.ops .member-face{display:grid;place-items:center;width:45px;height:45px;flex:none;border-radius:50%;font-size:15px;font-weight:700;color:#16478d;background:#e7f1ff;object-fit:cover}
+.ops .member-text,.ops .member-intro>div,.member-item .ops-copy{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}
+.ops .member-text strong{display:block;color:#102c58;font-size:16px}
+.ops .member-text small,.member-grid small,.member-intro p{color:#496486;font-size:14px}
+.member-tags{display:flex;gap:6px;flex-wrap:wrap}
+.ops :is(.attention,.follow){display:inline-block;border-radius:18px;font-size:13px;line-height:1.25;padding:6px 10px;font-weight:650;background:#fff3d9;color:#834703}
+.ops .follow{background:#e5f7f2;color:#096452}
+.ops .member-intro{background:linear-gradient(120deg,#e7f3ff,#fff);flex-wrap:wrap}
+.ops .member-intro .member-face{width:62px;height:62px;font-size:20px;background:white}
+.ops .member-intro :is(h2,p){margin:2px 0}
+.ops .member-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
+.member-grid>div{display:grid;align-content:start;gap:14px;min-width:0}
+.member-grid .desk-box{padding:19px;margin:0;min-width:0}
+.member-grid .member-item:last-child{padding-bottom:0}
+.member-grid .ops-copy strong{white-space:pre-wrap;overflow-wrap:anywhere}
+#member-note{display:grid;gap:9px;margin-bottom:15px}
+#member-note textarea{width:100%;display:block;margin-top:7px;border-radius:12px;background:#f9fbfe;color:#163a6a;border:1px solid #c7d9ec;padding:11px;resize:vertical}
+#member-note button{justify-self:end}
+.ops .people-stats button[aria-pressed=true]{background:#eaf4ff;box-shadow:inset 0 0 0 2px #2066bd}
+.ops .people-list .member-row button{white-space:nowrap}
+.ops #admin-links .ci-fold{display:flex;align-items:center;justify-content:space-between;width:100%;background:#eaf2ff;color:#17478d;border:0;letter-spacing:.05em;font-size:12px!important;text-transform:uppercase;font-weight:700!important;min-height:34px!important;padding:7px 10px;margin:13px 0 5px}
+.ops #admin-links .ci-fold[data-group=reviews]{color:#056655;background:#dcf6ef}
+.ops #admin-links .ci-fold[data-group=agenda]{color:#593497;background:#efeaff}
+.ops #admin-links .ci-fold[data-group=dimensions]{color:#475d78;background:#edf2f8}
+.ops #admin-links .ci-fold[aria-expanded=false] svg{transform:rotate(-90deg)}
+body .ops #admin-links button[hidden]{display:none!important}
+.ops .admin-intro{color:#486080;font-size:15px;margin:4px 0 14px}
+@media(max-width:830px){.ops .member-grid{grid-template-columns:1fr}.ops .member-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px}.ops .member-row .member-face{width:38px;height:38px}.member-tags{grid-column:2/-1}.member-tags:empty{display:none}.member-row button{grid-area:1/3;padding:8px!important}.ops .member-text strong{font-size:15px}.ops .member-text small{font-size:13px}.ops .member-back{gap:6px}.ops .member-back button{flex:auto}.ops .member-item{gap:9px}.ops .member-intro{padding:14px}}
 </style></head>
 <body>
   <div id="app"></div>
@@ -4019,9 +4053,9 @@ const demoKey="cioratoria-aula-demo-v1",tabKey=firebaseWebKey?"ci-online-v1":"ci
       render();document.querySelector("[data-section=lessons]")?.click();document.querySelector(".unit-box.current,.cu-lesson.current,.cu-lesson-action")?.scrollIntoView({block:"center"});
       toast(c.progress===100?"Curso completado. Revisa los requisitos de tu certificado.":body?"Respuesta entregada. Continúa con la siguiente lección.":"Lección completada.");
     }
-    function reviewAnswers(c){
+    function reviewAnswers(c,owner=""){
       if(!canModerate()||!c)return;
-      const items=submissions(c);
+      const items=submissions(c).filter(e=>!owner||entryUser(e)===owner);
       const d=acDialog("Entregas","lab moderate",`${acRequestHeader("Respuestas de estudiantes",c.title,"Revisa las actividades individuales y deja un comentario para cada estudiante. Los ejemplos son ficticios.")}
         <div class="lab-form"><label>Mostrar<select><option>Todas las entregas (${items.length})</option><option>Pendientes de revisión</option><option>Revisadas</option></select></label><div class="lab-results"></div></div>`);
       const filter=d.querySelector("select"),list=d.querySelector(".lab-results");
@@ -4110,7 +4144,7 @@ const demoKey="cioratoria-aula-demo-v1",tabKey=firebaseWebKey?"ci-online-v1":"ci
         <section id="talk" hidden></section></div>`;
     }
     function canModerate(){
-      return state.authenticated && state.role==="admin" && state.activeView==="admin" && state.adminTab==="courses";
+      return state.authenticated && state.role==="admin" && state.activeView==="admin" && ["courses","forums","grading","users"].includes(state.adminTab);
     }
     function orderedTopics(topics){
       return topics.map((t,i)=>({t,i})).sort((a,b)=>Number(!!b.t.pinned)-Number(!!a.t.pinned));
@@ -5861,19 +5895,140 @@ function bindProfile(){
     }
 
     let deskQuery="",deskStatus="",activeFile="";
+    let selectedRecord="";
+    function entryUser(e){
+      if(e.own)return learnerKey;
+      if(e.userId)return e.userId;
+      if(e.date==="Ejemplo"&&e.author==="Camila Torres")return "camila";
+      if(e.date==="Ejemplo"&&e.author==="Daniel Mora")return "example-daniel";
+      return "";
+    }
+    function adminPeople(){
+      const records=new Map();
+      function get(id,name){
+        if(!records.has(id))records.set(id,{id,name,checks:[],answers:[],courses:[],certs:[],log:state.staffRecords?.[id]?.log||[],tracked:!!state.staffRecords?.[id]?.tracked});
+        return records.get(id);
+      }
+      const student=get(learnerKey,state.profile.name);
+      student.info=state.profile;
+      student.certs=state.certificates;
+      student.courses=adminEnrollments();
+      for(const a of state.applications)get(applicantKey(a),a.name).application=a;
+      for(const v of state.validations)if(v.userId&&activeValidation(v))get(v.userId,v.name).checks.push(v);
+      for(const p of allRatedSpeakers())get(p.own?learnerKey:p.userId||p.id,p.name).speaker=p;
+      for(const c of state.courses)for(const e of submissions(c)){
+        const id=entryUser(e);if(id)get(id,e.author).answers.push({e,c});
+      }
+      const team=teamProfile();get("ci-team",team.name).team=team;
+      for(const u of records.values()){
+        const a=u.application;
+        u.pending=u.answers.filter(x=>!x.e.feedback).length+u.courses.filter(c=>c.approval&&c.requested&&!c.approved).length+
+          Number(!!a&&a.status!==notApproved)+u.checks.filter(v=>!(a&&accreditationChecks(a).includes(v))&&![confirmed,notApproved].includes(v.status)).length;
+        u.roles=[u.team&&"Administración",(u.info||u.answers.length)&&"Estudiantes",a&&"Solicitantes",u.speaker&&"Acreditados"].filter(Boolean);
+        u.label=u.roles.map(x=>({Estudiantes:"Estudiante",Solicitantes:"Solicitante",Acreditados:"Orador acreditado",Administración:"Administración"})[x]).join(" · ")||"Verificación";
+        u.code=u.speaker?.accreditationId||u.id;
+        u.photo=(u.info||u.team||u.speaker)?.photo;
+      }
+      return [...records.values()].sort((a,b)=>Number(b.tracked)-Number(a.tracked)||b.pending-a.pending||a.name.localeCompare(b.name,"es"));
+    }
+    function staffContact(u){
+      const info=u.info||u.team||u.application||u.speaker||{};
+      return {email:info.email||"",cell:info.cell||info.phone||"",...state.staffRecords?.[u.id]?.contact};
+    }
+    function editStaffContact(id){
+      if(!isStaff()||selectedRecord!==id)return;
+      const u=adminPeople().find(x=>x.id===id);if(!u)return;
+      const data=staffContact(u);
+      const d=acDialog("Contacto administrativo","ac-form-dialog ops-dialog",`${acRequestHeader("Contacto administrativo",u.name,"Solo para seguimiento en este navegador. No modifica el acceso ni el perfil público. Usa datos de prueba.")}
+        <form class="ac-fields"><label>Correo de contacto<input class="ac-input" type="email" name="email" maxlength="150" value="${escapeHtml(data.email)}"></label>
+        <label>Celular<input class="ac-input" type="tel" name="cell" maxlength="25" value="${escapeHtml(data.cell)}"></label>
+        <button class="ops-btn primary">Guardar contacto</button></form>`);
+      d.querySelector("form").onsubmit=e=>{
+        e.preventDefault();if(!isStaff()||selectedRecord!==id)return;
+        const f=e.target.elements,contact={email:f.email.value.trim(),cell:f.cell.value.trim()};
+        if(contact.cell&&!/^\+?[0-9]{7,15}$/.test(contact.cell.replace(/[ ()-]/g,""))){f.cell.setCustomValidity("Revisa el número y el indicativo de país.");f.cell.reportValidity();f.cell.oninput=()=>f.cell.setCustomValidity("");return}
+        commitAdmin(()=>{
+          state.staffRecords??={};const r=state.staffRecords[id]??={tracked:false,log:[]};
+          r.contact=contact;r.log.unshift({text:"Contacto administrativo actualizado",by:teamProfile().name,date:new Date().toLocaleString("es-CO")});
+        },"Contacto actualizado.",d)
+      }
+    }
+    function memberFace(u){
+      return u.photo&&/^(data:image\/|[a-z0-9_-]+\.(png|jpe?g|webp)$)/i.test(u.photo)?`<img class="member-face" src="${escapeHtml(u.photo)}" alt="">`:`<span class="member-face" aria-hidden="true">${escapeHtml(initials(u.name))}</span>`;
+    }
+    function userDirectory(){
+      const people=adminPeople(),person=people.find(u=>u.id===selectedRecord);
+      if(person)return memberFile(person);
+      const stats=[["","Personas","people"],["Pendientes","Por atender","file"],["Acreditados","Acreditados","award"],["Seguimiento","En seguimiento","calendar"]];
+      return `<div class="desk-stats people-stats">${stats.map(([key,title,icon])=>`<button data-slice="${key}" aria-pressed="${deskStatus===key}"><span>${acIcon(icon,21)}<strong>${people.filter(p=>!key||(key==="Pendientes"?p.pending:key==="Seguimiento"?p.tracked:p.speaker)).length}</strong></span>${title}</button>`).join("")}</div>
+        <section class="desk-box people-list"><div class="desk-head"><h2>Directorio de usuarios</h2></div>
+        ${controls("Buscar nombre, código o correo",["Estudiantes","Solicitantes","Acreditados","Administración","Pendientes","Seguimiento","Verificaciones"])}
+        ${people.map(u=>`<article class="member-row" data-row="${[...u.roles,!u.roles.length?"Verificaciones":"",u.tracked?"Seguimiento":"",u.pending?"Pendientes":""].join("|")}">
+          ${memberFace(u)}<div class="member-text"><strong>${escapeHtml(u.name)}</strong><small>${escapeHtml(u.label)}${u.speaker?.accreditationId?" · "+escapeHtml(u.code):""}</small><span hidden> ${escapeHtml(u.id)} ${escapeHtml(staffContact(u).email)}</span></div>
+          <div class="member-tags">${u.tracked?'<span class="follow">En seguimiento</span>':""}${u.pending?`<span class="attention">${u.pending} por atender</span>`:""}</div>
+          ${toolButton("Ver ficha","member",u.id)}</article>`).join("")}</section>`;
+    }
+    function memberFile(u){
+      const esc=escapeHtml,p=u.speaker,a=u.application,info=staffContact(u);
+      const row=(title,detail,action="")=>`<div class="member-item">${textCell(title,detail)}${action}</div>`;
+      const section=(title,content)=>content?`<section class="desk-box"><h2>${title}</h2>${content}</section>`:"";
+      const related=a?accreditationChecks(a):[];
+      const review=u.checks.filter(v=>!related.includes(v)&&!p?.archive?.some(x=>x.key===v.id));
+      const history=u.checks.flatMap(v=>(v.history||[]).map(h=>row(v.type+" · "+h.status,[h.date,h.by,h.note].filter(Boolean).join(" · ")))).join("");
+      const who=u.team?"Equipo":u.label;
+      return `<div class="member-back">${toolButton("Volver al directorio","back-members","","back")}${toolButton(u.tracked?"Finalizar seguimiento":"Iniciar seguimiento","track-member",u.id,"",u.tracked?"":"primary")}</div>
+        <section class="desk-box member-intro">${memberFace(u)}<div><h2>${esc(u.name)}</h2><p>${esc(who)}${p?.accreditationId?" · "+esc(u.code):""}</p></div>${u.tracked?'<span class="follow">En seguimiento</span>':""}</section>
+        <div class="member-grid"><div>
+        ${section("Datos de contacto",row("Correo electrónico",info.email||"Sin registrar")+row("Celular",info.cell||info.phone||"Sin registrar")+(u.team?toolButton("Editar mi perfil","team-profile"):toolButton("Editar contacto","contact-member",u.id,"edit")))}
+        ${section("Acreditación y verificaciones",(a?row("Solicitud · "+a.status,requirements(a).filter(r=>r.status===confirmed).length+" de 4 requisitos validados",toolButton("Revisar expediente","open-file",u.id)):"")+
+        (p?row("Perfil acreditado",p.accreditationId||"Orador acreditado",p.archive?toolButton("Historial","archive",p.id):"")+`<div class="member-back">${toolButton("Calificaciones","score",p.id)}${toolButton("Distinciones","design",p.id)}</div>`:"")+
+        review.map(v=>row(v.type+" · "+v.status,v.detail||"",toolButton("Revisar","check",v.id))).join(""))}
+        ${section("Cursos e inscripciones",u.courses.map(c=>row(c.title,enrollmentStatus(c)+" · "+courseProgress(c)+" % completado",toolButton("Ver acceso","enrollment",c.id))).join(""))}
+        ${section("Entregas",u.answers.map(({e,c})=>row(c.title+" · Lección "+(Number(e.lesson)+1),e.feedback?"Revisada · "+e.feedback:"Pendiente de revisión",toolButton("Ver entrega","member-answer",c.id))).join("")||(u.info?"<p>Sin entregas registradas.</p>":""))}
+        ${section("Certificados",u.certs.map(x=>row(x.course,x.id+" · "+x.issued)).join("")||(u.info?"<p>Sin certificados emitidos.</p>":""))}
+        </div><div>
+        <section class="desk-box"><h2>Seguimiento del equipo</h2><form id="member-note"><label>Nota de seguimiento<textarea required maxlength="800" rows="3" placeholder="Añade un acuerdo o una próxima acción"></textarea></label><small>Se guarda en este navegador. Evita datos sensibles.</small><button class="ops-btn primary">Guardar nota</button></form>
+        ${u.log.map(h=>row(h.text,h.by+" · "+h.date)).join("")||"<p>Sin notas de seguimiento.</p>"}</section>
+        ${section("Historial de verificaciones",history)}</div></div>`;
+    }
+    function staffUpdate(id,note){
+      const u=adminPeople().find(x=>x.id===id);
+      if(!u||selectedRecord!==id||!isStaff())return;
+      commitAdmin(()=>{
+        state.staffRecords??={};
+        const r=state.staffRecords[id]??={tracked:false,log:[]};
+        if(!note)r.tracked=!r.tracked;
+        r.log.unshift({text:note||(r.tracked?"Seguimiento iniciado":"Seguimiento finalizado"),date:new Date().toLocaleString("es-CO",{dateStyle:"short",timeStyle:"short"}),by:teamProfile().name});
+      },note?"Nota guardada.":"Seguimiento actualizado.");
+    }
+    function adminEnrollments(){
+      return state.courses.filter(c=>c.id!=="mision"&&(!c.approval||c.requested||c.approved||c.rejection||c.progress||c.paymentValidated));
+    }
+    function learningDesk(mode){
+      const forum=mode==="forums",cert=mode==="certificates";
+      const courses=cert?adminEnrollments():state.courses.filter(c=>c.id!=="mision");
+      const items=courses.map(c=>{
+        const entries=forum?courseTopics(c):submissions(c),n=forum?entries.filter(t=>!t.replies.length&&!t.resolved).length:ungraded(c);
+        const issued=certificateFor(c),eligible=isCertificateEligible(c);
+        const status=cert?(issued?"Emitido":eligible?"Disponible":"Por completar"):forum?(n?"Sin respuesta":"Al día"):(n?"Por revisar":"Al día");
+        const detail=cert?(issued?issued.id+" · "+issued.issued:[courseProgress(c)+" %",!state.identityValidated&&"Falta identidad",c.paid&&!c.paymentValidated&&"Falta pago"].filter(Boolean).join(" · ")):forum?entries.length+" temas · "+n+" sin respuesta":entries.length+" entregas · "+n+" por revisar";
+        return `<article class="ops-line" data-row="${status}">${textCell((cert?state.profile.name+" · ":"")+c.title,detail)}${pill(status)}${cert?toolButton("Ver ficha","member",learnerKey):forum?toolButton("Moderar","forum",c.id):toolButton("Ver entregas","answers",c.id)}</article>`;
+      });
+      return `<section class="desk-box">${controls(cert?"Buscar persona, curso o código":"Buscar curso",cert?["Emitido","Disponible","Por completar"]:forum?["Sin respuesta","Al día"]:["Por revisar","Al día"])}${items.join("")||"<p>Sin registros todavía.</p>"}</section>`;
+    }
     const sections = {
-      overview:["Resumen","home"], enroll:["Inscripciones","people"], courses:["Cursos y foros","book"],
+      overview:["Resumen","home"], users:["Usuarios","people"], enroll:["Inscripciones","people"], courses:["Cursos","book"], grading:["Entregas","file"], forums:["Foros","chat"], certificates:["Certificados","medal"],
       reviews:["Acreditación y verificaciones","award"], scores:["Calificaciones","chart"], studio:["Distinciones y diseño","medal"],
       agenda:["Agenda de eventos","calendar"],dimensions:["Ajustes","settings"]
     };
-    const groupLabels={enroll:"Cursos",reviews:"Perfiles acreditados",agenda:"Eventos",dimensions:"Configuración"};
-    const deskTitles={overview:"Panel de administración",dimensions:"Ajustes del aula"};
+    const groupLabels={enroll:"Formación",reviews:"Perfiles acreditados",agenda:"Eventos",dimensions:"Configuración"};
+    const deskTitles={overview:"Panel de administración",users:"Gestión de usuarios",grading:"Entregas y evaluación",forums:"Moderación de foros",dimensions:"Ajustes del aula"};
     function isStaff(){
       return state.authenticated && state.role==="admin";
     }
     function goDesk(tab,options={}){
       if(!isStaff()||!Object.hasOwn(sections,tab))return;
-      state.adminTab=tab;
+      selectedRecord="";state.adminTab=tab;
       state.activeView="admin";
       deskQuery=options.search||"";
       deskStatus=options.filter||"";
@@ -5918,20 +6073,20 @@ function bindProfile(){
         <span class="result-count" aria-live="polite"></span></div>`;
     }
     function adminMenu(tab){
-      const counts={enroll:requests().length,reviews:state.applications.filter(a=>a.status!==notApproved).length};
+      const counts={grading:state.courses.reduce((sum,c)=>sum+ungraded(c),0),enroll:requests().length,reviews:state.applications.filter(a=>a.status!==notApproved).length};
       return `<nav aria-label="Administración" class="desk-menu team-nav">
         ${userIdentity()}
         ${profileShortcut()}
         <button class="ops-toggle" aria-controls="admin-links" aria-expanded="false">${acIcon("home",18)} ${sections[tab][0]} ${acIcon("down",18)}</button>
         <div id="admin-links">${Object.entries(sections).map(([key,[label,icon]])=>`
-          ${groupLabels[key]?`<small class="nav-group nav-${key}">${acIcon(({enroll:"book",reviews:"award",agenda:"calendar",dimensions:"settings"})[key],17)}${groupLabels[key]}</small>`:""}
-          <button data-admin-tab="${key}" aria-current="${tab===key?"page":"false"}">${acIcon(icon,19)}<span>${label}</span>${counts[key]?`<b aria-label="${counts[key]} solicitudes abiertas" title="Solicitudes abiertas">${counts[key]}</b>`:""}</button>`).join("")}
+          ${groupLabels[key]?`<button class="ci-fold" data-group="${key}" aria-expanded="true">${groupLabels[key]}${acIcon("down",16)}</button>`:""}
+          <button data-admin-tab="${key}" aria-current="${tab===key?"page":"false"}">${acIcon(icon,19)}<span>${label}</span>${counts[key]?`<b aria-label="${counts[key]} pendientes" title="Solicitudes abiertas">${counts[key]}</b>`:""}</button>`).join("")}
           <button class="desk-exit" data-action="logout">${acIcon("exit",19)}Cerrar sesión</button>
         </div></nav>`;
     }
     function wrapDesk(tab,body){
       const actions={
-        overview:toolButton("Crear curso","create","","plus"),
+        overview:`<div class="ops-actions">${toolButton("Usuarios","users","","people")}${toolButton("Crear curso","create","","plus")}</div>`,
         courses:toolButton("Crear curso","create","","plus"),
         agenda:toolButton("Crear evento","event","","plus"),
         reviews:`<button class="learn-btn" data-jump="scores">Calificaciones</button>`,
@@ -5939,7 +6094,7 @@ function bindProfile(){
         enroll:toolButton("Ver cursos","courses","","book"),
         studio:`<button class="learn-btn" data-jump="reviews">Revisar solicitudes</button>`
       };
-      const group=["reviews","scores","studio"].includes(tab)?"Perfiles acreditados":tab==="enroll"||tab==="courses"?"Cursos":groupLabels[tab]||"Cioratoria";
+      const group=["reviews","scores","studio"].includes(tab)?"Perfiles acreditados":["enroll","courses","grading","forums","certificates"].includes(tab)?"Formación":groupLabels[tab]||"Cioratoria";
       return `<div class="desk ops ${state.compactRows?"compact":""}">${adminMenu(tab)}
         <div class="desk-main"><header class="desk-banner">${acWaves()}<div><span>${group} · Administración</span><h1>${deskTitles[tab]||sections[tab][0]}</h1></div>${actions[tab]||""}</header>
         ${body}
@@ -5972,14 +6127,14 @@ function bindProfile(){
     function overview(){
       const tasks=pendingTasks();
       const stats=[
-        ["reviews",state.applications.filter(a=>a.status!==notApproved).length,"Solicitudes abiertas","award","Solicitud"],
+        ["reviews",state.applications.filter(a=>a.status!==notApproved).length,"Solicitudes de acreditación","award","Solicitud"],
         ["enroll",requests().length,"Inscripciones por aprobar","people","Por aprobar"],
-        ["courses",state.courses.reduce((n,c)=>n+ungraded(c),0),"Entregas por revisar","file","Con entregas pendientes"],
+        ["grading",state.courses.reduce((n,c)=>n+ungraded(c),0),"Entregas por revisar","file","Por revisar"],
         ["courses",state.courses.length,"Cursos en catálogo","book",""]
       ];
       const next=sortedEvents().find(event=>eventStage(event)==="Próximos");
       return `<div class="desk-stats">${stats.map(([key,count,title,icon,filter])=>`<button data-jump="${key}" data-filter-key="${filter}"><span>${acIcon(icon,21)}<strong>${count}</strong></span>${title}</button>`).join("")}</div>
-        <section class="desk-box"><div class="desk-head"><h2>Por resolver</h2>${pill(tasks.length+" pendientes")}</div>
+        <section class="desk-box"><div class="desk-head"><h2>Tareas pendientes</h2>${pill(tasks.length+" tareas")}</div><p class="admin-intro">Incluye solicitudes, verificaciones independientes y cursos con entregas por revisar.</p>
         ${tasks.length?controls("Buscar persona o curso",["Inscripción","Acreditación","Identidad","Pago","Entregas"]):emptyPanel("Al día","Las nuevas solicitudes aparecerán aquí.","check")}
         ${tasks.map(([name,detail,kind,action,key,icon])=>`<article class="ops-line" data-row="${kind}"><span class="ops-icon">${acIcon(icon,20)}</span>${textCell(name,detail)}${pill(kind)}${toolButton(kind==="Acreditación"?"Abrir ficha":"Revisar",action,key)}</article>`).join("")}</section>
         <section class="desk-box ops-next">${acIcon("calendar",26)}${next?textCell(next.title,displayDate(next)+" · "+next.place):textCell("Agenda de eventos","Programa el próximo encuentro de Cioratoria.")}${toolButton("Abrir agenda","agenda")}</section>`;
@@ -5993,7 +6148,7 @@ function bindProfile(){
       return state.validations.find(v=>v.type==="Pago"&&v.courseId===c.id&&v.userId===learnerKey);
     }
     function enrollments(){
-      const list=state.courses.filter(c=>c.id!=="mision"&&(!c.approval||c.requested||c.approved||c.rejection||c.progress||c.paymentValidated));
+      const list=adminEnrollments();
       return `<section class="desk-box">${controls("Buscar estudiante o curso",["Por aprobar","Activa","Pago pendiente","No aprobada"])}
         ${list.map(c=>{
           const status=enrollmentStatus(c);
@@ -6134,7 +6289,7 @@ function bindProfile(){
     function renderAdmin(){
       if(state.firstScreen==="validations")state.firstScreen="reviews";
       if(state.adminTab==="validations")state.adminTab="reviews";
-      const views={overview,enroll:enrollments,courses:renderAdminCourses,reviews:caseFiles,scores:scorePanel,
+      const views={overview,users:userDirectory,grading:()=>learningDesk("grading"),forums:()=>learningDesk("forums"),certificates:()=>learningDesk("certificates"),enroll:enrollments,courses:renderAdminCourses,reviews:caseFiles,scores:scorePanel,
         studio:()=>`<section class="desk-box">${studio()}</section>`,agenda:eventAgenda,dimensions:preferences};
       if(!Object.hasOwn(views,state.adminTab))state.adminTab="overview";
       return wrapDesk(state.adminTab,views[state.adminTab]());
@@ -6143,6 +6298,26 @@ function bindProfile(){
       const root=document.querySelector(".ops:not(.school)");
       if(!root||!isStaff())return;
       const toggle=root.querySelector(".ops-toggle");
+      for(const btn of root.querySelectorAll(".ci-fold")){
+        const entries=[];
+        for(let el=btn.nextElementSibling;el?.hasAttribute("data-admin-tab");el=el.nextElementSibling)entries.push(el);
+        function expand(show){
+          btn.setAttribute("aria-expanded",String(show));
+          entries.forEach(el=>el.hidden=!show);
+        }
+        expand(entries.some(el=>el.getAttribute("aria-current")==="page")||sessionStorage.getItem("ci-fold-"+btn.dataset.group)!=="closed");
+        btn.onclick=()=>{
+          const show=btn.getAttribute("aria-expanded")!=="true";
+          sessionStorage.setItem("ci-fold-"+btn.dataset.group,show?"open":"closed");expand(show)
+        };
+      }
+      const current=root.querySelector("[data-admin-tab][aria-current=page]"),rail=root.querySelector(".team-nav");
+      if(current&&rail&&current.getBoundingClientRect().bottom>rail.getBoundingClientRect().bottom)rail.scrollTop=current.offsetTop-rail.clientHeight/2;
+      root.querySelector("#member-note")?.addEventListener("submit",e=>{
+        e.preventDefault();const field=e.target.querySelector("textarea");
+        if(!field.value.trim())return field.focus();
+        staffUpdate(selectedRecord,field.value.trim());
+      });
       toggle.onclick=()=>toggle.setAttribute("aria-expanded",String(toggle.getAttribute("aria-expanded")!=="true"));
       root.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>goDesk(b.dataset.jump,{filter:b.dataset.filterKey}));
       root.querySelectorAll(".ops-file").forEach(node=>node.ontoggle=()=>{
@@ -6157,6 +6332,17 @@ function bindProfile(){
         const course=state.courses.find(c=>c.id===key);
         const application=state.applications.find(a=>a.id===app);
         switch(task){
+          case "member":
+            if(state.adminTab!=="users"){deskQuery=deskStatus="";state.adminTab="users"}
+            selectedRecord=key;render();window.scrollTo(0,0);return;
+          case "back-members":{
+            const previous=selectedRecord;selectedRecord="";render();
+            Array.from(document.querySelectorAll('[data-do="member"]')).find(b=>b.dataset.key===previous)?.focus();return;
+          }
+          case "contact-member":return editStaffContact(key);
+          case "track-member":return staffUpdate(key);
+          case "member-answer":return reviewAnswers(course,selectedRecord);
+          case "team-profile":state.activeView="profile";render();window.scrollTo(0,0);return;
           case "create":return buildCourse();
           case "template":return buildCourse(course,true);
           case "resume-draft":return buildCourse(state.courseDrafts.find(x=>x.id===key));
@@ -6166,7 +6352,7 @@ function bindProfile(){
           case "edit-course":return buildCourse(course);
           case "enrollment":return reviewEnrollment(course);
           case "answers":
-            if(state.adminTab!=="courses")goDesk("courses");
+            if(!canModerate())goDesk("grading");
             return reviewAnswers(course);
           case "forum":return moderateForum(key);
           case "event":return editAgenda(key);
@@ -6196,6 +6382,7 @@ function bindProfile(){
       function filter(){
         deskQuery=search.value;
         deskStatus=select?.value||"";
+        root.querySelectorAll("[data-slice]").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.slice===deskStatus)));
         let count=0;
         for(const row of rows){
           const matches=fold(deskQuery).split(/\s+/).every(t=>fold(row.textContent).includes(t));
@@ -6205,6 +6392,7 @@ function bindProfile(){
         empty.hidden=count>0||!rows.length;
         bar.querySelector(".result-count").textContent=count+" de "+rows.length;
       }
+      root.querySelectorAll("[data-slice]").forEach(el=>el.onclick=()=>{select.value=el.dataset.slice;search.value="";filter()});
       search.oninput=filter;
       if(select)select.onchange=filter;
       empty.querySelector("button").onclick=()=>{search.value="";if(select)select.value="";filter();search.focus()};
@@ -6358,7 +6546,7 @@ function bindProfile(){
       if (action === "logout") {
         if(account){account=null;schoolKey=demoKey;sessionStorage.removeItem(tabKey);state=loadState();photoPreview=""}
         loginMethod="";state.authenticated=false;state.role="learner";state.activeView="catalog";authMode="login";
-        learnerTab="overview";state.adminTab="overview";pendingAcRequest=false;returnToSchool=courseQuery=schoolSearch=schoolFilter=deskQuery=deskStatus=activeFile="";
+        selectedRecord="";learnerTab="overview";state.adminTab="overview";pendingAcRequest=false;returnToSchool=courseQuery=schoolSearch=schoolFilter=deskQuery=deskStatus=activeFile="";
         currentFilter="Todos";activeCourseId=null;jumpLesson=null;photoPreview=null;
         closeModal();render();window.scrollTo(0,0);return;
       }
