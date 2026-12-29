@@ -2310,6 +2310,40 @@
 .private-area .desk-main .cu-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
 @media(max-width:740px){.account-bar>div{gap:4px;padding:8px 3%}.account-home span,.account-bar .account-trigger>span:last-child{display:none}.account-home img{width:115px;height:36px}.account-bar button{font-size:13px;padding:4px 7px}}
 @media(max-width:390px){.account-out span{display:none}.account-bar .account-out{width:42px;justify-content:center}}
+
+.my-summary .welcome-row,.my-summary .spot-top,.my-summary .spot-actions{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.my-summary .welcome-row{flex-wrap:wrap;padding:6px 2px}
+.welcome-row>div{min-width:0;overflow-wrap:anywhere}
+.welcome-row span,.spot-caption{display:flex;gap:8px;align-items:center;font-weight:650;font-size:14px;color:#42618c}
+.welcome-row span{text-transform:capitalize}
+.my-summary .welcome-row h1{font:750 clamp(28px,3vw,36px)/1.2 var(--head);letter-spacing:-.035em;color:#102c5c;margin:6px 0 0}
+.my-summary .welcome-row .ops-btn{background:#164fad;color:white;border:none;padding:13px 20px;box-shadow:0 4px 10px #1441881a}
+.my-summary .welcome-row .ops-btn:hover{background:#123879}
+.my-summary .desk-stats button{border-radius:16px;box-shadow:0 4px 12px #12346006;position:relative}
+.my-summary .desk-stats button:after{content:"";position:absolute;right:17px;top:21px;width:6px;height:6px;border:solid #758bb0;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.my-summary .desk-stats button:hover{background:#f8fcff;border-color:#78a9ef}
+.my-summary .desk-box.lesson-spot{isolation:isolate;overflow:hidden;position:relative;display:flex;flex-direction:column;gap:21px;padding:clamp(18px,2vw,28px);background:radial-gradient(ellipse at 110% 0%,#008eb0,transparent 62%),linear-gradient(125deg,#102958,#123f8c);color:white;border:0;box-shadow:0 8px 20px #103d7817}
+.lesson-spot .ac-waves{position:absolute;inset:auto -15% -10% auto;width:100%;height:65%;opacity:.25;color:#5ddcff;pointer-events:none;z-index:-1}
+.spot-top>div:first-child{min-width:0}
+.spot-caption{color:#a2f2ff;font-size:12px;text-transform:uppercase;letter-spacing:.075em}
+.my-summary .lesson-spot h2{font-size:clamp(22px,2.1vw,28px);color:white;margin:8px 0 0;line-height:1.2}
+.spot-ring{display:grid;place-items:center;flex:none;width:70px;height:70px;border-radius:50%;background:conic-gradient(#66efef var(--percent),#ffffff38 0)}
+.spot-ring strong{display:grid;place-items:center;background:#10497a;border-radius:50%;width:60px;height:60px;font-size:18px;color:white}
+.spot-lesson{border-left:3px solid #52dcf0;padding-left:13px}
+.spot-lesson span{font-size:14px;color:#cbdfff}
+.my-summary .spot-lesson h3{margin:4px 0 0;color:white;font-size:18px;line-height:1.35}
+.spot-actions{margin-top:auto;flex-wrap:wrap}
+.my-summary .spot-actions .ops-btn{background:white;color:#123d86;border:0}
+.my-summary .spot-actions .ops-btn.link{background:transparent;color:white;flex-direction:row-reverse}
+.my-summary .spot-actions .ops-btn:hover{background:#d9f6ff;color:#103263}
+.my-summary .school-status{background:linear-gradient(155deg,#edfcfa,white 75%);border-color:#c8e7e4;gap:13px}
+.my-summary .school-status .ops-icon{background:#ccf3eb;color:#07695f}
+.my-summary .school-status>.ops-btn{width:100%;color:#07695f;border-color:#acdcd3}
+.review-steps{display:grid;gap:6px;font-size:14px;color:#506483}
+.review-steps span{display:flex;align-items:center;gap:7px}
+.review-steps .done{color:#087667}
+.my-summary .school-line.due .ops-icon{background:#fff2dc;color:#a85a00}
+@media(max-width:560px){.my-summary .desk-stats button:after{display:none}.my-summary .spot-actions{gap:8px}.my-summary .spot-top{align-items:flex-start}.spot-ring{width:56px;height:56px}.spot-ring strong{width:48px;height:48px;font-size:15px}.my-summary .welcome-row .ops-btn{padding:10px 13px}}
 </style>
 </head>
 <body>
@@ -2750,6 +2784,8 @@ document.querySelector('.auth-forgot').hidden=!login;
     }
     function updates(list,work){
       const alerts=[];
+      const due=work.filter(w=>!w.answer).length;
+      if(due)alerts.push(studentLine("file",due===1?"Una actividad por entregar":due+" actividades por entregar","Consulta las instrucciones y envía tu respuesta.",visitSchool("work","Ver entregas","","","Por entregar"),"due"));
       const identity=myIdentity();
       const application=acOwnRequest();
       if(application&&[needsInfo,notApproved].includes(application.status))alerts.push(studentLine("award","Revisa tu solicitud de acreditación","Cioratoria dejó observaciones en tu expediente.",visitSchool("accreditation","Ver solicitud"),"urgent"));
@@ -2767,25 +2803,29 @@ document.querySelector('.auth-forgot').hidden=!login;
       if(!state.identityValidated&&!(application&&isIssue(identity)))alerts.push(studentLine("people",isIssue(identity)?"Revisa tu identidad":identity.studentReply?"Identidad en revisión":"Identidad pendiente",correction(identity)||(identity.studentReply?"Cioratoria recibió tu referencia.":"Necesitas esta validación para emitir certificados."),supportButton(identity),isIssue(identity)?"urgent":""));
       const upcoming=learnerEvents().find(e=>eventStage(e)==="Próximos");
       if(upcoming)alerts.push(studentLine("calendar",upcoming.title,displayDate(upcoming)+" · "+upcoming.place,visitSchool("events","Ver agenda")));
-      return `<section class="desk-box school-updates">${studentHeading("En tu aula")}${alerts.join("")||studentLine("check","Estás al día","Aquí verás las novedades de tus cursos y solicitudes.",visitSchool("courses","Ver mis cursos"),"success")}</section>`;
+      return `<section class="desk-box school-updates">${studentHeading("Pendientes y novedades")}${alerts.join("")||studentLine("check","Estás al día","Aquí verás las novedades de tus cursos y solicitudes.",visitSchool("courses","Ver mis cursos"),"success")}</section>`;
     }
     function shortAccreditation(){
       const a=acOwnRequest(),p=state.approvedSpeakers.find(p=>p.own);
       const status=state.accreditationRequest;
       const checked=a?requirements(a).filter(r=>r.status===confirmed).length:0;
-      const details=p?"Consulta tus calificaciones y distinciones.":!a?"Presenta tu trayectoria y experiencia como orador.":a.status===needsInfo||a.status===notApproved?"El equipo dejó observaciones para ti.":checked===4?"Los requisitos están validados. Falta la decisión final.":`${checked} de 4 requisitos validados.`;
+      const details=p?"Consulta tus calificaciones y distinciones.":!a?"Prepara tu hoja de vida y un video de tu participación como orador. También puedes solicitar una entrevista.":a.status===needsInfo||a.status===notApproved?"El equipo dejó observaciones para ti.":checked===4?"Los requisitos están validados. Falta la decisión final.":`${checked} de 4 requisitos validados.`;
       return `<section class="desk-box school-status"><div class="school-status-head"><span class="ops-icon">${acIcon("award",23)}</span><h2>Mi acreditación</h2></div>
         ${pill(status,p?"green":a&&[needsInfo,notApproved].includes(status)?"red":a?"amber":"blue")}<p>${details}</p>
+        ${a&&!p?`<div class="review-steps">${requirements(a).map(r=>`<span class="${r.status===confirmed?"done":""}">${acIcon(r.status===confirmed?"check":"clock",15)}${escapeHtml(r.title)}</span>`).join("")}</div>`:""}
         ${visitSchool("accreditation",p?"Ver acreditación":a?"Consultar solicitud":"Ver requisitos")}</section>`;
     }
     function studentOverview(list,work){
       const available=list.filter(c=>enabledCourse(c)&&courseProgress(c)<100);
       const resume=available.find(c=>c.id===state.lastCourseId)||available.find(c=>courseProgress(c)>0)||available[0];
       const stats=schoolStats(list,work);
-      const lead=resume?`<section class="desk-box school-focus">
-        <div class="school-feature">${acWaves(true)}<div><span>${courseProgress(resume)?"Continúa aprendiendo":"Tu próxima lección"}</span><h2>${escapeHtml(resume.title)}</h2></div><div class="school-mic">${acIcon("mic",37)}</div></div>
-        <div class="school-focus-body">${textCell("Lección "+(progressCount(resume)+1),resume.lessons[progressCount(resume)])}${learningProgress(resume)}
-          <div class="ops-next">${courseLink(resume,courseProgress(resume)?"Continuar curso":"Empezar curso",true)}${visitSchool("courses","Mis cursos","","link")}</div></div></section>`:
+      const done=resume?progressCount(resume):0;
+      const lead=resume?`<section class="desk-box lesson-spot">
+        ${acWaves(true)}
+        <div class="spot-top"><div><span class="spot-caption">${acIcon("book",17)} ${done?"Continúa aprendiendo":"Tu próximo curso"}</span><h2>${escapeHtml(resume.title)}</h2></div>
+        <div class="spot-ring" style="--percent:${courseProgress(resume)}%" role="progressbar" aria-label="Progreso del curso" aria-valuenow="${courseProgress(resume)}" aria-valuemin="0" aria-valuemax="100"><strong>${courseProgress(resume)}%</strong></div></div>
+        <div class="spot-lesson"><span>Lección ${done+1} de ${resume.lessons.length}</span><h3>${escapeHtml(resume.lessons[done])}</h3></div>
+        <div class="spot-actions">${schoolButton(done?"Continuar lección":"Empezar curso",`data-course="${escapeHtml(resume.id)}" data-unit="${done}"`,"play")}${visitSchool("courses","Mis cursos","right","link")}</div></section>`:
         studentEmpty("Sigue aprendiendo","Explora los programas disponibles para elegir tu siguiente curso.","book",schoolButton("Explorar cursos",'data-view="catalog"'));
       return `<div class="desk-stats">${stats.map(([tab,n,label,icon,scope])=>`<button data-learn="${tab}" data-scope="${scope||""}"><span>${acIcon(icon,21)}<strong>${n}</strong></span>${label}</button>`).join("")}</div>
       <div class="school-hero">${lead}${shortAccreditation()}</div>${updates(list,work)}`;
@@ -2952,8 +2992,9 @@ document.querySelector('.auth-forgot').hidden=!login;
       const pages={overview:()=>studentOverview(list,work),courses:()=>studentCourses(list),explore:()=>renderCatalog(),work:()=>studentWork(work),certs:()=>studentCertificates(list),accreditation:personalAccreditation,events:studentAgenda};
       const heading=learnerTab==="overview"?"Hola, "+(state.profile.name.trim().split(/\s+/)[0]||"estudiante"):learnerSections[learnerTab][0];
       const link=["overview","courses"].includes(learnerTab)?schoolButton("Explorar cursos",'data-view="catalog"',"book"):learnerTab==="accreditation"?schoolButton("Mi perfil",'data-view="profile"',"people"):learnerTab==="events"?visitSchool("overview","Volver al resumen","home"):visitSchool("courses","Ver mis cursos","book");
-      return `<div class="desk ops school">${schoolMenu(list,work)}<div class="desk-main">
-        <header class="desk-banner">${acWaves()}<div><span>Cioratoria · Mi aula</span><h1>${escapeHtml(heading)}</h1></div>${link}</header>
+      return `<div class="desk ops school ${learnerTab==="overview"?"my-summary":""}">${schoolMenu(list,work)}<div class="desk-main">
+        ${learnerTab==="overview"?`<header class="welcome-row"><div><span>${acIcon("calendar",16)} ${new Intl.DateTimeFormat("es-CO",{weekday:"long",day:"numeric",month:"long"}).format(new Date())}</span><h1>${escapeHtml(heading)}</h1></div>${link}</header>`:`
+        <header class="desk-banner">${acWaves()}<div><span>Cioratoria · Mi aula</span><h1>${escapeHtml(heading)}</h1></div>${link}</header>`}
         ${pages[learnerTab]()}<p class="desk-foot">Demostración · Los datos se comparten entre las pestañas de este navegador.</p></div></div>`;
     }
 
