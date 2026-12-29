@@ -27,6 +27,11 @@ function connectionSummary(){
   return `<section class="ci-infra" aria-label="Estado de Firebase">
     <header><h2>Datos y conexiones</h2><strong>Modo local</strong></header>
     <p>Los datos se guardan en este navegador. Firebase está sin conectar y no se han transferido datos.</p>
+    <details><summary>Acceso y permisos · Firebase Authentication</summary>
+      <div class="ci-services"><div><b>Correo y contraseña</b><span>Registro, verificación de correo y recuperación mediante enlace.</span></div>
+      <div><b>Cuenta de Google</b><span>En el aula pública se conserva el selector de perfiles de prueba.</span></div>
+      <div><b>Roles</b><span>En Firebase, cada cuenta comienza como estudiante. Solo el servidor podrá otorgar permisos de administración.</span></div></div>
+      <p>Pruebas locales. No se crean cuentas en la nube ni se envían correos.</p></details>
     <details><summary>Ver arquitectura de Firebase</summary>
     <div class="ci-services">${services.map(([name,info])=>`<div><b>${name}</b><span>${info}</span></div>`).join('')}</div>
     <p>Servicios previstos para próximas fases. No se envían correos ni se realizan cobros.</p></details>

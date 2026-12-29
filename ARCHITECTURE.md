@@ -1,3 +1,13 @@
+# Fase 9 · Firebase Authentication en emulador
+
+GitHub Pages conserva cuentas ficticias locales y selector de perfiles. No carga el SDK ni envía correos. No usar datos reales.
+
+- firebase/auth.mjs usa Firebase Auth modular con sesión, verificación, Google, recuperación y reautenticación. Solo conecta a demo-cioratoria en 127.0.0.1:9198. El test inyecta el adaptador en memoria.
+- firebase/roles.cjs es una herramienta exclusiva del emulador. El usuario empieza como estudiante. El administrador se identifica por el atributo admin del token renovado. Suspender deshabilita la cuenta y revoca sesiones renovables. La interfaz comprueba al ingresar o recargar. Antes de producción sincronizar el estado activo en Firestore, revalidar permisos en servidor y contemplar tokens aún vigentes.
+- El teléfono se conserva durante la sesión de registro. Perfiles y cursos aún no se sincronizan con Firestore. Falta aprovisionar usuarios/{uid} desde servidor.
+- Pruebas con Node 24, firebase 13.5.1, firebase-admin 14.7.0, firebase-tools 16.0.1, esbuild 0.28.2 y Playwright Chromium. Con dependencias instaladas ejecutar node build.cjs y firebase emulators:exec --only auth --project demo-cioratoria "node tests/auth.cjs". Google utiliza una credencial sintética. Los enlaces se obtienen del emulador. Antes de conectar configurar proveedores y plantillas con URL de acción y retirar la simulación.
+
+
 # Aula Cioratoria · fase 8
 
 **Firebase sin conectar.** GitHub Pages sirve el aula con almacenamiento local. El navegador no importa Firebase ni conoce un proyecto. No hay despliegue automático, migración de usuarios, facturación, cuentas reales, mensajes ni cobros. En Administración → Ajustes → Datos y conexiones se muestra el diseño previsto.

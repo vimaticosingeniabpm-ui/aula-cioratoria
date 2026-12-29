@@ -89,13 +89,13 @@ async function matchesLogin(record,password){
   return !!record&&(await passwordProof(password,record.salt))===record.proof;
 }
 function passwordPanel(){
-  const record=firebaseWebKey?account:localLogin(state.role);
+  const record=authLab?account:localLogin(state.role);
   const note=loginMethod==="google"?"Acceso con Google · La contraseña se gestiona en Google.":record?"Acceso por correo · "+escapeHtml(record.email):"Vuelve a ingresar para confirmar tu método de acceso.";
   return `<div class="login-setting"><div><strong>Contraseña de inicio de sesión</strong><p>${note}</p></div><button type="button" id="edit-login">Cambiar contraseña</button></div>`;
 }
 function editLogin(){
   if(!state.authenticated)return;
-  const role=state.role,record=firebaseWebKey?account:localLogin(role),title="Cambiar contraseña";
+  const role=state.role,record=authLab?account:localLogin(role),title="Cambiar contraseña";
   if(loginMethod==="google"||!record){
     const google=loginMethod==="google";
     acDialog(title,"ac-form-dialog login-dialog",`<div class="ac-fields"><h2>Cambiar contraseña</h2>
@@ -106,7 +106,7 @@ function editLogin(){
   }
   const field=(key,label)=>`<label>${label}<span><input name="${key}" type="password" autocomplete="off" required minlength="8" maxlength="128"><button type="button" data-reveal="${key}" aria-label="Mostrar ${label.toLowerCase()}">Mostrar</button></span></label>`;
   const d=acDialog(title,"ac-form-dialog login-dialog",`<form autocomplete="off"><div class="ac-fields"><h2>${title}</h2>
-    <p>${firebaseWebKey?"Confirma tu contraseña actual para cambiarla.":"Solo para probar el ingreso por correo en este navegador. No uses tu clave real. Tu contraseña de Google no cambia."}</p>
+    <p>${authLab?"Confirma tu contraseña actual para cambiarla.":"Solo para probar el ingreso por correo en este navegador. No uses tu clave real. Tu contraseña de Google no cambia."}</p>
     <strong>${escapeHtml(record.email)}</strong>
     ${field("previous","Contraseña actual")}
     ${field("fresh","Nueva contraseña")}<small>Usa entre 8 y 128 caracteres.</small>
@@ -127,7 +127,7 @@ function editLogin(){
     if(password===data.get("previous"))return fail("Elige una contraseña distinta de la actual.");
     submit.disabled=true;error.textContent="";
     try{
-      if(firebaseWebKey){const user=await authRequest("signInWithPassword",{email,password:data.get("previous"),returnSecureToken:true});if(!d.open||account!==record||user.localId!==record.uid)return;await authRequest("update",{idToken:user.idToken,password,returnSecureToken:true})}else{if(!await matchesLogin(record,data.get("previous")))return fail("La contraseña actual no es correcta.");
+      if(authLab){await authLab.change(data.get("previous"),password)}else{if(!await matchesLogin(record,data.get("previous")))return fail("La contraseña actual no es correcta.");
       const next=await makeLogin(email,password);
       if(!d.open||!state.authenticated||state.role!==role)return;
       if(localLogin(role)?.proof!==record?.proof)return fail("La clave cambió en otra pestaña. Vuelve a abrir este formulario.");

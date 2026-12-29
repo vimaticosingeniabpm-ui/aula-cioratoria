@@ -1,9 +1,11 @@
-const demoKey="cioratoria-aula-demo-v1",tabKey=firebaseWebKey?"ci-online-v1":"cioratoria-session-v2";
-    let account=firebaseWebKey?tabSession().account:null,schoolKey=account?demoKey+"-"+account.uid:demoKey;
+const demoKey="cioratoria-aula-demo-v1",tabKey=authLab?"ci-auth-lab-v1":"cioratoria-session-v2";
+    let account=null,schoolKey=authLab?"ci-lab-guest":demoKey;
     function tabSession(){
+      if(authLab)return {};
       try{return JSON.parse(storagePort.session.getItem(tabKey)||"{}")||{}}catch{return {}}
     }
     function rememberTab(){
+      if(authLab)return;
       try{
         const {authenticated,role,activeView,adminTab}=state;
         storagePort.session.setItem(tabKey,JSON.stringify({authenticated,role,activeView,adminTab,learnerTab,activeCourseId,returnToSchool,roomSection,loginMethod,account}));

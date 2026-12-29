@@ -123,21 +123,17 @@ btn.closest("details").open=false;row.open=true;row.querySelector("summary").foc
         if(button.disabled)return;
         const email=authForm.elements.email.value.trim().toLowerCase(),password=authForm.elements.password.value;
         const registering=authMode==="register",name=authForm.elements.namedItem("name").value.trim();
-        const role=!firebaseWebKey&&localLogin("admin")?.email===email?"admin":"learner",record=localLogin(role);
+        const role=!authLab&&localLogin("admin")?.email===email?"admin":"learner",record=localLogin(role);
         warning.textContent="";button.disabled=true;
         try{
-          if(firebaseWebKey){
-            if(registering&&!name){warning.textContent="Escribe tu nombre.";return}
-            const user=await authRequest(registering?"signUp":"signInWithPassword",{email,password,returnSecureToken:true});
-            if(!authForm.isConnected||registering!==(authMode==="register"))return;
-            account={email:user.email,uid:user.localId};
-            schoolKey=demoKey+"-"+account.uid;
-            state=loadState();
-            if(registering||!lastShared){
-              state.profile.name=registering?name:email.split("@")[0];
-              state.profile.cell=registering?authForm.elements.cell.value.trim():"";
-              state.profile.bio=state.profile.topics=state.profile.events=state.profile.photo="";
-            }
+          if(authLab){
+            if(registering){
+              const uid=await authLab.register(email,password,name);
+              storagePort.session.setItem("lab-cell-"+uid,authForm.elements.cell.value.trim());
+              authMode="login";render();document.querySelector("#auth-email").value=email;
+              document.querySelector(".login-warning").textContent="Verifica tu correo antes de ingresar. El enlace está en el emulador local.";
+            }else enterLab(await authLab.login(email,password));
+            return;
           }else if(registering){
             if(record){warning.textContent="Este perfil ya tiene una clave local. Selecciona Ingresar.";return}
             if(!name||!password.trim()||password.length>128){warning.textContent="Revisa tu nombre y usa una clave de 8 a 128 caracteres.";return}
@@ -151,7 +147,7 @@ btn.closest("details").open=false;row.open=true;row.querySelector("summary").foc
             if(record.email!==email||!await matchesLogin(record,password)||record.proof!==localLogin(role)?.proof){warning.textContent="El correo o la contraseña no coinciden.";return}
             if(!authForm.isConnected||authMode!=="login")return;
           }
-        }catch{warning.textContent=firebaseWebKey?(registering?"No se pudo crear la cuenta. Si ya te registraste, intenta recuperar tu contraseña.":"No se pudo iniciar sesión. Revisa el correo y la contraseña."):"No se pudo comprobar el acceso local.";return}
+        }catch(error){if(error.message==="VERIFY_EMAIL"){warning.textContent="Verifica tu correo antes de ingresar.";return}warning.textContent=authLab?(registering?"No se pudo crear la cuenta. Si ya te registraste, intenta recuperar tu contraseña.":"No se pudo iniciar sesión. Revisa el correo y la contraseña."):"No se pudo comprobar el acceso local.";return}
         finally{button.disabled=false}
         state.role=role;
         loginMethod="email";state.authenticated=true;
@@ -168,13 +164,18 @@ btn.closest("details").open=false;row.open=true;row.querySelector("summary").foc
     }
     function handleAction(action, courseId) {
       if (action === "logout") {
+        if(authLab){authLab.logout().then(()=>location.replace(location.pathname)).catch(()=>toast("No se pudo cerrar la sesión. Inténtalo de nuevo."));return}
         if(account){account=null;schoolKey=demoKey;storagePort.session.removeItem(tabKey);state=loadState();photoPreview=""}
         loginMethod="";state.authenticated=false;state.role="learner";state.activeView="catalog";authMode="login";
         selectedRecord="";learnerTab="overview";state.adminTab="overview";pendingAcRequest=false;returnToSchool=courseQuery=schoolSearch=schoolFilter=deskQuery=deskStatus=activeFile="";
         currentFilter="Todos";activeCourseId=null;jumpLesson=null;photoPreview=null;
         closeModal();render();window.scrollTo(0,0);return;
       }
-      if (action === "google-auth") { showGoogleRolePicker(); return; }
+      if (action === "google-auth") { if(authLab){
+          authLab.google().then(enterLab).catch(()=>toast("No se pudo completar el acceso con Google."));
+          return;
+        }
+        showGoogleRolePicker(); return; }
       if (action === "forgot-password") { forgotPassword(); return; }
       if (action === "complete-lesson") {
         const course = state.courses.find(item => item.id === courseId);
@@ -226,6 +227,7 @@ btn.closest("details").open=false;row.open=true;row.querySelector("summary").foc
       if (state.role === "learner") openAcRequest();
     }
     function selectDemoRole(role) {
+      if(authLab)return;
       loginMethod="google";
       learnerTab="overview";schoolFilter=schoolSearch=returnToSchool="";
       deskQuery=deskStatus="";activeFile="";if(role==="admin")state.adminTab=state.firstScreen||"overview";
@@ -259,4 +261,4 @@ btn.closest("details").open=false;row.open=true;row.querySelector("summary").foc
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => item.remove(), 2800);
     }
-    render();
+    if(authLab)startLab();else render();

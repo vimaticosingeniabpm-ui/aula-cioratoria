@@ -27,6 +27,11 @@ function connectionSummary(){
   return `<section class="ci-infra" aria-label="Estado de Firebase">
     <header><h2>Datos y conexiones</h2><strong>Modo local</strong></header>
     <p>Los datos se guardan en este navegador. Firebase está sin conectar y no se han transferido datos.</p>
+    <details><summary>Acceso y permisos · Firebase Authentication</summary>
+      <div class="ci-services"><div><b>Correo y contraseña</b><span>Registro, verificación de correo y recuperación mediante enlace.</span></div>
+      <div><b>Cuenta de Google</b><span>En el aula pública se conserva el selector de perfiles de prueba.</span></div>
+      <div><b>Roles</b><span>En Firebase, cada cuenta comienza como estudiante. Solo el servidor podrá otorgar permisos de administración.</span></div></div>
+      <p>Pruebas locales. No se crean cuentas en la nube ni se envían correos.</p></details>
     <details><summary>Ver arquitectura de Firebase</summary>
     <div class="ci-services">${services.map(([name,info])=>`<div><b>${name}</b><span>${info}</span></div>`).join('')}</div>
     <p>Servicios previstos para próximas fases. No se envían correos ni se realizan cobros.</p></details>
@@ -124,17 +129,50 @@ document.querySelector('.auth-forgot').hidden=!login;
 
     // Account and navigation belong to the current demo tab. Content is shared.
 
-    const firebaseWebKey="";
-async function authRequest(action,data){
-  if(!firebaseWebKey)throw Error("UNCONFIGURED");
-  const res=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:"+action+"?key="+encodeURIComponent(firebaseWebKey),{method:"POST",headers:{"Content-Type":"application/json","X-Firebase-Locale":"es"},body:JSON.stringify(data)});
-  const result=await res.json();
-  if(!res.ok)throw Error(result.error?.message||"NETWORK");
-  return result;
+// El paquete público nunca carga el SDK. La compilación de laboratorio inyecta el adaptador.
+const authLab=location.hostname==="127.0.0.1" && typeof createAuthLab==="function"?createAuthLab():null;
+const requestReset=email=>authLab.requestReset(email);
+function enterLab(user){
+  account=user;schoolKey=demoKey+"-lab-"+user.uid;
+  const courses=state.courses;
+  state=loadState();
+  if(!state.courses.some(c=>c.id==="practica"))state.courses.unshift(structuredClone(courses.find(c=>c.id==="practica")));
+  if(!state.courses.some(c=>c.id===mission.id))state.courses.unshift(mission);
+  if(!lastShared){
+    state.profile.name=user.name||user.email.split("@")[0];
+    state.profile.cell=storagePort.session.getItem("lab-cell-"+user.uid)||"";
+    state.profile.bio=state.profile.topics=state.profile.events=state.profile.photo="";
+  }
+  loginMethod=user.method;state.authenticated=true;state.role=user.role;
+  learnerTab="overview";state.adminTab="overview";
+  state.activeView=user.role==="admin"?"admin":"home";
+  saveState();
+  if(pendingAcRequest&&user.role==="learner")return returnToAcRequest();
+  render();
 }
-async function requestReset(email){
-  try{await authRequest("sendOobCode",{requestType:"PASSWORD_RESET",email})}
-  catch(e){if(e.message!=="EMAIL_NOT_FOUND")throw e}
+async function startLab(){
+  try{
+    const q=new URLSearchParams(location.search),code=q.get("oobCode"),mode=q.get("mode");
+    if(code){
+      history.replaceState(null,"",location.pathname);
+      await authLab.logout();
+      state.activeView="auth";render();
+      if(mode==="verifyEmail"){await authLab.verifyEmail(code);toast("Correo verificado. Ya puedes ingresar.");return}
+      if(mode==="resetPassword"){
+        const d=acDialog("Restablecer contraseña","ac-form-dialog login-dialog",`<form><div class="ac-fields"><h2>Elige una nueva contraseña</h2><label>Nueva contraseña<input name="clave" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></label><label>Confirma la contraseña<input name="repite" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></label><p role="alert"></p><button class="ac-btn">Guardar contraseña</button></div></form>`);
+        d.querySelector("form").onsubmit=async e=>{
+          e.preventDefault();const form=e.target,msg=form.querySelector("[role=alert]"),btn=form.querySelector("button");
+          if(form.clave.value!==form.repite.value){msg.textContent="Las contraseñas no coinciden.";return}
+          btn.disabled=true;
+          try{await authLab.reset(code,form.clave.value);d.close();toast("Contraseña actualizada. Vuelve a ingresar.")}
+          catch{msg.textContent="El enlace no es válido o caducó. Solicita otro.";btn.disabled=false}
+        };return;
+      }
+      throw Error("INVALID_ACTION");
+    }
+    const user=await authLab.restore();if(user)return enterLab(user);
+  }catch{state.activeView="auth";render();toast("Vuelve a ingresar o solicita otro enlace.");return}
+  render();
 }
 function forgotPassword(){
   const start=document.getElementById("auth-email")?.value.trim()||"";
@@ -142,12 +180,12 @@ function forgotPassword(){
   <h2>Recupera tu contraseña</h2>
   <p>Escribe el correo con el que te registraste en Cioratoria. Abre el enlace que recibirás para elegir una nueva contraseña.</p>
   <label>Correo electrónico<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="nombre@ejemplo.com" value="${escapeHtml(start)}"></label>
-  ${firebaseWebKey?"":"<p role='status'>El envío de correos aún no está habilitado. Las cuentas locales de prueba no pueden recibir enlaces.</p>"}
+  ${authLab?"":"<p role='status'>El envío de correos aún no está habilitado. Las cuentas locales de prueba no pueden recibir enlaces.</p>"}
   <div role="alert"></div><small>Si ingresas con Google, recupera el acceso desde tu cuenta de Google.</small></div>
-  <div class="ac-form-actions"><button type="button" class="ac-btn ac-secondary" data-ac-close>Volver</button><button class="ac-btn" type="submit" ${firebaseWebKey?"":"disabled"}>Enviar enlace</button></div></form>`);
+  <div class="ac-form-actions"><button type="button" class="ac-btn ac-secondary" data-ac-close>Volver</button><button class="ac-btn" type="submit" ${authLab?"":"disabled"}>Enviar enlace</button></div></form>`);
   const form=dialog.querySelector("form"),btn=form.querySelector("[type=submit]"),err=form.querySelector("[role=alert]");
   form.onsubmit=async e=>{
-    e.preventDefault();if(btn.disabled||!firebaseWebKey)return;
+    e.preventDefault();if(btn.disabled||!authLab)return;
     const email=form.elements.email.value.trim().toLowerCase();
     btn.disabled=true;btn.textContent="Enviando…";err.textContent="";
     try{
@@ -158,12 +196,14 @@ function forgotPassword(){
   };
 }
 
-const demoKey="cioratoria-aula-demo-v1",tabKey=firebaseWebKey?"ci-online-v1":"cioratoria-session-v2";
-    let account=firebaseWebKey?tabSession().account:null,schoolKey=account?demoKey+"-"+account.uid:demoKey;
+const demoKey="cioratoria-aula-demo-v1",tabKey=authLab?"ci-auth-lab-v1":"cioratoria-session-v2";
+    let account=null,schoolKey=authLab?"ci-lab-guest":demoKey;
     function tabSession(){
+      if(authLab)return {};
       try{return JSON.parse(storagePort.session.getItem(tabKey)||"{}")||{}}catch{return {}}
     }
     function rememberTab(){
+      if(authLab)return;
       try{
         const {authenticated,role,activeView,adminTab}=state;
         storagePort.session.setItem(tabKey,JSON.stringify({authenticated,role,activeView,adminTab,learnerTab,activeCourseId,returnToSchool,roomSection,loginMethod,account}));
@@ -1143,11 +1183,11 @@ return eventCard(e,false);
                 <div class="auth-label-row"><label for="auth-password">Contraseña</label><button type="button" class="auth-forgot" data-action="forgot-password">¿Olvidaste tu contraseña?</button></div>
                 <div class="auth-input-wrap">
                   <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>
-                  <input id="auth-password" name="password" type="password" autocomplete="@PASSWORD_AUTOCOMPLETE@" minlength="8" required placeholder="Escribe tu contraseña">
+                  <input id="auth-password" name="password" type="password" autocomplete="@PASSWORD_AUTOCOMPLETE@" minlength="8" maxlength="128" required placeholder="Escribe tu contraseña">
                   <button type="button" class="auth-password-toggle" data-toggle-password aria-label="Mostrar contraseña">Mostrar</button>
                 </div>
               </div>
-              <small class="local-notice">${firebaseWebKey?"Las cuentas de prueba anteriores requieren un nuevo registro.":"Acceso local de prueba. Usa un correo y una contraseña ficticios."}</small><div class="login-warning" role="alert"></div>
+              <small class="local-notice">${authLab?"Emulador de Firebase · Usa datos ficticios.":"Acceso local de prueba. Usa un correo y una contraseña ficticios."}</small><div class="login-warning" role="alert"></div>
               <button class="auth-submit" id="auth-submit" type="submit">@AUTH_SUBMIT@ <span aria-hidden="true">→</span></button>
             </form>
             
@@ -2035,13 +2075,13 @@ async function matchesLogin(record,password){
   return !!record&&(await passwordProof(password,record.salt))===record.proof;
 }
 function passwordPanel(){
-  const record=firebaseWebKey?account:localLogin(state.role);
+  const record=authLab?account:localLogin(state.role);
   const note=loginMethod==="google"?"Acceso con Google · La contraseña se gestiona en Google.":record?"Acceso por correo · "+escapeHtml(record.email):"Vuelve a ingresar para confirmar tu método de acceso.";
   return `<div class="login-setting"><div><strong>Contraseña de inicio de sesión</strong><p>${note}</p></div><button type="button" id="edit-login">Cambiar contraseña</button></div>`;
 }
 function editLogin(){
   if(!state.authenticated)return;
-  const role=state.role,record=firebaseWebKey?account:localLogin(role),title="Cambiar contraseña";
+  const role=state.role,record=authLab?account:localLogin(role),title="Cambiar contraseña";
   if(loginMethod==="google"||!record){
     const google=loginMethod==="google";
     acDialog(title,"ac-form-dialog login-dialog",`<div class="ac-fields"><h2>Cambiar contraseña</h2>
@@ -2052,7 +2092,7 @@ function editLogin(){
   }
   const field=(key,label)=>`<label>${label}<span><input name="${key}" type="password" autocomplete="off" required minlength="8" maxlength="128"><button type="button" data-reveal="${key}" aria-label="Mostrar ${label.toLowerCase()}">Mostrar</button></span></label>`;
   const d=acDialog(title,"ac-form-dialog login-dialog",`<form autocomplete="off"><div class="ac-fields"><h2>${title}</h2>
-    <p>${firebaseWebKey?"Confirma tu contraseña actual para cambiarla.":"Solo para probar el ingreso por correo en este navegador. No uses tu clave real. Tu contraseña de Google no cambia."}</p>
+    <p>${authLab?"Confirma tu contraseña actual para cambiarla.":"Solo para probar el ingreso por correo en este navegador. No uses tu clave real. Tu contraseña de Google no cambia."}</p>
     <strong>${escapeHtml(record.email)}</strong>
     ${field("previous","Contraseña actual")}
     ${field("fresh","Nueva contraseña")}<small>Usa entre 8 y 128 caracteres.</small>
@@ -2073,7 +2113,7 @@ function editLogin(){
     if(password===data.get("previous"))return fail("Elige una contraseña distinta de la actual.");
     submit.disabled=true;error.textContent="";
     try{
-      if(firebaseWebKey){const user=await authRequest("signInWithPassword",{email,password:data.get("previous"),returnSecureToken:true});if(!d.open||account!==record||user.localId!==record.uid)return;await authRequest("update",{idToken:user.idToken,password,returnSecureToken:true})}else{if(!await matchesLogin(record,data.get("previous")))return fail("La contraseña actual no es correcta.");
+      if(authLab){await authLab.change(data.get("previous"),password)}else{if(!await matchesLogin(record,data.get("previous")))return fail("La contraseña actual no es correcta.");
       const next=await makeLogin(email,password);
       if(!d.open||!state.authenticated||state.role!==role)return;
       if(localLogin(role)?.proof!==record?.proof)return fail("La clave cambió en otra pestaña. Vuelve a abrir este formulario.");
@@ -4080,21 +4120,17 @@ btn.closest("details").open=false;row.open=true;row.querySelector("summary").foc
         if(button.disabled)return;
         const email=authForm.elements.email.value.trim().toLowerCase(),password=authForm.elements.password.value;
         const registering=authMode==="register",name=authForm.elements.namedItem("name").value.trim();
-        const role=!firebaseWebKey&&localLogin("admin")?.email===email?"admin":"learner",record=localLogin(role);
+        const role=!authLab&&localLogin("admin")?.email===email?"admin":"learner",record=localLogin(role);
         warning.textContent="";button.disabled=true;
         try{
-          if(firebaseWebKey){
-            if(registering&&!name){warning.textContent="Escribe tu nombre.";return}
-            const user=await authRequest(registering?"signUp":"signInWithPassword",{email,password,returnSecureToken:true});
-            if(!authForm.isConnected||registering!==(authMode==="register"))return;
-            account={email:user.email,uid:user.localId};
-            schoolKey=demoKey+"-"+account.uid;
-            state=loadState();
-            if(registering||!lastShared){
-              state.profile.name=registering?name:email.split("@")[0];
-              state.profile.cell=registering?authForm.elements.cell.value.trim():"";
-              state.profile.bio=state.profile.topics=state.profile.events=state.profile.photo="";
-            }
+          if(authLab){
+            if(registering){
+              const uid=await authLab.register(email,password,name);
+              storagePort.session.setItem("lab-cell-"+uid,authForm.elements.cell.value.trim());
+              authMode="login";render();document.querySelector("#auth-email").value=email;
+              document.querySelector(".login-warning").textContent="Verifica tu correo antes de ingresar. El enlace está en el emulador local.";
+            }else enterLab(await authLab.login(email,password));
+            return;
           }else if(registering){
             if(record){warning.textContent="Este perfil ya tiene una clave local. Selecciona Ingresar.";return}
             if(!name||!password.trim()||password.length>128){warning.textContent="Revisa tu nombre y usa una clave de 8 a 128 caracteres.";return}
@@ -4108,7 +4144,7 @@ btn.closest("details").open=false;row.open=true;row.querySelector("summary").foc
             if(record.email!==email||!await matchesLogin(record,password)||record.proof!==localLogin(role)?.proof){warning.textContent="El correo o la contraseña no coinciden.";return}
             if(!authForm.isConnected||authMode!=="login")return;
           }
-        }catch{warning.textContent=firebaseWebKey?(registering?"No se pudo crear la cuenta. Si ya te registraste, intenta recuperar tu contraseña.":"No se pudo iniciar sesión. Revisa el correo y la contraseña."):"No se pudo comprobar el acceso local.";return}
+        }catch(error){if(error.message==="VERIFY_EMAIL"){warning.textContent="Verifica tu correo antes de ingresar.";return}warning.textContent=authLab?(registering?"No se pudo crear la cuenta. Si ya te registraste, intenta recuperar tu contraseña.":"No se pudo iniciar sesión. Revisa el correo y la contraseña."):"No se pudo comprobar el acceso local.";return}
         finally{button.disabled=false}
         state.role=role;
         loginMethod="email";state.authenticated=true;
@@ -4125,13 +4161,18 @@ btn.closest("details").open=false;row.open=true;row.querySelector("summary").foc
     }
     function handleAction(action, courseId) {
       if (action === "logout") {
+        if(authLab){authLab.logout().then(()=>location.replace(location.pathname)).catch(()=>toast("No se pudo cerrar la sesión. Inténtalo de nuevo."));return}
         if(account){account=null;schoolKey=demoKey;storagePort.session.removeItem(tabKey);state=loadState();photoPreview=""}
         loginMethod="";state.authenticated=false;state.role="learner";state.activeView="catalog";authMode="login";
         selectedRecord="";learnerTab="overview";state.adminTab="overview";pendingAcRequest=false;returnToSchool=courseQuery=schoolSearch=schoolFilter=deskQuery=deskStatus=activeFile="";
         currentFilter="Todos";activeCourseId=null;jumpLesson=null;photoPreview=null;
         closeModal();render();window.scrollTo(0,0);return;
       }
-      if (action === "google-auth") { showGoogleRolePicker(); return; }
+      if (action === "google-auth") { if(authLab){
+          authLab.google().then(enterLab).catch(()=>toast("No se pudo completar el acceso con Google."));
+          return;
+        }
+        showGoogleRolePicker(); return; }
       if (action === "forgot-password") { forgotPassword(); return; }
       if (action === "complete-lesson") {
         const course = state.courses.find(item => item.id === courseId);
@@ -4183,6 +4224,7 @@ btn.closest("details").open=false;row.open=true;row.querySelector("summary").foc
       if (state.role === "learner") openAcRequest();
     }
     function selectDemoRole(role) {
+      if(authLab)return;
       loginMethod="google";
       learnerTab="overview";schoolFilter=schoolSearch=returnToSchool="";
       deskQuery=deskStatus="";activeFile="";if(role==="admin")state.adminTab=state.firstScreen||"overview";
@@ -4216,4 +4258,4 @@ btn.closest("details").open=false;row.open=true;row.querySelector("summary").foc
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => item.remove(), 2800);
     }
-    render();
+    if(authLab)startLab();else render();

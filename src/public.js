@@ -100,11 +100,11 @@
                 <div class="auth-label-row"><label for="auth-password">Contraseña</label><button type="button" class="auth-forgot" data-action="forgot-password">¿Olvidaste tu contraseña?</button></div>
                 <div class="auth-input-wrap">
                   <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>
-                  <input id="auth-password" name="password" type="password" autocomplete="@PASSWORD_AUTOCOMPLETE@" minlength="8" required placeholder="Escribe tu contraseña">
+                  <input id="auth-password" name="password" type="password" autocomplete="@PASSWORD_AUTOCOMPLETE@" minlength="8" maxlength="128" required placeholder="Escribe tu contraseña">
                   <button type="button" class="auth-password-toggle" data-toggle-password aria-label="Mostrar contraseña">Mostrar</button>
                 </div>
               </div>
-              <small class="local-notice">${firebaseWebKey?"Las cuentas de prueba anteriores requieren un nuevo registro.":"Acceso local de prueba. Usa un correo y una contraseña ficticios."}</small><div class="login-warning" role="alert"></div>
+              <small class="local-notice">${authLab?"Emulador de Firebase · Usa datos ficticios.":"Acceso local de prueba. Usa un correo y una contraseña ficticios."}</small><div class="login-warning" role="alert"></div>
               <button class="auth-submit" id="auth-submit" type="submit">@AUTH_SUBMIT@ <span aria-hidden="true">→</span></button>
             </form>
             
