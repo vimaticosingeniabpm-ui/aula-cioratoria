@@ -2298,6 +2298,18 @@
 .profile-v2 .desk-main .person-actions{margin:0;padding:16px 20px;display:flex;background:#f0f7ff;color:#365379;font-size:14px}
 .profile-v2 .person-actions .learn-btn{padding:13px 22px;border-radius:12px;background:#164ba2;color:white}
 @media(max-width:650px){.profile-v2 .profile-pair{grid-template-columns:1fr}.profile-v2 .desk-banner{flex-wrap:wrap}.profile-v2 .person-actions .learn-btn{width:100%}.profile-v2 .desk-banner h1{font-size:22px}}
+.private-area .account-bar{background:white;border-bottom:1px solid #dbe6f4;position:sticky;top:0;z-index:35;grid-column:1/-1}
+.account-bar>div{display:flex;align-items:center;gap:12px;max-width:1290px;margin:auto;padding:12px 4%}
+.account-bar button{display:flex;align-items:center;gap:9px;background:white;border:0;border-radius:12px;color:#194482;font:inherit;font-size:14px;font-weight:650;min-height:42px;padding:5px 10px}
+.account-bar .account-home{margin-right:auto;padding-left:0}
+.account-home img{width:148px;height:42px;object-fit:contain}
+.account-home span{border-left:1px solid #dae4f0;padding-left:16px;margin-left:6px}
+.account-bar .account-out{color:#983550;background:#fff5f6}
+.account-bar button:hover{background:#eef6ff}
+.account-bar button:focus-visible{outline:3px solid #168ddd}
+.private-area .desk-main .cu-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+@media(max-width:740px){.account-bar>div{gap:4px;padding:8px 3%}.account-home span,.account-bar .account-trigger>span:last-child{display:none}.account-home img{width:115px;height:36px}.account-bar button{font-size:13px;padding:4px 7px}}
+@media(max-width:390px){.account-out span{display:none}.account-bar .account-out{width:42px;justify-content:center}}
 </style>
 </head>
 <body>
@@ -2486,10 +2498,10 @@ document.querySelector('.auth-forgot').hidden=!login;
     let state = loadState();
     if(!state.courses.some(c=>c.id==="practica"))state.courses.unshift({id:"practica",title:"Tu primera charla",category:"Taller de prueba",description:"Prepara una apertura de 30 segundos y practica con tu grupo.",lessons:["Elige una idea que quieras compartir","Escribe una primera frase que despierte curiosidad","Ensaya y comparte tu apertura"],progress:0,access:"Acceso abierto",paid:false,approval:false});
     state.courses = [mission,...state.courses.filter(c=>c.id!==mission.id)];
-    if (location.hash === "#acreditacion") state.activeView = "accreditation";
-    if(location.hash==="#cursos") state.activeView="catalog";
-    if(location.hash==="#mision") state.activeView="courseDetail";
-    let activeCourseId = location.hash==="#mision" ? "mision" : state.activeCourseId || state.lastCourseId || null;
+    if (!state.authenticated && location.hash === "#acreditacion") state.activeView = "accreditation";
+    if(!state.authenticated&&location.hash==="#cursos") state.activeView="catalog";
+    if(!state.authenticated&&location.hash==="#mision") state.activeView="courseDetail";
+    let activeCourseId = !state.authenticated && location.hash==="#mision" ? "mision" : state.activeCourseId || state.lastCourseId || null;
     let currentFilter = "Todos";
     let courseQuery = "";
     let pendingAcRequest = false;
@@ -2580,6 +2592,16 @@ document.querySelector('.auth-forgot').hidden=!login;
       return `<button class="nav-item ${state.activeView === view || (view === "catalog" && state.activeView === "courseDetail") ? "active" : ""}" data-view="${view}"><span class="nav-icon">${icon}</span><span>${title}</span></button>`;
     }
     function shell(content) {
+      if(state.authenticated){
+        const admin=state.role==="admin";
+        return `<div class="app-shell private-area">
+          <header class="account-bar"><div>
+            <button class="account-home" ${admin?'data-view="admin"':'data-learn="overview"'}><img src="cioratoria-logo-mejorado.png" alt="Cioratoria"><span>${admin?"Panel administrativo":"Mi aula"}</span></button>
+            <button class="account-trigger" data-view="profile" aria-label="Abrir perfil" title="Mi perfil">${avatarMarkup()}<span>Mi perfil</span></button>
+            <button class="account-out" data-action="logout" aria-label="Cerrar sesión" title="Cerrar sesión">${acIcon("exit",18)}<span>Cerrar sesión</span></button>
+          </div></header>
+          <main class="main"><div class="content">${content}</div></main></div>`;
+      }
       return `<div class="app-shell">
         <aside class="sidebar">
           <div class="brand" aria-label="Cioratoria"><img class="brand-logo" src="cioratoria-logo-mejorado.png" alt="Cioratoria · Círculo Internacional"></div>
@@ -2610,6 +2632,13 @@ document.querySelector('.auth-forgot').hidden=!login;
     }
     function render() {
       prepareChecks();
+      if(state.authenticated){
+        const admin=state.role==="admin";
+        if(!admin&&state.activeView==="catalog"){learnerTab="explore";state.activeView="home"}
+        if(!admin&&state.activeView==="accreditation"){learnerTab="accreditation";state.activeView="home"}
+        if(!["profile","courseDetail",admin?"admin":"home"].includes(state.activeView))state.activeView=admin?"admin":"home";
+        if(location.hash)history.replaceState(null,"",location.pathname+location.search);
+      }
       if (!state.authenticated && ["home", "admin", "profile"].includes(state.activeView)) state.activeView = "auth";
       if (state.activeView === "admin" && (!state.authenticated || state.role !== "admin")) state.activeView = "auth";
       if (state.activeView === "home" && state.role === "admin" && state.authenticated) state.activeView = "admin";
@@ -2632,7 +2661,7 @@ document.querySelector('.auth-forgot').hidden=!login;
     let learnerTab=state.learnerTab||"overview";
 
     const learnerSections={
-      overview:["Resumen","home"],courses:["Mis cursos","book"],work:["Mis entregas","file"],certs:["Certificados","medal"],
+      overview:["Resumen","home"],courses:["Mis cursos","book"],explore:["Explorar cursos","search"],work:["Mis entregas","file"],certs:["Certificados","medal"],
       accreditation:["Mi acreditación","award"],events:["Agenda de eventos","calendar"]
     };
     const studentGroups={courses:"Formación",accreditation:"Perfil de orador",events:"Comunidad"};
@@ -2918,9 +2947,9 @@ document.querySelector('.auth-forgot').hidden=!login;
     function renderHome(){
       if(!Object.hasOwn(learnerSections,learnerTab))learnerTab="overview";
       const list=myCourses(),work=assignedWork(list);
-      const pages={overview:()=>studentOverview(list,work),courses:()=>studentCourses(list),work:()=>studentWork(work),certs:()=>studentCertificates(list),accreditation:personalAccreditation,events:studentAgenda};
+      const pages={overview:()=>studentOverview(list,work),courses:()=>studentCourses(list),explore:()=>renderCatalog(),work:()=>studentWork(work),certs:()=>studentCertificates(list),accreditation:personalAccreditation,events:studentAgenda};
       const heading=learnerTab==="overview"?"Hola, "+(state.profile.name.trim().split(/\s+/)[0]||"estudiante"):learnerSections[learnerTab][0];
-      const link=["overview","courses"].includes(learnerTab)?schoolButton("Explorar cursos",'data-view="catalog"',"book"):learnerTab==="accreditation"?schoolButton("Ver directorio",'data-view="accreditation"',"people"):learnerTab==="events"?visitSchool("overview","Volver al resumen","home"):visitSchool("courses","Ver mis cursos","book");
+      const link=["overview","courses"].includes(learnerTab)?schoolButton("Explorar cursos",'data-view="catalog"',"book"):learnerTab==="accreditation"?schoolButton("Mi perfil",'data-view="profile"',"people"):learnerTab==="events"?visitSchool("overview","Volver al resumen","home"):visitSchool("courses","Ver mis cursos","book");
       return `<div class="desk ops school">${schoolMenu()}<div class="desk-main">
         <header class="desk-banner">${acWaves()}<div><span>Cioratoria · Mi aula</span><h1>${escapeHtml(heading)}</h1></div>${link}</header>
         ${pages[learnerTab]()}<p class="desk-foot">Demostración · Los datos se comparten entre las pestañas de este navegador.</p></div></div>`;
@@ -3076,8 +3105,7 @@ document.querySelector('.auth-forgot').hidden=!login;
       const completed = personal ? state.courses.filter(course => courseProgress(course) === 100).length : 0;
       const totalLessons = state.courses.reduce((sum, course) => sum + course.lessons.length, 0);
       const visibleCourses = state.courses.filter(course => !personal || currentFilter === "Todos" || (currentFilter === "En curso" ? courseProgressForView(course) > 0 && courseProgressForView(course) < 100 : currentFilter === "Completados" ? courseProgressForView(course) === 100 : courseProgressForView(course) === 0));
-      return `<div class="cu-page">
-        <header class="cu-banner">
+      return `<div class="cu-page">${personal?"":`<header class="cu-banner">
           ${acWaves()}
           <div class="cu-banner-copy"><span class="cu-kicker">Formación Cioratoria</span><h1>Aprende a hablar <span>en público</span></h1>
             <p>Encuentra cursos, mentorías y talleres para preparar tu próxima presentación.</p>
@@ -3088,7 +3116,7 @@ document.querySelector('.auth-forgot').hidden=!login;
         <div class="cu-stats"><div>${acIcon("file",24)}<span><strong>${state.courses.length.toString().padStart(2,"0")}</strong>Programas</span></div>
           <div>${acIcon("play",25)}<span><strong>${totalLessons}</strong>Sesiones y lecciones</span></div>
           <div>${acIcon("award",26)}<span><strong>${personal ? completed : "20 h"}</strong>${personal ? "Completados" : "Misión Oratoria"}</span></div></div>
-        ${inProgress ? `<section class="cu-resume">
+        `}${inProgress ? `<section class="cu-resume">
           <img src="${courseImage(inProgress)}" alt="" loading="lazy">
           <div><span>Continúa donde quedaste</span><h2>${escapeHtml(inProgress.title)}</h2>
             <div class="cu-progress-label"><span>${progressCount(inProgress)} de ${inProgress.lessons.length} lecciones</span><strong>${courseProgress(inProgress)}%</strong></div>
@@ -4793,10 +4821,10 @@ document.querySelector('.auth-forgot').hidden=!login;
         overview:toolButton("Crear curso","create","","plus"),
         courses:toolButton("Crear curso","create","","plus"),
         agenda:toolButton("Crear evento","event","","plus"),
-        reviews:toolButton("Ver directorio","directory","","people"),
+        reviews:`<button class="learn-btn" data-jump="scores">Calificaciones</button>`,
         scores:toolButton("Editar categorías","dimensions","","settings"),
         enroll:toolButton("Ver cursos","courses","","book"),
-        studio:toolButton("Ver directorio","directory","","people")
+        studio:`<button class="learn-btn" data-jump="reviews">Revisar solicitudes</button>`
       };
       const group=["reviews","scores","studio"].includes(tab)?"Perfiles acreditados":tab==="enroll"||tab==="courses"?"Cursos":groupLabels[tab]||"Cioratoria";
       return `<div class="desk ops ${state.compactRows?"compact":""}">${adminMenu(tab)}
@@ -5039,7 +5067,7 @@ document.querySelector('.auth-forgot').hidden=!login;
           case "score":return editScores(key);
           case "design":return goDesk("studio",{person:key});
           case "entry":return directoryEntry(key);
-          case "directory":state.activeView="accreditation";render();window.scrollTo(0,0);return;
+          case "directory":goDesk("reviews");return;
           default:goDesk(task);
         }
       });
@@ -5171,7 +5199,12 @@ document.querySelector('.auth-forgot').hidden=!login;
       });
     }
     function handleAction(action, courseId) {
-      if (action === "logout") { state.authenticated = false; state.role = "learner"; state.activeView = "auth"; authMode = "login"; saveState(); render(); return; }
+      if (action === "logout") {
+        state.authenticated=false;state.role="learner";state.activeView="catalog";authMode="login";
+        learnerTab="overview";state.adminTab="overview";pendingAcRequest=false;returnToSchool=courseQuery=schoolSearch=schoolFilter=deskQuery=deskStatus=activeFile="";
+        currentFilter="Todos";activeCourseId=null;jumpLesson=null;photoPreview=null;
+        closeModal();render();window.scrollTo(0,0);return;
+      }
       if (action === "google-auth") { showGoogleRolePicker(); return; }
       if (action === "forgot-password") { toast("La recuperación por correo se activará al conectar el servicio de cuentas."); return; }
       if (action === "complete-lesson") {
