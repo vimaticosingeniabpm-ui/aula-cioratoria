@@ -2686,7 +2686,30 @@ summary.unit-row,.unit-hand summary{cursor:pointer}
 #talk .forum-count{font-size:13px;color:#526984}
 @media(max-width:660px){#talk .discussion-tools input{flex-basis:100%;order:-1}#talk .discussion-tools button{padding:7px 9px;font-size:13px}#talk .reply{margin-left:0}#talk .talk-by small{width:100%;margin:0}}
 </style>
-</head>
+<style>
+.f-by{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;color:#142e55}
+.f-by small{color:#516782;font-size:12px;margin-left:auto}
+.f-role,.f-answered{font-size:12px;font-weight:650;color:#036459;background:#d9f6ee;padding:4px 9px;border-radius:20px}
+.f-face{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;font-size:13px;font-weight:750;flex-shrink:0}
+.f-staff{background:linear-gradient(135deg,#11377f,#0985ae);color:white}
+.f-blue{background:#deedff;color:#18449b}.f-iris{background:#eae4ff;color:#5936ab}.f-mint{background:#cdf2ec;color:#046359}.f-amber{background:#ffedce;color:#904810}
+.f-stack{display:inline-flex;padding-left:6px}
+.f-stack .f-face{margin-left:-6px;border:2px solid white;width:28px;height:28px;font-size:10px}
+#talk .discussion-top{background:linear-gradient(110deg,#102d65,#145498 75%,#047ea3);border-radius:18px;padding:22px;color:white}
+#talk .discussion-top :is(h2,p){color:white}
+#talk .discussion-top button{background:white;color:#104698;margin:0}
+#talk .class-forum-topic details summary{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:5px 0}
+#talk .class-forum-topic details summary:after{margin-left:auto;background:#e8f1ff;border-radius:50%;width:26px;line-height:26px;text-align:center}
+#talk .reply,.moderate-list article .f-comment{margin:12px 0 0 18px;background:#f6f9fe;border:1px solid #e4edf8;padding:15px;border-radius:14px;position:relative}
+#talk .reply.by-staff,.moderate-list article .f-comment.by-staff{background:#effbf9;border-color:#b9e6dd}
+#talk .reply .talk-text,.moderate-list .f-comment p{margin:4px 0 6px 44px;font-size:15px}
+#talk .reply .quote-btn{display:inline-flex;align-items:center;gap:5px;margin-left:42px;border:none;background:transparent;color:#1959ad;padding:5px}
+#talk .reply .quote-btn:hover{background:#dfecff}
+#talk .f-to{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(max-width:650px){#talk .reply,.moderate-list article .f-comment{margin-left:0;padding:12px}
+#talk .reply .talk-text,#talk .reply .quote-btn,.moderate-list .f-comment p{margin-left:0}
+.f-by small{width:100%;margin:0}.f-by{gap:6px}.f-answered{font-size:11px}#talk .discussion-top{padding:16px}}
+</style></head>
 <body>
   <div id="app"></div>
   <script>
@@ -3915,11 +3938,11 @@ const demoKey="cioratoria-aula-demo-v1",tabKey=firebaseWebKey?"ci-online-v1":"ci
       function paint(){
         list.innerHTML=forumStats(c)+'<details><summary class="lab-link">＋ Nuevo tema del equipo</summary>'+staffForm("new")+'</details>'+(orderedTopics(topics).map(({t,i})=>`<article class="${t.pinned?"highlight":""}">
           ${t.pinned?'<span class="pin-label">Publicación fijada</span>':""}
-          <h3>${escapeHtml(t.title)}</h3><strong>${escapeHtml(t.author)}</strong> · ${escapeHtml(t.date)}
+          <h3>${escapeHtml(t.title)}</h3>${forumBy(t)}
           <p>${escapeHtml(t.body)}</p>
           ${t.resolved?'<span class="solved">✓ Resuelto</span>':""}<div class="mod-actions"><button data-resolve-thread="${i}">${t.resolved?"Reabrir tema":"Marcar como resuelto"}</button><button data-pin="${i}">${t.pinned?"Dejar de fijar":"Fijar publicación"}</button><button class="remove" data-remove="${i}">Eliminar publicación</button></div>
           <h4>Comentarios (${t.replies.length})</h4>
-          ${t.replies.map((r,j)=>`<section><strong>${escapeHtml(r.author)}</strong> · ${escapeHtml(r.date)}<p>${escapeHtml(r.body)}</p><button class="remove" data-remove="${i}" data-reply="${j}">Eliminar comentario</button></section>`).join("")||"<p>Aún no hay comentarios.</p>"}
+          ${t.replies.map((r,j)=>`<section class="f-comment ${forumTeam(r)?"by-staff":""}">${forumBy(r)}<p>${escapeHtml(r.body)}</p><button class="remove" data-remove="${i}" data-reply="${j}">Eliminar comentario</button></section>`).join("")||"<p>Aún no hay comentarios.</p>"}
         <details><summary class="lab-link">Responder como equipo</summary>${staffForm(i)}</details></article>`).join("")||'<p>Este foro aún no tiene publicaciones.</p>');narrow();
       }
       function commit(change){
@@ -3973,7 +3996,54 @@ const demoKey="cioratoria-aula-demo-v1",tabKey=firebaseWebKey?"ci-online-v1":"ci
           t.replies.push({author:"Camila Torres",date:"Ejemplo",body:"¿Y si la parte más importante de tu discurso fuera el silencio?"},{author:"Equipo Cioratoria",date:"Ejemplo",body:"Camila, tu pregunta invita a escuchar. Deja una pausa antes de explicar cómo la usas."});
         }
       }
+      if(!c.sampleThreadsV2&&["practica","mision","intro","mentoria","certificacion"].includes(c.id)){
+        c.sampleThreadsV2=true;
+        const team="Equipo Cioratoria",cam="Camila Torres",leo="Leonardo Díaz",val="Valentina Cruz",and="Andrés Rojas";
+        function sample(author,date,body){return {author,date:"Ejemplo · "+date,body,sample:true}}
+        function topic(title,author,date,body,replies,flags={}){
+          topics.push({...sample(author,date,body),title,replies:replies.map(row=>sample(...row)),...flags});
+        }
+        if(c.id==="mision"){
+          topic("Misión de la semana · Del relato al escenario",team,"Lun 08:00","Comparte el momento de tu historia en que algo cambió. ¿Qué vio o escuchó tu público en esa escena?",[
+            [and,"Lun 08:22","La primera vez que hablé en público olvidé mi discurso. Pensaba empezar contando cuánto había ensayado."],
+            [val,"Lun 08:35","Yo empezaría justo cuando te quedaste en blanco. ¿Qué hiciste con las manos?"],
+            [and,"Lun 08:46","¡Me acordé de que doblé mi hoja cuatro veces! Podría llevarla al escenario."],
+            [team,"Lun 09:05","Hazlo, Andrés. Dobla la hoja en silencio y luego di tu primera frase. Cuéntanos qué pasa cuando lo ensayes."]],{pinned:true});
+        }else if(c.id!=="practica"){
+          const challenge={
+            intro:["¿Cómo te presentarías sin decir tu profesión?","Presenta tu trabajo con una escena cotidiana.","Cada mañana ayudo a diez niños a perder el miedo a los números.","Ya me imagino el salón. ¿Con qué juego comienzas?","Camila, cuenta cómo reaccionó un niño al resolver su primer problema."],
+            mentoria:["Clínica de ensayo · ¿Qué quieres mejorar?","Elige una parte de tu charla y pide un comentario específico.","Cuando cuento una anécdota me pierdo en detalles. ¿Dónde harían el primer corte?","Yo probaría quitar las fechas y empezar con el diálogo.","Ensaya dos versiones, Camila. Pide a alguien que te cuente qué recuerda de cada una."],
+            certificacion:["Ensayo final · Preguntas del público","Comparte una pregunta difícil que te podrían hacer y ensaya tu respuesta.","¿Qué pasa si alguien cuestiona una cifra que no recuerdo con exactitud?","Yo le ofrecería enviarle la fuente después de la charla.","Exacto. Distingue lo que sí puedes confirmar de lo que necesitas consultar y acuerda cómo compartirás la fuente."]
+          }[c.id];
+          topic(challenge[0],team,"Lun 08:00",challenge[1],[[cam,"Lun 08:15",challenge[2]],[leo,"Lun 08:29",challenge[3]],[team,"Lun 08:42",challenge[4]]],{pinned:true});
+        }else topic("Reto de la semana · Una idea en una frase",team,"Lun 08:00","Imagina que alguien sale de tu charla y le cuenta a un amigo lo que aprendió. ¿Qué frase te gustaría que repitiera?",[
+          [val,"Lun 08:14","«Hablar bien es saber escuchar». Siento que le falta algo más concreto."],
+          [leo,"Lun 08:27","Valentina, ¿qué tal si lo conviertes en una acción? A mí me sirvió empezar con un verbo."],
+          [team,"Lun 08:45","Prueba con una escena, Valentina. Piensa en la última vez que alguien te interrumpió. ¿Qué le habrías pedido?"],
+          [val,"Lun 09:02","¡Ya lo tengo! «Antes de responder, deja que la otra persona termine su idea». Voy a abrir con esa escena."]],{pinned:true});
+        topic("¿Cómo evito correr cuando me pongo nervioso?",and,"Mar 10:12","Mi ensayo dura tres minutos, pero frente al grupo termino en dos. ¿Cómo mantienen el ritmo sin estar mirando el reloj?",[
+          [cam,"Mar 10:31","Marco una barra en mi guion cada vez que quiero respirar. Las primeras veces la pausa se me hacía eterna."],
+          [team,"Mar 11:05","Andrés, graba solo el primer minuto. Haz una pausa después de cada idea y escucha la grabación sin mirar el video. ¿Dónde te cuesta seguir el hilo?"],
+          [and,"Mar 16:20","Era justo antes del ejemplo. Hice la pausa que sugirió Camila y ahora se entiende el cambio. ¡Gracias!"]],{resolved:true});
+        topic("Dos cierres para mi charla, ¿cuál recuerdan más?",cam,"Mié 14:10","A. «Todos podemos mejorar nuestra comunicación».\nB. «En tu próxima reunión, haz una pregunta antes de dar tu opinión».",[
+          [leo,"Mié 14:22","El B. Mientras lo leía ya estaba pensando en la reunión del viernes."],
+          [val,"Mié 14:50","También el B. ¿Y si haces esa pregunta al principio y vuelves a ella al final?"],
+          [team,"Mié 15:06","Camila, ensaya la segunda opción mirando al público. Deja dos segundos de silencio antes de agradecer."]]);
+        topic("¿Intercambiamos comentarios sobre nuestros ensayos?",leo,"Jue 09:20","Propongo que cada uno comparta su apertura y reciba dos comentarios del grupo. ¿Qué frase recuerdas y qué te gustaría saber después?",[]);
+      }
       return topics;
+    }
+    function forumTeam(m){return !m.own&&m.author==="Equipo Cioratoria"}
+    function forumFace(m){
+      const tone=forumTeam(m)?"staff":["blue","mint","iris","amber"][Array.from(m.author).reduce((n,ch)=>n+ch.charCodeAt(0),0)%4];
+      return `<b aria-hidden="true" class="f-face f-${tone}">${escapeHtml(initials(m.author))}</b>`;
+    }
+    function forumBy(m){
+      return `<div class="f-by">${forumFace(m)}<strong>${escapeHtml(m.author)}</strong>${forumTeam(m)?'<span class="f-role">Administración</span>':""}<small>${escapeHtml(m.date)}</small></div>`;
+    }
+    function forumPeople(t){
+      const people=[...new Map(t.replies.map(r=>[r.author,r])).values()];
+      return people.length?`<span class="f-stack">${people.slice(0,3).map(forumFace).join("")}</span>`:"";
     }
     function bindForum(){
       const box=document.getElementById("talk"),c=state.courses.find(v=>v.id===activeCourseId);
@@ -4008,21 +4078,22 @@ const demoKey="cioratoria-aula-demo-v1",tabKey=firebaseWebKey?"ci-online-v1":"ci
         unit.scrollIntoView({block:"center"});
       });
       function message(m,heading){
-        return `<div class="talk-by ${m.author==="Equipo Cioratoria"?"by-team":""}"><b>${escapeHtml(initials(m.author))}</b><strong>${escapeHtml(m.author)}</strong><small>${escapeHtml(m.date)}</small></div>${heading?`<div class="class-topic-title"><h3>${escapeHtml(heading)}</h3></div>`:""}<p class="talk-text">${escapeHtml(m.body)}</p>`;
+        return `${forumBy(m)}${heading?`<div class="class-topic-title"><h3>${escapeHtml(heading)}</h3></div>`:""}<p class="talk-text">${escapeHtml(m.body)}</p>`;
       }
       function composer(i){
         const fresh=i===undefined;
         return `<form data-post="${fresh?"new":i}">${fresh?'<label>Título del tema<input name="subject" maxlength="100" required></label>':""}<label>${fresh?"Mensaje":"Tu respuesta"}<textarea rows="3" name="body" maxlength="1600" required placeholder="Comparte una pregunta o experiencia"></textarea></label><button class="cu-main-button">${fresh?"Publicar tema":"Responder"}</button></form>`;
       }
       function draw(active){
+        const firstDiscussion=orderedTopics(topics).find(({t})=>t.sample&&t.replies.length)?.t;
         box.innerHTML=`<header class="discussion-top"><div><h2>Foro del curso</h2><p>Pregunta, comparte tu experiencia y responde a tus compañeros.</p></div><button class="cu-main-button" data-new-topic aria-expanded="false">＋ Nuevo tema</button></header>
         <div hidden id="composer">${composer()}</div>
         <div class="discussion-tools">${["Todos","Fijados","Sin respuesta","Resueltos"].map((label,k)=>`<button type="button" data-scope="${k}" aria-pressed="${k===0}">${label}</button>`).join("")}<input type="search" data-forum-search aria-label="Buscar en el foro" placeholder="Buscar temas, personas o respuestas"></div>
         <div class="forum-count" role="status"></div>
         ${orderedTopics(topics).map(({t,i})=>`<article class="class-forum-topic ${t.pinned?"highlight":""}" data-index="${i}" data-forum-topic data-thread="${escapeHtml(JSON.stringify([t.title,t.date,t.author]))}">
         ${t.pinned?'<span class="pin-label">Fijado</span> ':""}${t.resolved?'<span class="solved">✓ Resuelto</span>':""}
-        ${message(t,t.title)}<details ${active===i?"open":""}><summary>${t.replies.length?t.replies.length+(t.replies.length===1?" respuesta":" respuestas")+" · Ver y responder":"Sé el primero en responder"}</summary>
-        ${t.replies.map((r,j)=>`<div class="reply ${r.author==="Equipo Cioratoria"?"by-staff":""}">${message(r)}<button type="button" class="quote-btn" data-mention="${j}">Responder a ${escapeHtml(r.author)}</button></div>`).join("")}${composer(i)}</details></article>`).join("")}`;
+        ${message(t,t.title)}<details ${active===i||(active===undefined&&t===firstDiscussion)?"open":""}><summary>${forumPeople(t)}${t.replies.length?t.replies.length+(t.replies.length===1?" respuesta":" respuestas")+(t.replies.some(forumTeam)?'<span class="f-answered">Respondió el equipo</span>':""):"Sé el primero en responder"}</summary>
+        ${t.replies.map((r,j)=>`<div class="reply ${forumTeam(r)?"by-staff":""}">${message(r)}<button type="button" class="quote-btn" data-mention="${j}">${acIcon("chat",14)} Responder<span class="f-to"> a ${escapeHtml(r.author)}</span></button></div>`).join("")}${composer(i)}</details></article>`).join("")}`;
         const search=box.querySelector("[data-forum-search]"),scopes=box.querySelectorAll("[data-scope]");
         let scope=0;
         const clean=x=>String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
