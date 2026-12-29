@@ -2430,6 +2430,40 @@ summary.unit-row,.unit-hand summary{cursor:pointer}
 .class-tile button:focus-visible{outline:3px solid #1b92d8;outline-offset:2px}
 @container(max-width:340px){.class-links button[data-room]{flex-direction:column;flex:1;font-size:13px}}
 @media(max-width:560px){.class-shelf .desk-banner h1{font-size:24px}.class-shelf .desk-banner .ops-btn{font-size:14px;padding:10px}}
+
+.study-room{min-width:0;grid-template-columns:minmax(0,1fr)}
+.study-room .room-title{position:relative;isolation:isolate;overflow:hidden;min-height:144px}
+.room-title .ac-waves{position:absolute;inset:auto 0 -20% auto;width:78%;height:110%;color:#abf8ff;opacity:.18;z-index:-1;pointer-events:none}
+.room-title>div,.room-board>*{min-width:0}
+.study-room .room-tabs,.study-room .class-forum-topic{scroll-margin-top:90px}
+.study-room .room-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:white;border:1px solid #d7e5f5;border-radius:14px;overflow:hidden;gap:0}
+.room-tabs button[aria-pressed=true]{background:#e9f3ff}
+.room-tabs button:focus-visible{outline-offset:-4px}
+.room-board{display:grid;grid-template-columns:minmax(210px,28%) minmax(0,1fr);align-items:start;gap:22px}
+.board-next,.board-feed{display:grid;gap:15px;grid-template-columns:minmax(0,1fr)}
+.board-card{padding:20px;border-radius:17px;background:#fff;border:1px solid #dae5f4;box-shadow:0 3px 10px #14366206}
+.board-next .board-card:first-child{background:linear-gradient(140deg,#e5f3ff,#fff)}
+.board-tag,.board-by,.room-board button{display:flex;align-items:center;gap:8px}
+.board-tag{font-size:14px;color:#22569a;font-weight:700}
+.board-next .board-card+div .board-tag{color:#076951}
+.room-board h2,.room-board h3{font-size:19px;letter-spacing:-.02em;line-height:1.32;color:#102e61;margin:15px 0 10px}
+.board-feed>h2{margin:0;font-size:21px}
+.board-card p{color:#37516f;line-height:1.5;font-size:16px;white-space:pre-wrap;margin:10px 0}
+.board-feed .board-card p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.board-by b{display:grid;place-items:center;flex:none;border-radius:50%;width:41px;height:41px;background:#e5f0ff;color:#124c9e}
+.board-by small{display:block;color:#536980;margin-top:3px}
+.board-by .pin-label{margin:0 0 0 auto;flex:none}
+.room-board button{border:0;background:none;color:#164fa6;font-weight:650;font-size:15px;padding:10px 0}
+.room-board button:hover{text-decoration:underline}
+.board-feed article button{border-top:1px solid #e1ebf6;width:100%;margin-top:15px;padding:14px 0 0}
+.board-next .board-card:first-child button{background:#154ea4;color:white;border-radius:10px;justify-content:center;width:100%;margin-top:15px}
+.study-room .unit-hand details{padding-top:12px;border-top:1px solid #e1ebf6}
+.study-room .unit-box.current{border-left:4px solid #236aca}
+.study-room .unit-row.locked{background:#f6f9fd}
+.study-room .unit-row:not(.locked):hover{color:#135ab2}
+.study-room #talk .class-forum-head{margin-top:0;background:white}
+@media(max-width:720px){.room-board{grid-template-columns:minmax(0,1fr)}.board-next{grid-template-columns:repeat(2,minmax(0,1fr))}.board-card{padding:16px}.study-room .room-tabs button{padding:14px 2px;font-size:14px}.study-room .room-tabs svg{display:none}.room-title .school-progress{max-width:100%}}
+@media(max-width:480px){.board-next{grid-template-columns:1fr;gap:10px}.board-next .board-card+div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding-block:10px}.board-next .board-card+div span{display:none}.board-next .board-card+div p{font-size:14px;margin:0}.study-room .room-tabs button{font-size:13px;letter-spacing:-.02em}.board-by{flex-wrap:wrap}.board-by strong{font-size:14px}}
 </style>
 </head>
 <body>
@@ -2571,7 +2605,7 @@ document.querySelector('.auth-forgot').hidden=!login;
         }
         return;
       }
-      const forum=document.querySelector("#talk:not([hidden])");
+      const roomTab=document.querySelector(".room-tabs [aria-pressed=true]")?.dataset.section;
       const formPhoto=document.querySelector("#person-photo img:not(.custom-mark)")?.getAttribute("src");
       const drafts=[];
       for(const field of document.querySelectorAll(".lab-answer textarea,#talk form :is(input,textarea),#profile-form :is(input:not([type=file]),textarea),#auth-form input")){
@@ -2595,7 +2629,7 @@ document.querySelector('.auth-forgot').hidden=!login;
       render();
       if(formPhoto&&formPhoto!==state.profile.photo&&document.querySelector("#profile-form"))document.querySelector("#profile-form").dispatchEvent(new CustomEvent("restore-photo",{detail:formPhoto}));
       if(openMenu)document.querySelector(".ops-toggle")?.click();
-      if(forum)document.querySelector("[data-section=forum]")?.click();
+      if(roomTab)document.querySelector('[data-section="'+roomTab+'"]')?.click();
       for(const draft of drafts){
         const {name,lesson,thread,forum:post,value,checked,focused}=draft;
         let root=lesson!==undefined?document.querySelector(`.lab-answer[data-lesson="${Number(lesson)}"]`):post?(thread?[...document.querySelectorAll("[data-forum-topic]")].find(t=>t.dataset.thread===thread):document.querySelector("#composer")):document.querySelector("#profile-form,#auth-form");
@@ -3481,7 +3515,7 @@ document.querySelector('.auth-forgot').hidden=!login;
       if(body)submissions(c).unshift({...teamMessage(body),author:state.profile.name,lesson:i,own:true});
       c.completedUnits=i+1;c.progress=Math.min(i+1===c.lessons.length?100:99,Math.round(100*(i+1)/c.lessons.length));
       try{saveState()}catch{if(body)c.entries.shift();c.completedUnits=i;c.progress=previous;return toast("No se pudo guardar el avance.")}
-      render();document.querySelector(".unit-box.current,.cu-lesson.current,.cu-lesson-action")?.scrollIntoView({block:"center"});
+      render();document.querySelector("[data-section=lessons]")?.click();document.querySelector(".unit-box.current,.cu-lesson.current,.cu-lesson-action")?.scrollIntoView({block:"center"});
       toast(c.progress===100?"Curso completado. Revisa los requisitos de tu certificado.":body?"Respuesta entregada. Continúa con la siguiente lección.":"Lección completada.");
     }
     function reviewAnswers(c){
@@ -3515,7 +3549,7 @@ document.querySelector('.auth-forgot').hidden=!login;
       return '<div class="lab-summary"><span>'+topics.length+' tema'+(topics.length===1?'':'s')+'</span><span>'+n+' respuesta'+(n===1?'':'s')+' en el foro</span></div>';
     }
     function staffForm(i){
-      return `<form class="staff-post" data-target="${i}">${i==="new"?'<label>Título del tema<input name="title" maxlength="100" required></label>':""}<label>${i==="new"?"Mensaje al grupo":"Responder como Equipo Cioratoria"}<textarea name="body" rows="2" required maxlength="1600"></textarea></label><button>${i==="new"?"Publicar tema":"Enviar respuesta"}</button></form>`;
+      return `<form class="staff-post" data-target="${i}">${i==="new"?'<p>El tema también aparecerá en el tablón del curso.</p><label>Título del tema<input name="title" maxlength="100" required></label>':""}<label>${i==="new"?"Mensaje al grupo":"Responder como Equipo Cioratoria"}<textarea name="body" rows="2" required maxlength="1600"></textarea></label><button>${i==="new"?"Publicar tema":"Enviar respuesta"}</button></form>`;
     }
     function enabledCourse(c){
       return c && c.id!=="mision" && state.authenticated && state.role==="learner" &&
@@ -3523,6 +3557,29 @@ document.querySelector('.auth-forgot').hidden=!login;
     }
     function insideCourse(c){
       return enabledCourse(c) && state.activeView==="courseDetail" && activeCourseId===c.id;
+    }
+    function roomBoard(c,done,work){
+      const topics=orderedTopics(courseTopics(c));
+      const notices=topics.filter(({t})=>t.pinned||(!t.own&&t.author==="Equipo Cioratoria"));
+      const recent=topics.find(({t})=>!t.pinned&&(t.own||t.author!=="Equipo Cioratoria"));
+      const posts=notices.slice(0,3);
+      if(recent)posts.push(recent);
+      const next=c.lessons[done],due=work.filter(w=>!w.answer).length,feedback=work.filter(w=>w.answer?.feedback).length;
+      const go=(key,label)=>`<button data-room-go="${key}">${label} ${acIcon("right",16)}</button>`;
+      return `<section class="room-board">
+        <aside class="board-next"><div class="board-card"><span class="board-tag">${acIcon("book",17)} ${next?"Próxima lección":"Progreso"}</span>
+          <h2>${next?escapeHtml(next):"Curso completado"}</h2>
+          ${go("lessons",next?(done?"Continuar":"Comenzar"):"Repasar lecciones")}</div>
+          <div class="board-card"><span class="board-tag">${acIcon("file",17)} Tus entregas</span>
+          <p>${due?(due===1?"1 actividad pendiente":due+" actividades pendientes"):"Sin actividades pendientes"}</p>
+          ${feedback?`<p>${feedback===1?"1 entrega con comentarios":feedback+" entregas con comentarios"}</p>`:""}
+          ${go("work","Ver entregas")}</div></aside>
+        <div class="board-feed"><h2>Novedades del curso</h2>
+        ${posts.length?posts.map(({t,i})=>`<article class="board-card">
+          <div class="board-by"><b>${escapeHtml(initials(t.author))}</b><div><strong>${escapeHtml(t.author)}</strong><small>${escapeHtml(t.date)}</small></div>${t.pinned?'<span class="pin-label">Fijado</span>':""}</div>
+          <h3>${escapeHtml(t.title)}</h3><p>${escapeHtml(t.body)}</p>
+          <button data-room-go="forum" data-topic-index="${i}">${acIcon("chat",17)} ${t.replies.length?t.replies.length+(t.replies.length===1?" respuesta":" respuestas"):"Responder en el foro"}</button></article>`).join(""):'<div class="board-card">Todavía no hay publicaciones.</div>'}
+        ${go("forum","Ver todo el foro")}</div></section>`;
     }
     function courseRoom(c){
       const done=progressCount(c),id=escapeHtml(c.id),work=assignedWork([c]);
@@ -3539,14 +3596,14 @@ document.querySelector('.auth-forgot').hidden=!login;
           ${lessonWork(c,i,done)}
           ${!lessonQuestion(c,i)?complete?'<p>Lección completada.</p>':`<button class="cu-main-button" data-action="complete-lesson" data-course="${id}">Completar lección ${acIcon("check",16)}</button>`:""}</div></details>`;
       }).join("");
-      const deliveries=work.map(({i,title,answer,label})=>`<article class="unit-hand">
+      const deliveries=work.slice().reverse().map(({i,title,answer,label})=>`<article class="unit-hand">
         <div class="ops-next"><strong>Lección ${i+1} · ${escapeHtml(title)}</strong>${pill(label,answer?.feedback?"green":answer?"blue":"amber")}</div>
         <p>${escapeHtml(lessonQuestion(c,i))}</p>
         ${answer?`<details><summary>Mi respuesta · ${escapeHtml(answer.date)}</summary><p>${escapeHtml(answer.body)}</p></details>${answer.feedback?`<div class="lab-note"><b>Comentario del equipo</b><p>${escapeHtml(answer.feedback)}</p></div>`:""}`:`<button class="cu-main-button" data-resolve="${i}">Resolver actividad ${acIcon("right",16)}</button>`}</article>`).join("");
       return `<div class="cu-detail study-room"><button class="cu-back" data-learn="courses">${acIcon("back",17)} Mis cursos</button>
-        <header class="room-title"><div><span>${escapeHtml(c.category||"Mi aula")}</span><h1>${escapeHtml(c.title)}</h1></div>${learningProgress(c)}</header>
-        <nav class="room-tabs" aria-label="Contenido del curso">${[["lessons","Lecciones","book"],["work","Entregas","file"],["forum","Foro","chat"]].map(([key,title,icon])=>`<button data-section="${key}" aria-pressed="${key==="lessons"}">${acIcon(icon,18)}${title}</button>`).join("")}</nav>
-        <section class="unit-list">${lessons}
+        <header class="room-title">${acWaves(true)}<div><span>${escapeHtml(c.category||"Mi aula")}</span><h1>${escapeHtml(c.title)}</h1></div>${learningProgress(c)}</header>
+        <nav class="room-tabs" aria-label="Contenido del curso">${[["board","Tablón","home"],["lessons","Lecciones","book"],["work","Entregas","file"],["forum","Foro","chat"]].map(([key,title,icon])=>`<button data-section="${key}" aria-pressed="${key==="board"}">${acIcon(icon,18)}${title}</button>`).join("")}</nav>
+        ${roomBoard(c,done,work)}<section class="unit-list" hidden>${lessons}
         ${done===c.lessons.length?`<div class="ops-next cu-lesson-action"><strong>Curso completado</strong>${isCertificateEligible(c)?`<button class="cu-main-button" data-action="issue-certificate" data-course="${id}">${certificateFor(c)?"Ver":"Emitir"} certificado</button>`:visitSchool("certs","Ver requisitos del certificado")}</div>`:""}</section>
         <section class="unit-deliveries" hidden>${deliveries||`<div class="unit-hand"><strong>Sin entregas disponibles</strong><p>${c.lessons.some((_,i)=>lessonQuestion(c,i))?"Las actividades se habilitan al avanzar en las lecciones.":"Este curso no requiere entregas escritas."}</p></div>`}</section>
         <section id="talk" hidden></section></div>`;
@@ -3643,15 +3700,28 @@ document.querySelector('.auth-forgot').hidden=!login;
       const grid=box.parentElement.querySelector(".unit-list"),deliveries=box.parentElement.querySelector(".unit-deliveries");
       const topics=courseTopics(c);
       const tabs=box.parentElement.querySelectorAll("[data-section]");
+      const board=box.parentElement.querySelector(".room-board");
+      const select=key=>Array.from(tabs).find(b=>b.dataset.section===key)?.click();
+      board.onclick=e=>{const btn=e.target.closest("[data-room-go]");if(!btn)return;
+        select(btn.dataset.roomGo);
+        const post=btn.dataset.topicIndex;
+        if(post!==undefined){
+          const search=box.querySelector("[data-forum-search]");
+          search.value="";search.dispatchEvent(new Event("input"));
+          const row=box.querySelector('[data-post="'+post+'"]')?.closest("article");
+          if(row){row.querySelector("details").open=true;row.scrollIntoView({block:"start"});return}
+        }
+        tabs[0].parentElement.scrollIntoView({block:"start"});
+      };
       tabs.forEach(b=>b.onclick=()=>{
         if(!insideCourse(c))return;
         tabs.forEach(t=>t.setAttribute("aria-pressed",String(t===b)));
         box.hidden=b.dataset.section!=="forum";
-        grid.hidden=b.dataset.section!=="lessons";
+        grid.hidden=b.dataset.section!=="lessons";board.hidden=b.dataset.section!=="board";
         deliveries.hidden=b.dataset.section!=="work";
       });
       deliveries.querySelectorAll("[data-resolve]").forEach(btn=>btn.onclick=()=>{
-        tabs[0].click();
+        select("lessons");
         const unit=grid.children[Number(btn.dataset.resolve)];
         unit.open=true;unit.querySelector("textarea")?.focus({preventScroll:true});
         unit.scrollIntoView({block:"center"});
@@ -3666,7 +3736,7 @@ document.querySelector('.auth-forgot').hidden=!login;
       function draw(active){
         box.innerHTML=`<header class="class-forum-head"><div><span class="cu-section-kicker">Aula Cioratoria · Foro del curso</span><h2>${escapeHtml(c.title)}</h2><p>Comparte preguntas y experiencias con tu grupo.</p>${forumStats(c)}<p class="school-forum-help">Tus entregas individuales se revisan por separado.</p></div><button class="cu-main-button" data-new-topic aria-expanded="false">＋ Iniciar conversación</button><label class="forum-search">Buscar en el foro<input type="search" data-forum-search placeholder="Tema, persona o palabra"></label></header>
         <div hidden id="composer">${composer()}</div>
-        ${orderedTopics(topics).map(({t,i},pos)=>`<article class="class-forum-topic ${t.pinned?"highlight":""}" data-forum-topic data-thread="${escapeHtml(JSON.stringify([t.title,t.date,t.author]))}">${t.pinned?'<span class="pin-label">Publicación fijada</span>':""}<div class="class-topic-title"><span class="cu-section-kicker">${t.pinned?"":"Conversación"}</span><h3>${escapeHtml(t.title)}</h3></div>${message(t)}<details ${(active===undefined?pos===0:active===i)?"open":""}><summary>${t.replies.length?t.replies.length+(t.replies.length===1?" respuesta":" respuestas")+" · Responder":"Responder al tema"}</summary>${t.replies.map(r=>`<div class="reply">${message(r)}</div>`).join("")}${composer(i)}</details></article>`).join("")}`;
+        ${orderedTopics(topics).map(({t,i},pos)=>`<article class="class-forum-topic ${t.pinned?"highlight":""}" data-forum-topic data-thread="${escapeHtml(JSON.stringify([t.title,t.date,t.author]))}">${t.pinned?'<span class="pin-label">Publicación fijada</span>':""}<div class="class-topic-title"><span class="cu-section-kicker">${t.pinned?"":"Conversación"}</span><h3>${escapeHtml(t.title)}</h3></div>${message(t)}<details ${(active===i)?"open":""}><summary>${t.replies.length?t.replies.length+(t.replies.length===1?" respuesta":" respuestas")+" · Responder":"Responder al tema"}</summary>${t.replies.map(r=>`<div class="reply">${message(r)}</div>`).join("")}${composer(i)}</details></article>`).join("")}`;
         const search=box.querySelector("[data-forum-search]");
         search.oninput=()=>{const query=search.value.trim().toLocaleLowerCase("es");box.querySelectorAll("[data-forum-topic]").forEach(topic=>topic.hidden=query&&!topic.textContent.toLocaleLowerCase("es").includes(query))};
         const empty=document.createElement("p");empty.className="school-thread-empty";
@@ -3684,7 +3754,7 @@ document.querySelector('.auth-forgot').hidden=!login;
           const i=Number(form.dataset.post);
           if(fresh)topics.unshift({...msg,title,replies:[]});else topics[i].replies.push(msg);
           try{saveState()}catch{if(fresh)topics.shift();else topics[i].replies.pop();return toast("No hay espacio para guardar el mensaje.")}
-          draw(fresh?0:i);box.querySelector('[data-post="'+(fresh?0:i)+'"]')?.closest("article")?.scrollIntoView({block:"nearest"});toast(fresh?"Tema publicado en la demo":"Respuesta guardada en la demo");
+          draw(fresh?0:i);const freshBoard=document.createElement("div");freshBoard.innerHTML=roomBoard(c,progressCount(c),assignedWork([c]));board.replaceChildren(...freshBoard.firstElementChild.childNodes);box.querySelector('[data-post="'+(fresh?0:i)+'"]')?.closest("article")?.scrollIntoView({block:"nearest"});toast(fresh?"Tema publicado en la demo":"Respuesta guardada en la demo");
         });
       }
       draw();
@@ -5326,7 +5396,7 @@ document.querySelector('.auth-forgot').hidden=!login;
         }
         if(student()&&enabledCourse(state.courses.find(c=>c.id===activeCourseId)))state.lastCourseId=activeCourseId;
         render();
-        if(button.dataset.room==="work"||button.dataset.room==="forum")document.querySelector('[data-section="'+button.dataset.room+'"]')?.click();
+        const dest=button.dataset.room||(jumpLesson!==null?"lessons":"board");document.querySelector('[data-section="'+dest+'"]')?.click();
         if(jumpLesson!==null){
           if(returnToSchool==="work")document.querySelector(".unit-box[open]")?.scrollIntoView({block:"center"});else window.scrollTo(0,0);jumpLesson=null;
         }else window.scrollTo(0,0);
