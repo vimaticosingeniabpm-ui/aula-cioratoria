@@ -2584,13 +2584,25 @@ summary.unit-row,.unit-hand summary{cursor:pointer}
 .profile-v2 .profile-side #pick-photo.photo-prompt{outline:3px solid #1684d3;outline-offset:3px}
 .profile-v2 .desk-main{min-width:0;container-type:inline-size}
 @container(max-width:660px){.profile-v2 .pref-tabs{gap:5px}.profile-v2 .pref-tabs button{grid-template-columns:1fr;justify-items:center;text-align:center;font-size:13px;padding:10px 2px;gap:5px}.pref-tabs button svg{grid-row:auto;padding:6px}.pref-tabs small{font-size:12px}}
+
+.profile-v2 .desk-main .profile-ac-info{padding:clamp(18px,3vw,26px);background:linear-gradient(120deg,#edf6ff,#fff 80%);border:1px solid #c9def5}
+.profile-ac-title,.profile-ac-next{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.profile-ac-title>span:first-child{display:grid;place-items:center;width:44px;height:44px;color:#fff;background:linear-gradient(135deg,#164694,#007ea5);border-radius:14px}
+.profile-v2 .profile-ac-title h2{font-size:20px;color:#102e61;margin:0 auto 0 0}
+.profile-v2 .profile-ac-info p{font:500 16px/1.52 "Segoe UI",Arial,sans-serif;color:#253f62;margin:12px 0 0}
+.profile-ac-next{margin-top:18px;border-top:1px solid #cbdff1;padding-top:16px}
+.profile-ac-next>span{flex:1 1 265px;font-size:15px;line-height:1.45;color:#385578}
+.profile-v2 .profile-ac-next button.learn-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;padding:12px 16px;background:#124ca4;color:white}
+.profile-v2 .profile-ac-next button:hover{background:#0e3478}
+@container(max-width:480px){.profile-ac-next button{width:100%}.profile-ac-title{gap:8px}}
 </style>
 </head>
 <body>
   <div id="app"></div>
   <script>
-function registrationDetails(p={}){
-return `<div class="signup-extra"><label>Celular con indicativo internacional<input type="tel" autocomplete="tel" name="cell" maxlength="25" placeholder="+57 300 123 4567" pattern="[+][1-9](?:[ ]*[0-9]){7,14}" title="Escribe +, el indicativo y el número, de 8 a 15 dígitos en total. Puedes usar espacios." value="${escapeHtml(p.cell||'')}"></label>
+const phoneHelp="Escribe + y el indicativo de tu país antes del número. Ejemplo para Colombia: +57 300 123 4567.";
+function registrationDetails(p={},profile=false){
+return `<div class="signup-extra"><label>Celular con indicativo internacional<input type="tel" autocomplete="tel" name="cell" maxlength="25" pattern="[+][1-9](?:[ ]*[0-9]){7,14}" aria-describedby="${profile?'hint-cell':'signup-phone-help'}" value="${escapeHtml(p.cell||'')}"></label>${profile?'':`<small id="signup-phone-help">${phoneHelp}</small>`}
 </div>`;
 }
 function toggleRegistration(login){
@@ -3991,6 +4003,18 @@ document.querySelector('.auth-forgot').hidden=!login;
       const n=items.length-missing.length;
       return {missing,n,total:items.length,percent:Math.round(100*n/items.length)};
     }
+    function profileAccreditation(){
+      const request=acOwnRequest(),status=request?.status||state.accreditationRequest||"Sin iniciar";
+      const revise=request&&[needsInfo,notApproved].includes(status);
+      const action=revise?"Ver observaciones":request?"Seguir mi solicitud":"Cómo obtenerla";
+      const note=revise?"Revisa los comentarios del equipo antes de volver a enviar tu solicitud.":request?"Consulta qué requisitos ha validado el equipo y cuáles siguen pendientes.":"Para solicitarla, prepara tu hoja de vida y un video de una charla o pide una entrevista.";
+      return `<section class="desk-box profile-ac-info" aria-labelledby="profile-ac-title">
+        <div class="profile-ac-title"><span>${acIcon("award",24)}</span><h2 id="profile-ac-title">Mi acreditación</h2>${pill(status,revise?"red":request?"amber":"blue")}</div>
+        <p>Cioratoria evalúa tu trayectoria como orador. Si aprueba tu solicitud, recibes un sello y un código que respaldan tu experiencia.</p>
+        <p>Con tu autorización, el equipo puede publicar tu ficha en el directorio para que los organizadores te soliciten conferencias.</p>
+        <div class="profile-ac-next"><span>${note}</span><button type="button" class="learn-btn" data-learn="accreditation">${action} ${acIcon("right",16)}</button></div>
+      </section>`;
+    }
     function renderProfile(){
       const admin=state.role==="admin",p=admin?teamProfile():state.profile,own=!admin&&state.approvedSpeakers.find(v=>v.own),verified=!!own&&state.accreditationRequest==="Acreditada";
       const fields=[["bio","Semblanza"],["topics","Temas y especialidades"],["events","Eventos como orador"],["accreditation","Acreditación y habilidades"]];
@@ -4013,7 +4037,7 @@ document.querySelector('.auth-forgot').hidden=!login;
         <nav class="pref-tabs" aria-label="Configuración del perfil">${(admin?[["account","Cuenta","people"],["prefs","Preferencias","settings"]]:[["account","Cuenta","people"],["career","Trayectoria","mic"],["privacy","Visibilidad","eye"]]).map(([id,title,icon])=>`<button type="button" data-pref="${id}" aria-controls="pref-${id}" aria-pressed="${id==="account"}">${acIcon(icon,18)}<span>${title}</span><small></small></button>`).join("")}</nav>
         <section id="pref-account" class="desk-box profile-block"><h2>${acIcon("people",20)} Datos de cuenta</h2>
         <div class="profile-pair"><label>Nombre para mostrar *<input class="ac-input" name="name" required maxlength="100" value="${escapeHtml(p.name)}"></label>
-        ${registrationDetails(p).replace("Celular con indicativo internacional","Celular con indicativo")}</div><p class="profile-note">${admin?"El nombre y la foto se muestran en tu panel. El foro conserva la firma del equipo.":"Tu nombre y foto identifican tu perfil público. El celular es privado."}</p></section>
+        ${registrationDetails(p,true).replace("Celular con indicativo internacional","Celular (opcional)")}</div><p class="profile-note">${admin?"El nombre y la foto se muestran en tu panel. El foro conserva la firma del equipo.":"Tu nombre y foto identifican tu perfil público. El celular es privado."}</p></section>
         ${admin?`<section hidden id="pref-prefs" class="desk-box profile-block"><h2>${acIcon("settings",20)} Preferencias del panel</h2>
         <label>Cargo en el equipo<input class="ac-input" name="position" maxlength="65" value="${escapeHtml(p.position)}"></label>
         <label>Sección al iniciar sesión<select class="ac-input" name="landing">${Object.entries(sections).map(([k,[title]])=>`<option value="${k}" ${state.firstScreen===k?"selected":""}>${title}</option>`).join("")}</select></label>
@@ -4027,7 +4051,7 @@ document.querySelector('.auth-forgot').hidden=!login;
         <p class="profile-note">Elige qué mostrar junto a tu nombre y foto. Puedes comprobar los cambios en la vista previa antes de guardarlos.</p>
         ${fields.map(([k,label],i)=>`<label class="scope-line"><span>${label}<small>${["Tu presentación como orador.","Las áreas en las que te especializas.","Los eventos que has incluido en tu trayectoria.","Permite que tu ficha acreditada aparezca en el directorio cuando Cioratoria la publique."][i]}</small></span><input type="checkbox" role="switch" name="show-${k}" ${p.visible[k]?"checked":""}></label>`).join("")}</section>`}
         <section class="desk-box person-actions"><span id="person-state" role="status">${admin?"Los cambios se guardan en este navegador.":"La vista previa incluye tus cambios sin guardar."}</span><button type="button" id="discard-profile" hidden>Deshacer cambios</button><button class="learn-btn" type="submit">Guardar perfil</button></section>
-        ${admin?"":verified?renderRatingPanel(state.speakerScores[own.id]||p.ratings,true)+`<section class="desk-box">${badgeShelf(own.id)}</section>`:`<section class="desk-box profile-path"><div>${textCell("Mi acreditación",state.accreditationRequest)}</div><button type="button" class="learn-btn" data-learn="accreditation">Ver requisitos</button></section>`}</div></form>`;
+        ${admin?"":verified?renderRatingPanel(state.speakerScores[own.id]||p.ratings,true)+`<section class="desk-box">${badgeShelf(own.id)}</section>`:profileAccreditation()}</div></form>`;
     }
     function bindProfile(){
       const form=document.querySelector("#profile-form,#team-form");if(!form)return;
@@ -4065,7 +4089,7 @@ document.querySelector('.auth-forgot').hidden=!login;
       const controls=[...form.querySelectorAll('.profile-block input,.profile-block textarea,.profile-block select')];
       const read=f=>f.type==="checkbox"?f.checked:f.value;
       const initial=new Map(controls.map(f=>[f,read(f)]));
-      const hints={cell:"Ejemplo con indicativo de país: +57 300 123 4567",topics:"Separa tus especialidades con comas.",events:"Escribe un evento por línea.",bio:"Cuenta quién eres, qué haces y a qué público te diriges."};
+      const hints={topics:"Separa tus especialidades con comas.",events:"Escribe un evento por línea.",bio:"Cuenta quién eres, qué haces y a qué público te diriges."};
       const tips=new Map();
       for(const field of fields){
         const tip=document.createElement("small");
@@ -4117,8 +4141,8 @@ document.querySelector('.auth-forgot').hidden=!login;
           const mode=bad?"error":empty?"empty":"filled";
           if(bad&&!invalid)invalid=field;
           tip.dataset.mode=mode;field.setAttribute("aria-invalid",String(bad));
-          tip.textContent=bad?(field===name?"Falta tu nombre. Escribe cómo quieres aparecer.":"Revisa el formato. Usa + y entre 8 y 15 dígitos. Ejemplo: +57 300 123 4567"):
-            empty?"Opcional"+(hints[field.name]?" · "+hints[field.name]:""):
+          tip.textContent=bad?(field===name?"Falta tu nombre. Escribe cómo quieres aparecer.":"Incluye el signo + y entre 8 y 15 dígitos en total. Ejemplo: +57 300 123 4567."):
+            empty&&field.name==="cell"?phoneHelp:empty?"Opcional"+(hints[field.name]?" · "+hints[field.name]:""):
             field.name==="cell"?"Formato correcto":field.name==="landing"?"Seleccionada":"Completado";
         }
         showProgress();
