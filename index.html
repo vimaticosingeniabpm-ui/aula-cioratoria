@@ -2601,6 +2601,22 @@ summary.unit-row,.unit-hand summary{cursor:pointer}
 .profile-v2 .profile-ac-next button.learn-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;padding:12px 16px;background:#124ca4;color:white}
 .profile-v2 .profile-ac-next button:hover{background:#0e3478}
 @container(max-width:480px){.profile-ac-next button{width:100%}.profile-ac-title{gap:8px}}
+
+.profile-v2 .desk-main .speaker-offer{background:radial-gradient(ellipse at 96% 41%,#0875a7 0,transparent 47%),linear-gradient(115deg,#0a204b,#103d82);color:#fff;border:0;padding:clamp(20px,3vw,30px);box-shadow:0 7px 20px #173b721a}
+.speaker-offer .offer-top,.offer-top>span:first-child,.offer-footer,.offer-footer button{display:flex;align-items:center;gap:10px}
+.speaker-offer .offer-top{justify-content:space-between;flex-wrap:wrap}
+.offer-top>span:first-child{color:#b6edff;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.offer-body{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 35%;gap:24px;margin:19px 0 22px}
+.profile-v2 .speaker-offer h2{color:white;font:750 clamp(24px,2.3vw,31px)/1.14 var(--head);letter-spacing:-.025em;margin:0;text-wrap:balance}
+.profile-v2 .speaker-offer p{color:#e7f3ff;font:400 16px/1.5 "Segoe UI",Arial,sans-serif;margin:13px 0 0}
+.speaker-offer p strong{color:#ffda72}
+.speaker-offer figure{margin:0;filter:drop-shadow(0 8px 9px #00194066)}
+.speaker-offer figure img.custom-mark{display:block;width:100%;height:auto;max-height:130px;object-fit:contain}
+.offer-footer{gap:18px;border-top:1px solid #ffffff38;padding-top:19px;flex-wrap:wrap}
+.offer-footer span{flex:1 1 245px;color:#dcecff;font-size:14px;line-height:1.45}
+.speaker-offer .offer-footer button{background:linear-gradient(#ffe68c,#ffc638);color:#0b254f;padding:14px 19px;font-size:16px;font-weight:750;border:0;border-radius:12px;justify-content:center}
+.speaker-offer .offer-footer button:hover{background:#ffe395}
+@container(max-width:640px){.offer-body{grid-template-columns:1fr;gap:18px}.speaker-offer figure{width:min(100%,285px);margin:auto}.offer-footer button{width:100%}.offer-footer{gap:12px}}
 </style>
 </head>
 <body>
@@ -4012,16 +4028,14 @@ document.querySelector('.auth-forgot').hidden=!login;
     function profileAccreditation(){
       const request=acOwnRequest(),status=request?.status||state.accreditationRequest||"Sin iniciar";
       const revise=request&&[needsInfo,notApproved].includes(status);
-      const action=revise?"Ver observaciones":request?"Seguir mi solicitud":"Cómo obtenerla";
-      const note=revise?"Revisa los comentarios del equipo antes de volver a enviar tu solicitud.":request?"Consulta qué requisitos ha validado el equipo y cuáles siguen pendientes.":"Prepara tu hoja de vida y elige entre presentar un video o realizar una entrevista.";
-      return `<section class="desk-box profile-ac-info" aria-labelledby="profile-ac-title">
-        <div class="profile-ac-main">
-          <div><div class="profile-ac-title"><h2 id="profile-ac-title">Mi acreditación</h2>${pill(status,revise?"red":request?"amber":"blue")}</div>
-          <p>Si Cioratoria acredita tu experiencia como orador, recibes un sello y un código de acreditación.</p>
-          <p>Con tu permiso, tu perfil podrá aparecer en el directorio para que te soliciten conferencias.</p></div>
-          <figure>${mark()}<figcaption>Ejemplo del sello que recibirás</figcaption></figure>
-        </div>
-        <div class="profile-ac-next"><span>${note}</span><button type="button" class="learn-btn" data-learn="accreditation">${action} ${acIcon("right",16)}</button></div>
+      const action=revise?"Ver observaciones":request?"Seguir mi solicitud":"Solicitar mi acreditación";
+      const note=revise?"Revisa los comentarios del equipo antes de volver a enviar tu solicitud.":request?"Consulta qué requisitos ha validado el equipo y cuáles siguen pendientes.":"El equipo de Cioratoria verifica tu identidad y el pago, y evalúa tu trayectoria antes de otorgar el sello.";
+      return `<section class="desk-box profile-ac-info speaker-offer" aria-labelledby="profile-ac-title">
+        <div class="offer-top"><span>${acIcon("award",19)} Acreditación de oradores</span>${pill(status,revise?"red":request?"amber":"blue")}</div>
+        <div class="offer-body"><div><h2 id="profile-ac-title">${request?"Tu solicitud de acreditación":"Haz que te encuentren para tu próxima conferencia"}</h2>
+        <p>Destaca tu experiencia con el <strong>sello de Cioratoria</strong>. Con tu autorización, tu perfil acreditado podrá aparecer en el directorio, donde los organizadores podrán conocer tus habilidades y solicitarte una conferencia por WhatsApp.</p></div>
+        <figure>${mark()}</figure></div>
+        <div class="offer-footer"><button type="button" ${request?'data-learn="accreditation"':'data-action="show-accreditation-form"'}>${action} ${acIcon("right",18)}</button><span>${note}</span></div>
       </section>`;
     }
     function renderProfile(){
