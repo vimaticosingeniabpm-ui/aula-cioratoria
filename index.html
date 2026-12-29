@@ -2344,6 +2344,20 @@
 .review-steps .done{color:#087667}
 .my-summary .school-line.due .ops-icon{background:#fff2dc;color:#a85a00}
 @media(max-width:560px){.my-summary .desk-stats button:after{display:none}.my-summary .spot-actions{gap:8px}.my-summary .spot-top{align-items:flex-start}.spot-ring{width:56px;height:56px}.spot-ring strong{width:48px;height:48px;font-size:15px}.my-summary .welcome-row .ops-btn{padding:10px 13px}}
+
+.course-switch{display:flex;align-items:center;gap:5px;padding:5px;border-radius:15px;background:#e5eefb;width:fit-content;max-width:100%}
+.course-switch button{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;min-height:44px;border:none;border-radius:11px;background:none;color:#33547c;font:inherit;font-size:15px;font-weight:650}
+.course-switch button:hover{background:#f6faff}
+.course-switch button[aria-current=page]{background:white;color:#104899;box-shadow:0 2px 7px #13356818}
+.course-switch b{background:#174fa5;color:white;padding:2px 7px;border-radius:20px;font-size:12px}
+.more-updates summary{cursor:pointer;color:#144c9b;font-weight:650;padding:14px 0 2px;border-top:1px solid #dde7f6}
+.more-updates[open] summary{padding-bottom:12px}
+.my-summary .lesson-spot .ac-waves{width:60%;opacity:.15}
+.my-summary .spot-actions{justify-content:flex-start;gap:18px}
+.my-summary .spot-top{position:relative;padding-right:92px}
+.my-summary .spot-ring{position:absolute;right:0;top:0}
+.my-summary .spot-lesson{margin-right:88px}
+@media(max-width:540px){.course-switch button{font-size:14px;padding:9px 10px;gap:6px}.course-switch svg{display:none}.my-summary .spot-top{padding-right:64px}.my-summary .spot-lesson{margin-right:0}.my-summary .spot-actions{gap:6px}}
 </style>
 </head>
 <body>
@@ -2749,14 +2763,23 @@ document.querySelector('.auth-forgot').hidden=!login;
       return items;
     }
     function schoolStats(list,work){return [["courses",list.length,"Mis cursos","book"],["work",work.filter(w=>!w.answer).length,"Por entregar","file","Por entregar"],["certs",state.certificates.length,"Certificados","medal"],["events",learnerEvents().filter(e=>eventStage(e)==="Próximos").length,"Próximos eventos","calendar","Próximos"]]}
+    function courseTabs(work){
+      const due=work.filter(w=>!w.answer).length;
+      return `<nav class="course-switch" aria-label="Mis cursos">
+        <button data-learn="courses" aria-current="${learnerTab==="courses"?"page":"false"}">${acIcon("book",17)} Cursos</button>
+        <button data-learn="work" aria-current="${learnerTab==="work"?"page":"false"}">${acIcon("file",17)} Mis entregas ${due?`<b aria-label="${due} por entregar">${due}</b>`:""}</button>
+      </nav>`;
+    }
     function schoolMenu(list,work){
+      const current=learnerTab==="work"?"courses":learnerTab;
       const counts=Object.fromEntries(schoolStats(list,work).map(([tab,n,label])=>[tab,n?`<b title="${label}" aria-label="${label}: ${n}">${n}</b>`:""]));
       return `<nav class="desk-menu team-nav" aria-label="Mi aula">
         <button class="school-account" data-view="profile" aria-label="Editar mi perfil">${userIdentity()}</button>
-        <button class="ops-toggle" aria-expanded="false" aria-controls="school-links">${acIcon("home",18)} Mi aula · ${learnerSections[learnerTab][0]}${acIcon("down",18)}</button>
-        <div id="school-links">${Object.entries(learnerSections).map(([k,[title,icon]])=>`
-          ${studentGroups[k]?`<small class="nav-group nav-${({courses:"enroll",accreditation:"reviews",events:"agenda"})[k]}">${acIcon(({courses:"book",accreditation:"award",events:"calendar"})[k],17)}${studentGroups[k]}</small>`:""}<button data-learn="${k}" aria-current="${k===learnerTab?"page":"false"}">${acIcon(icon,19)}<span>${title}</span>${counts[k]||""}</button>`).join("")}
-          <button class="desk-exit" data-action="logout">${acIcon("exit",19)}Cerrar sesión</button></div></nav>`;
+        <button class="ops-toggle" aria-expanded="false" aria-controls="school-links">${acIcon("home",18)} Mi aula · ${learnerSections[current][0]}${acIcon("down",18)}</button>
+        <div id="school-links">${Object.entries(learnerSections).filter(([k])=>k!=="work").map(([k,[title,icon]])=>`
+          ${studentGroups[k]?`<small class="nav-group nav-${({courses:"enroll",accreditation:"reviews",events:"agenda"})[k]}">${acIcon(({courses:"book",accreditation:"award",events:"calendar"})[k],17)}${studentGroups[k]}</small>`:""}<button data-learn="${k}" aria-current="${k===current?"page":"false"}">${acIcon(icon,19)}<span>${title}</span>${counts[k]||""}</button>`).join("")}
+          <small class="nav-group nav-dimensions">${acIcon("settings",17)}Configuración</small>
+          <button data-view="profile">${acIcon("people",19)}<span>Ajustes</span></button></div></nav>`;
     }
     function studentHeading(title,accessory=""){
       return `<div class="desk-head"><h2>${escapeHtml(title)}</h2>${accessory}</div>`;
@@ -2803,7 +2826,7 @@ document.querySelector('.auth-forgot').hidden=!login;
       if(!state.identityValidated&&!(application&&isIssue(identity)))alerts.push(studentLine("people",isIssue(identity)?"Revisa tu identidad":identity.studentReply?"Identidad en revisión":"Identidad pendiente",correction(identity)||(identity.studentReply?"Cioratoria recibió tu referencia.":"Necesitas esta validación para emitir certificados."),supportButton(identity),isIssue(identity)?"urgent":""));
       const upcoming=learnerEvents().find(e=>eventStage(e)==="Próximos");
       if(upcoming)alerts.push(studentLine("calendar",upcoming.title,displayDate(upcoming)+" · "+upcoming.place,visitSchool("events","Ver agenda")));
-      return `<section class="desk-box school-updates">${studentHeading("Pendientes y novedades")}${alerts.join("")||studentLine("check","Estás al día","Aquí verás las novedades de tus cursos y solicitudes.",visitSchool("courses","Ver mis cursos"),"success")}</section>`;
+      return `<section class="desk-box school-updates">${studentHeading(alerts.length?"Pendientes y novedades":"Mi actividad")}${alerts.length>2?alerts[0]+`<details class="more-updates"><summary>Ver ${alerts.length-1} avisos más</summary>${alerts.slice(1).join("")}</details>`:alerts.join("")||studentLine("check","Estás al día","Aquí verás las novedades de tus cursos y solicitudes.",visitSchool("courses","Ver mis cursos"),"success")}</section>`;
     }
     function shortAccreditation(){
       const a=acOwnRequest(),p=state.approvedSpeakers.find(p=>p.own);
@@ -2818,17 +2841,16 @@ document.querySelector('.auth-forgot').hidden=!login;
     function studentOverview(list,work){
       const available=list.filter(c=>enabledCourse(c)&&courseProgress(c)<100);
       const resume=available.find(c=>c.id===state.lastCourseId)||available.find(c=>courseProgress(c)>0)||available[0];
-      const stats=schoolStats(list,work);
+      
       const done=resume?progressCount(resume):0;
       const lead=resume?`<section class="desk-box lesson-spot">
         ${acWaves(true)}
-        <div class="spot-top"><div><span class="spot-caption">${acIcon("book",17)} ${done?"Continúa aprendiendo":"Tu próximo curso"}</span><h2>${escapeHtml(resume.title)}</h2></div>
+        <div class="spot-top"><div><span class="spot-caption">${acIcon("book",17)} ${done?"Continúa aprendiendo":"Tu próxima lección"}</span><h2>${escapeHtml(resume.title)}</h2></div>
         <div class="spot-ring" style="--percent:${courseProgress(resume)}%" role="progressbar" aria-label="Progreso del curso" aria-valuenow="${courseProgress(resume)}" aria-valuemin="0" aria-valuemax="100"><strong>${courseProgress(resume)}%</strong></div></div>
         <div class="spot-lesson"><span>Lección ${done+1} de ${resume.lessons.length}</span><h3>${escapeHtml(resume.lessons[done])}</h3></div>
         <div class="spot-actions">${schoolButton(done?"Continuar lección":"Empezar curso",`data-course="${escapeHtml(resume.id)}" data-unit="${done}"`,"play")}${visitSchool("courses","Mis cursos","right","link")}</div></section>`:
         studentEmpty("Sigue aprendiendo","Explora los programas disponibles para elegir tu siguiente curso.","book",schoolButton("Explorar cursos",'data-view="catalog"'));
-      return `<div class="desk-stats">${stats.map(([tab,n,label,icon,scope])=>`<button data-learn="${tab}" data-scope="${scope||""}"><span>${acIcon(icon,21)}<strong>${n}</strong></span>${label}</button>`).join("")}</div>
-      <div class="school-hero">${lead}${shortAccreditation()}</div>${updates(list,work)}`;
+      return `${lead}${updates(list,work)}`;
     }
     function studentCourses(list){
       if(!list.length)return studentEmpty("Elige tu primer curso","Explora las opciones de formación de Cioratoria.","book",schoolButton("Ir al catálogo",'data-view="catalog"'));
@@ -2990,12 +3012,12 @@ document.querySelector('.auth-forgot').hidden=!login;
       if(!Object.hasOwn(learnerSections,learnerTab))learnerTab="overview";
       const list=myCourses(),work=assignedWork(list);
       const pages={overview:()=>studentOverview(list,work),courses:()=>studentCourses(list),explore:()=>renderCatalog(),work:()=>studentWork(work),certs:()=>studentCertificates(list),accreditation:personalAccreditation,events:studentAgenda};
-      const heading=learnerTab==="overview"?"Hola, "+(state.profile.name.trim().split(/\s+/)[0]||"estudiante"):learnerSections[learnerTab][0];
-      const link=["overview","courses"].includes(learnerTab)?schoolButton("Explorar cursos",'data-view="catalog"',"book"):learnerTab==="accreditation"?schoolButton("Mi perfil",'data-view="profile"',"people"):learnerTab==="events"?visitSchool("overview","Volver al resumen","home"):visitSchool("courses","Ver mis cursos","book");
+      const heading=learnerTab==="overview"?"Hola, "+(state.profile.name.trim().split(/\s+/)[0]||"estudiante"):learnerSections[learnerTab==="work"?"courses":learnerTab][0];
+      const link=["courses","work"].includes(learnerTab)?schoolButton("Explorar cursos",'data-view="catalog"',"book"):learnerTab==="accreditation"?schoolButton("Mi perfil",'data-view="profile"',"people"):learnerTab==="events"?visitSchool("overview","Volver al resumen","home"):visitSchool("courses","Ver mis cursos","book");
       return `<div class="desk ops school ${learnerTab==="overview"?"my-summary":""}">${schoolMenu(list,work)}<div class="desk-main">
-        ${learnerTab==="overview"?`<header class="welcome-row"><div><span>${acIcon("calendar",16)} ${new Intl.DateTimeFormat("es-CO",{weekday:"long",day:"numeric",month:"long"}).format(new Date())}</span><h1>${escapeHtml(heading)}</h1></div>${link}</header>`:`
+        ${learnerTab==="overview"?`<header class="welcome-row"><div><span>${acIcon("calendar",16)} ${new Intl.DateTimeFormat("es-CO",{weekday:"long",day:"numeric",month:"long"}).format(new Date())}</span><h1>${escapeHtml(heading)}</h1></div></header>`:`
         <header class="desk-banner">${acWaves()}<div><span>Cioratoria · Mi aula</span><h1>${escapeHtml(heading)}</h1></div>${link}</header>`}
-        ${pages[learnerTab]()}<p class="desk-foot">Demostración · Los datos se comparten entre las pestañas de este navegador.</p></div></div>`;
+        ${["courses","work"].includes(learnerTab)?courseTabs(work):""}${pages[learnerTab]()}<p class="desk-foot">Los datos se guardan en este navegador.</p></div></div>`;
     }
 
 
