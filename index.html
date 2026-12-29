@@ -2231,6 +2231,36 @@
 .signup-extra :is(input,select){box-sizing:border-box;min-width:0;width:100%;background:white;border:1px solid #cadaef;border-radius:12px;padding:11px 12px;color:#163462;font-family:inherit;font-size:15px;font-weight:400;min-height:46px}
 .signup-extra :is(input,select):focus{outline:3px solid #d7edff;border-color:#1473dc}
 .signup-extra small{color:#486486;font-size:13px;line-height:1.45}
+ 
+/* Navegación del equipo */
+.desk.ops:has(#admin-links){--rail:274px}
+.desk.ops .team-nav{padding:11px;border-radius:21px;box-shadow:0 8px 28px #102e600c}
+.team-nav .desk-brand{background:linear-gradient(115deg,#102755,#154c9b 74%,#087da9);border:0;border-radius:14px;padding:16px 14px;margin-bottom:8px}
+.team-nav .desk-brand strong{font:700 16px/1.3 var(--head);color:white}
+.team-nav .desk-brand div>span{font-size:13px;margin-top:2px}
+.team-nav .desk-brand .avatar{box-shadow:0 0 0 4px #ffffff24}
+.team-nav .desk-brand .ac-waves{opacity:.12}
+.team-nav #admin-links small{display:flex;align-items:center;gap:10px;font:750 11px/1.35 var(--head);letter-spacing:.09em;color:#526b90;padding:15px 10px 6px}
+.team-nav #admin-links small:after{content:"";flex:1;height:1px;background:#dee9f6}
+.team-nav #admin-links button{border:0;gap:11px;padding:9px 12px;min-height:43px;line-height:1.32;font-size:14.5px;color:#284367;border-radius:11px;transition:background .15s}
+.team-nav #admin-links button svg{flex:none;color:#3c66a1}
+.team-nav #admin-links button:hover{background:#edf5ff;color:#104897}
+.team-nav #admin-links button[aria-current=page]{color:white;background:linear-gradient(110deg,#123a83,#1565be);box-shadow:0 3px 8px #15479624;font-weight:700}
+.team-nav #admin-links button[aria-current=page] svg{color:white}
+.team-nav #admin-links b{margin-left:auto;min-width:23px;padding:3px 6px;text-align:center;border-radius:8px;background:#e1efff;color:#124da3;font:700 12px/1.4 var(--head)}
+.team-nav #admin-links [aria-current=page] b{background:white}
+.team-nav #admin-links button.desk-exit{margin-top:12px;color:#aa2444;background:#fff5f6}
+.team-nav #admin-links button.desk-exit svg{color:inherit}
+.team-nav #admin-links button.desk-exit:hover{background:#ffe6eb}
+.team-nav button:focus-visible{outline:3px solid #00a7d5;outline-offset:1px}
+@media(max-width:1050px){
+.desk.ops .team-nav{padding:7px}
+.team-nav #admin-links button{min-height:46px}
+.desk.ops .team-nav .ops-toggle{background:#f0f6ff;color:#123e83;padding:12px;text-align:left;font-size:14px}
+.team-nav .ops-toggle svg{flex:none}
+.team-nav .ops-toggle svg:last-child{margin-left:auto}
+.team-nav .ops-toggle[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+}
 </style>
 </head>
 <body>
@@ -4695,12 +4725,13 @@ document.querySelector('.auth-forgot').hidden=!login;
         <span class="result-count" aria-live="polite"></span></div>`;
     }
     function adminMenu(tab){
-      return `<nav aria-label="Administración" class="desk-menu">
+      const counts={enroll:requests().length,reviews:state.applications.filter(a=>a.status!==notApproved).length};
+      return `<nav aria-label="Administración" class="desk-menu team-nav">
         ${userIdentity()}
-        <button class="ops-toggle" aria-controls="admin-links" aria-expanded="false">${acIcon("home",18)} Menú del administrador ${acIcon("down",18)}</button>
+        <button class="ops-toggle" aria-controls="admin-links" aria-expanded="false">${acIcon("home",18)} ${sections[tab][0]} ${acIcon("down",18)}</button>
         <div id="admin-links">${Object.entries(sections).map(([key,[label,icon]])=>`
           ${groupLabels[key]?`<small>${groupLabels[key]}</small>`:""}
-          <button data-admin-tab="${key}" aria-current="${tab===key?"page":"false"}">${acIcon(icon,19)}<span>${label}</span></button>`).join("")}
+          <button data-admin-tab="${key}" aria-current="${tab===key?"page":"false"}">${acIcon(icon,19)}<span>${label}</span>${counts[key]?`<b aria-label="${counts[key]} solicitudes abiertas" title="Solicitudes abiertas">${counts[key]}</b>`:""}</button>`).join("")}
           <button class="desk-exit" data-action="logout">${acIcon("exit",19)}Cerrar sesión</button>
         </div></nav>`;
     }
