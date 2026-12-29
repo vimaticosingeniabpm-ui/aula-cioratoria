@@ -2950,6 +2950,38 @@ body .study-room .room-title .school-progress strong{color:white}
 body .course-editor .ops-final [data-draft]{grid-column:1/-1;grid-row:2;order:0}body .course-editor .ops-final button{padding:8px;min-width:0;min-height:44px}}
 .gradebook [hidden]{display:none!important}.grade-counts{padding:13px 16px;border-radius:12px;background:#eaf3ff;font-weight:650;color:#134588}.gradebook .lab-results section{margin-top:20px}.gradebook .grade-unit{margin-top:14px}
 @media(max-width:640px){body .course-editor .ops-final{display:flex;flex-wrap:nowrap;gap:5px;padding:5px 0}body .course-editor .ops-final button{font-size:13px;padding:7px 5px;line-height:1.2}}
+</style><style>
+.case-path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:17px 0;font-size:14px;color:#516783}
+.case-path>div{display:grid;justify-items:start;align-content:start;gap:7px;padding:12px;background:#f2f6fb;border-radius:13px;line-height:1.35}
+.case-path b{background:white;border:1px solid #d7e3f0;border-radius:50%;height:27px;width:27px;display:grid;place-items:center}
+.case-path .present{color:#12478e;background:#e2efff;font-weight:700;box-shadow:inset 0 -3px #2872cd}.case-path .present b{background:#154da7;color:white}
+.case-path .past{background:#e5f8f1;color:#09614f}
+.case-path .past b{background:#097c6a;color:white}
+.case-id,.meeting-box,.ac-launch,.career-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.case-id{padding:12px 0}
+.meeting-box,.ac-launch{background:linear-gradient(115deg,#e5f4ff,#f7fbff);border:1px solid #bfddfa;padding:18px;border-radius:16px;margin:14px 0;color:#163461}
+.meeting-box>div:first-child,.ac-launch>div{flex:1 1 250px;min-width:0;overflow-wrap:anywhere}
+.meeting-box p,.ac-launch p{margin:4px 0;font-size:15px}
+.ac-launch strong{font-size:20px;line-height:1.25}
+.case-trail{border:1px solid #d9e5f5;background:white;padding:0 16px;border-radius:14px;margin:14px 0;color:#19345b}
+.case-trail summary{padding:14px 0;cursor:pointer;font-weight:650;color:#174b95}
+.case-trail ol{list-style:none;margin:0 0 14px 8px;padding:0 0 0 20px;border-left:2px solid #ccdef6}
+.case-trail li{position:relative;padding:0 0 14px;overflow-wrap:anywhere}
+.case-trail li:before{content:"";position:absolute;left:-26px;top:6px;background:#2064c9;box-shadow:0 0 0 3px #e7f2ff;width:10px;height:10px;border-radius:50%}
+.case-trail li small{display:block;color:#506682;font-size:13px}
+.case-trail li p{margin:3px 0}
+.case-queue button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #1456c2;background:#ecf5ff}
+.topic-list{display:flex;gap:7px;flex-wrap:wrap}.topic-list button{background:#e8f3ff;color:#0f488b;font-size:14px;font-weight:600;border:1px solid #cadff8;border-radius:22px;padding:8px 12px;max-width:100%;overflow-wrap:anywhere}
+.career-tools small{font-size:14px;color:#476286}
+.profile-v2 .staff-intro button,.career-tools button{border-radius:11px;border:1px solid #bed8f5;background:#f2f8ff;color:#174791;font-weight:650;padding:10px 14px}
+.profile-v2 .profile-block .profile-note{border-radius:12px;padding:12px 16px}
+.ac-feedback p{white-space:pre-line}
+body .ac-wizard .wizard-track{grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}
+@media(max-width:660px){.case-path{grid-template-columns:1fr 1fr;font-size:13px}.case-path>div{padding:10px}.meeting-box,.ac-launch{padding:14px}.case-trail{padding:0 12px}.case-trail summary{font-size:14px}.case-id .ops-copy{flex:1 1 120px}.ac-launch .ops-btn{width:100%}}
+.speaker-offer .case-path{grid-template-columns:1fr 1fr;color:#374e70}
+.speaker-offer .case-path>div{align-items:start;display:flex;flex-wrap:wrap}
+.speaker-offer .case-path>div span{font-size:13px;line-height:1.3;color:inherit}
+.case-queue button span strong{font-variant-numeric:tabular-nums}
 </style></head>
 <body>
   <div id="app"></div>
@@ -3461,6 +3493,8 @@ const label=answer?gradeLabel(answer):"Por entregar";
       const identity=myIdentity();
       const application=acOwnRequest();
       if(application&&[needsInfo,notApproved].includes(application.status))alerts.push(studentLine("award","Revisa tu solicitud de acreditación","Cioratoria dejó observaciones en tu expediente.",visitSchool("accreditation","Ver solicitud"),"urgent"));
+if(application?.meeting&&!application.meeting.change&&requirements(application)[3].status!==confirmed)alerts.unshift(studentLine("calendar",application.meeting.confirmed?"Entrevista confirmada":"Confirma tu entrevista",application.meeting.slot,visitSchool("accreditation","Ver horario"),"due"));
+ if(application&&requirements(application).every(r=>r.status===confirmed))alerts.unshift(studentLine("award","Requisitos validados","Solo falta la decisión de Cioratoria.",visitSchool("accreditation","Ver seguimiento"))); 
       for(const c of list){
         const locked=c.approval&&!c.approved;
         const pay=c.paid&&coursePayment(c);
@@ -3586,6 +3620,7 @@ const groups=["Por corregir","Por entregar","En revisión","Aprobada","Con comen
         const old=structuredClone(state);
         v.studentReply={message,date:new Date().toLocaleString("es-CO")};
         v.status="Pendiente";
+const req=acOwnRequest();if(req&&accreditationChecks(req).includes(v)){trackCase(req,"Referencia recibida · "+v.type);updateApplicant(req)}
         try{saveState()}catch{state=old;alert("No se pudo guardar tu respuesta. Inténtalo de nuevo.");return}
         d.close();render();toast("Referencia enviada a Cioratoria.");
       };
@@ -3635,6 +3670,96 @@ const groups=["Por corregir","Por entregar","En revisión","Aprobada","Con comen
       <details><summary>¿Mi perfil se publica automáticamente?</summary><p>No. El equipo debe completar tu evaluación y habilitar tu ficha. En «Mi perfil», activa «Acreditación y habilidades» para permitir que aparezca en el directorio. Allí también decides si compartes tu semblanza, temas y eventos.</p></details>`;
       return compact?`<details class="desk-box ac-guide"><summary>Acerca de la acreditación y el directorio</summary>${guide}</details>`:`<section class="desk-box ac-guide">${guide}</section>`;
     }
+    function trackCase(a,title,detail=""){
+      if(!a)return;
+      a.trail??=[{title:"Solicitud recibida",date:a.date||"",detail:""}];
+      a.trail.push({title,detail,date:new Date().toLocaleString("es-CO",{dateStyle:"medium",timeStyle:"short"})});
+    }
+    function caseTrail(a){
+      const events=a?.trail||[{title:"Solicitud recibida",date:a?.date}];
+      return `<details class="case-trail"><summary>Historial de la solicitud · ${events.length}</summary><ol>${events.slice().reverse().map(e=>`<li><small>${escapeHtml(e.date)}</small><strong>${escapeHtml(e.title)}</strong>${e.detail?`<p>${escapeHtml(e.detail)}</p>`:""}</li>`).join("")}</ol></details>`;
+    }
+    function processLine(a){
+      const checks=requirements(a),stage=!prerequisitesConfirmed(a)?1:checks.every(r=>r.status===confirmed)?3:2;
+      return `<div class="case-path" aria-label="Etapas de la solicitud">${["Solicitud enviada","Identidad y pago","Trayectoria y experiencia","Decisión final"].map((x,i)=>`<div class="${i<stage?"past":i===stage?"present":""}" ${i===stage?'aria-current="step"':""}><b>${i<stage?"✓":i+1}</b><span>${x}</span></div>`).join("")}</div>`;
+    }
+    function interviewBox(a,staff=false){
+      if(a.mode!=="call"||a.video||requirements(a)[3].status===confirmed)return "";
+      const meeting=a.meeting;
+      if(!meeting&&!staff)return "";
+      return `<section class="meeting-box"><div><strong>${meeting?(meeting.confirmed?"Entrevista confirmada":meeting.change?"Cambio de horario solicitado":"Propuesta de entrevista"):"Entrevista virtual"}</strong>
+      <p>${escapeHtml(meeting?.slot||a.availability||"Disponibilidad por confirmar")}</p>
+      ${meeting?.change?`<p>${escapeHtml(meeting.change)}</p>`:""}
+      ${meeting?.url&&safeMaterial(meeting.url)?`<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(safeMaterial(meeting.url))}">Abrir sala virtual ↗</a>`:""}</div>
+      <div class="ops-actions">${staff?toolButton(meeting?"Reprogramar":"Proponer horario","schedule",a.id,"calendar"):meeting.change?"":`${meeting.confirmed?"":'<button class="ops-btn primary" data-slot="accept">Confirmar asistencia</button>'}<button class="ops-btn" data-slot="change">Pedir otro horario</button>`}</div></section>`;
+    }
+    function scheduleInterview(a){
+      if(!isStaff()||!a||a.mode!=="call")return;
+      const d=acDialog("Programar entrevista","ops-dialog ac-form-dialog",`${acRequestHeader("Entrevista virtual",a.name,a.meeting?.change||a.availability||"Horario por coordinar")}
+        <form><div class="ac-fields"><label>Fecha y hora del encuentro<input name="time" type="datetime-local" class="ac-input" required></label>
+        <label>Zona horaria<select class="ac-input" name="zone"><option value="-05:00">Bogotá · UTC−5</option><option value="-04:00">La Paz · UTC−4</option><option value="+00:00">UTC</option></select></label>
+        <label>Enlace de la sala (opcional)<input class="ac-input" type="url" name="url" value="${escapeHtml(a.meeting?.url||"")}" placeholder="https://…"></label>
+        <small>La propuesta aparecerá en Mi acreditación. No se enviarán correos.</small></div>
+        <div class="ac-form-actions"><button type="button" class="ac-btn ac-secondary" data-ac-close>Cancelar</button><button class="ac-btn">Guardar propuesta</button></div></form>`);
+      const f=d.querySelector("form");
+      f.oninput=e=>e.target.setCustomValidity("");
+      f.onsubmit=e=>{
+        e.preventDefault();if(!isStaff()||!state.applications.includes(a))return;
+        const {time,zone,url}=f.elements;
+        const when=new Date(time.value+zone.value);
+        if(!(when.getTime()>Date.now())){time.setCustomValidity("Elige una fecha y hora futuras.");return time.reportValidity()}
+        if(url.value&&!safeMaterial(url.value)){url.setCustomValidity("Usa un enlace HTTPS.");return url.reportValidity()}
+        const slot=time.value.split("T")[0].split("-").reverse().join("/")+" · "+time.value.split("T")[1]+" · "+zone.selectedOptions[0].textContent;
+        activeFile=applicantKey(a);
+        commitAdmin(()=>{a.meeting={slot,url:url.value.trim()};trackCase(a,"Horario propuesto",slot)},"Horario guardado.",d);
+      }
+    }
+    function respondSlot(change){
+      const a=acOwnRequest();if(!student()||!a?.meeting)return;
+      const m=a.meeting;
+      function confirmSlot(note,d){
+        if(!student()||a!==acOwnRequest()||a.meeting!==m)return;
+        const old=structuredClone(state);
+        m.change=note;m.confirmed=!note;
+        trackCase(a,note?"Cambio de horario solicitado":"Asistencia confirmada",note||m.slot);
+        try{saveState()}catch{state=old;return toast("No se pudo guardar tu respuesta.")}
+        d?.close();render();toast("Respuesta guardada.");
+      }
+      if(!change)return confirmSlot("");
+      const d=acDialog("Cambio de horario","ac-form-dialog",`<form><div class="ac-fields"><h2>Propón otro horario</h2><label>Disponibilidad y zona horaria<textarea class="ac-input" required maxlength="180"></textarea></label></div><div class="ac-form-actions"><button class="ac-btn">Solicitar cambio</button></div></form>`);
+      d.querySelector("form").onsubmit=e=>{e.preventDefault();const note=d.querySelector("textarea").value.trim();if(note)confirmSlot(note,d)};
+    }
+    function caseQueue(){
+      const apps=state.applications;
+      return `<div class="desk-stats case-queue">${[["Solicitud","Abiertas","file",apps.filter(a=>a.status!==notApproved)],["Por corregir","Por corregir","edit",apps.filter(a=>requirements(a).some(r=>r.status===needsInfo))],["Entrevistas","Entrevistas","calendar",apps.filter(a=>a.mode==="call"&&!a.video&&requirements(a)[3].status!==confirmed)],["Listos para acreditar","Decisión final","award",apps.filter(a=>requirements(a).every(r=>r.status===confirmed))]].map(([key,title,icon,list])=>`<button data-slice="${key}" aria-pressed="${deskStatus===key}"><span>${acIcon(icon,20)}<strong>${list.length}</strong></span>${title}</button>`).join("")}</div>`;
+    }
+    function profileTools(form,admin){
+      if(admin)return;
+      const tags=form.querySelector(".topic-list"),topics=form.elements.topics,events=form.elements.events;
+      const paint=()=>{
+        const values=[...new Set(topics.value.split(",").map(t=>t.trim()).filter(Boolean))];
+        tags.innerHTML=values.map((t,i)=>`<button type="button" data-chip="${i}" aria-label="Quitar ${escapeHtml(t)}">${escapeHtml(t)} ×</button>`).join("");
+        tags.onclick=e=>{const b=e.target.closest("[data-chip]");if(!b)return;values.splice(Number(b.dataset.chip),1);topics.value=values.join(", ");topics.dispatchEvent(new Event("input",{bubbles:true}))};
+        const n=events.value.split("\n").filter(x=>x.trim()).length;
+        form.querySelector(".career-count").textContent=n===1?"1 evento registrado":n+" eventos registrados";
+      };
+      form.addEventListener("input",paint);paint();
+      form.querySelector("[data-new-event]").onclick=()=>{
+        const d=acDialog("Añadir evento","ac-form-dialog",`<form><div class="ac-fields"><h2>Añadir evento</h2>
+        <label>Nombre del evento<input required class="ac-input" maxlength="110" name="title"></label>
+        <label>Participación<input required class="ac-input" name="role" maxlength="80" placeholder="Ponente, moderación, taller…"></label>
+        <label>Ciudad, país o modalidad<input class="ac-input" name="place" maxlength="65"></label>
+        <label>Año<input type="number" class="ac-input" name="year" min="1900" max="${new Date().getFullYear()}" required></label></div>
+        <div class="ac-form-actions"><button class="ac-btn ac-secondary" type="button" data-ac-close>Cancelar</button><button class="ac-btn">Añadir al perfil</button></div></form>`);
+        d.querySelector("form").onsubmit=e=>{
+          e.preventDefault();const data=new FormData(e.target);
+          if(!data.get("title").trim()||!data.get("role").trim())return toast("Indica el evento y tu participación.");
+          const line=["title","role","place","year"].map(k=>data.get(k).trim()).filter(Boolean).join(" · ");
+          events.value=[events.value.trim(),line].filter(Boolean).join("\n");
+          d.close();events.dispatchEvent(new Event("input",{bubbles:true}));events.focus()
+        };
+      };
+    }
     function personalAccreditation(){
       const a=acOwnRequest(),own=state.approvedSpeakers.find(p=>p.own);
       if(own&&state.accreditationRequest==="Acreditada"){
@@ -3646,8 +3771,8 @@ const groups=["Por corregir","Por entregar","En revisión","Aprobada","Con comen
           <div class="school-credential-body">${pill("Acreditación otorgada","green")}<h2>${escapeHtml(state.profile.name)}</h2>
             <p>${escapeHtml([own.accreditationId||"CI-DEMO-004",own.decision?.date||state.acApproved?.approvedAt].filter(Boolean).join(" · "))}</p>
             ${card?`<p>${escapeHtml([card.role,card.city].filter(Boolean).join(" · "))}</p>`:""}
-            <p>${escapeHtml(visibility)}</p><div class="ops-actions">${listed?schoolButton("Ver ficha pública",`data-demo-speaker="${escapeHtml(own.id)}"`,"eye","primary"):""}${schoolButton("Ver acreditación",'data-action="show-accreditation-form"',"award")}</div></div></section>
-          <section class="desk-box school-chart">${renderRatingPanel(state.speakerScores[own.id]||state.profile.ratings,true)}</section><section class="desk-box school-badges">${badgeShelf(own.id)}</section>${accreditationGuide(true)}`;
+            <p>${escapeHtml(visibility)}</p><button class="ops-btn" data-view="profile">Editar mi perfil</button><div class="ops-actions">${listed?schoolButton("Ver ficha pública",`data-demo-speaker="${escapeHtml(own.id)}"`,"eye","primary"):""}${schoolButton("Ver acreditación",'data-action="show-accreditation-form"',"award")}</div></div></section>
+${state.acApproved?caseTrail(state.acApproved):""}          <section class="desk-box school-chart">${renderRatingPanel(state.speakerScores[own.id]||state.profile.ratings,true)}</section>${design().assigned[own.id]?.length?`<section class="desk-box school-badges">${badgeShelf(own.id)}</section>`:""}${accreditationGuide(true)}`;
       }
       const identity=myIdentity();
       const checks=a?requirements(a):[
@@ -3660,17 +3785,18 @@ const groups=["Por corregir","Por entregar","En revisión","Aprobada","Con comen
       const needs=a&&[needsInfo,notApproved].includes(a.status);
       const headline=!a?"Prepara tu solicitud":needs?"Revisa las observaciones":count===4?"En espera de la decisión final":"Seguimiento de tu solicitud";
       const caption=!a?"Empieza con tu hoja de vida y elige entre video o entrevista. Aquí podrás seguir la revisión de los cuatro requisitos.":needs?"Actualiza la información señalada y vuelve a enviar tu solicitud.":count===4?"El equipo ya verificó los cuatro requisitos. Aquí aparecerá su decisión.":"El equipo comprueba tu identidad y el pago antes de evaluar tu trayectoria y experiencia.";
-      return `${a?"":accreditationGuide()}<section class="desk-box school-case"><div class="ops-next">${pill(a?.status||"Sin iniciar",needs?"red":"blue")}<span class="school-context">${a?.date?"Solicitud del "+escapeHtml(a.date):"Para oradores"}</span></div>
+      return `${a?"":`<section class="ac-launch"><div><strong>Convierte tu experiencia en un perfil acreditado</strong><p>Prepara tu hoja de vida y un video o elige una entrevista. El equipo revisará tu solicitud personalmente.</p></div>${schoolButton("Empezar solicitud",'data-action="show-accreditation-form"',"right","primary")}</section>${accreditationGuide()}`}<section class="desk-box school-case"><div class="ops-next">${pill(a?.status||"Sin iniciar",needs?"red":"blue")}<span class="school-context">${a?.date?"Solicitud del "+escapeHtml(a.date):"Para oradores"}</span></div>
         <h2>${headline}</h2><p>${caption}</p>
+${a?processLine(a)+interviewBox(a):""}
         <div class="school-progress"><div><strong>${count} de 4 requisitos validados</strong><span>${count*25}%</span></div><div class="ops-track"><i style="width:${count*25}%"></i></div></div>
         ${checks.map((r,index)=>{
           const issue=isIssue(r.record),done=r.status===confirmed;
           const label=done?"Validado":issue?r.status===needsInfo?"Por corregir":"No aprobado":!a?"Por presentar":index>=2&&!prerequisitesConfirmed(a)?"En espera":"En revisión";
           const detail=issue?correction(r.record):done?"Verificado por Cioratoria":r.detail;
-          if(a&&!needs&&r.record?.applicationId&&r.record.type==="Pago"&&!done&&!r.record.studentReply)return studentLine("card",r.title,"Falta la referencia del comprobante.",schoolButton("Añadir referencia",`data-reference="${escapeHtml(r.record.id)}"`,"file"));return studentLine(done?"check":r.icon,r.title,detail,pill(label,done?"green":issue?"red":!a?"blue":"amber"),issue?"urgent":done?"success":"");
+          if(a&&!needs&&index===0&&!done&&!r.record.studentReply)return studentLine("people",r.title,"Si ya presentaste tu identificación al equipo, registra la referencia de la revisión.",schoolButton("Enviar referencia",`data-reference="${escapeHtml(r.record.id)}"`,"file"));if(a&&!needs&&r.record?.applicationId&&r.record.type==="Pago"&&!done&&!r.record.studentReply)return studentLine("card",r.title,"Falta la referencia del comprobante.",schoolButton("Añadir referencia",`data-reference="${escapeHtml(r.record.id)}"`,"file"));return studentLine(done?"check":r.icon,r.title,detail,pill(label,done?"green":issue?"red":!a?"blue":"amber"),issue?"urgent":done?"success":"");
         }).join("")}
         ${needs&&a.feedback&&!checks.some(r=>isIssue(r.record))?textCell("Comentario del equipo",a.feedback):""}
-        <div class="ops-final">${schoolButton(!a?"Solicitar acreditación":needs?"Corregir y reenviar":"Ver solicitud enviada",'data-action="show-accreditation-form"',"file","primary")}</div></section>${a?accreditationGuide(true):""}`;
+        <div class="ops-final">${schoolButton(!a?"Solicitar acreditación":needs?"Corregir y reenviar":"Ver solicitud enviada",'data-action="show-accreditation-form"',"file","primary")}</div>${a?caseTrail(a):""}</section>${a?accreditationGuide(true):""}`;
     }
     function learnerEvents(){return sortedEvents().filter(e=>e.forStudents===true)}
     function studentAgenda(){
@@ -4579,7 +4705,7 @@ ${answer?submissionCard(answer):""}${!answer||answer.result==="revise"?`<button 
       return `<section class="desk-box profile-ac-info speaker-offer" aria-labelledby="profile-ac-title">
         <div class="offer-top"><span>${acIcon("award",19)} Acreditación de oradores</span>${pill(status,revise?"red":request?"amber":"blue")}</div>
         <div class="offer-body"><div><h2 id="profile-ac-title">${request?"Tu solicitud de acreditación":"Haz que te encuentren para tu próxima conferencia"}</h2>
-        <p>Destaca tu experiencia con el <strong>sello de Cioratoria</strong>. Con tu autorización, tu perfil acreditado podrá aparecer en el directorio, donde los organizadores podrán conocer tus habilidades y solicitarte una conferencia por WhatsApp.</p></div>
+        ${request?processLine(request):`<p>Destaca tu experiencia con el <strong>sello de Cioratoria</strong>. Con tu autorización, tu perfil acreditado podrá aparecer en el directorio, donde los organizadores podrán conocer tus habilidades y solicitarte una conferencia por WhatsApp.</p>`}</div>
         <figure>${mark()}</figure></div>
         <div class="offer-footer"><button type="button" ${request?'data-learn="accreditation"':'data-action="show-accreditation-form"'}>${action} ${acIcon("right",18)}</button><span>${note}</span></div>
       </section>`;
@@ -4612,15 +4738,16 @@ ${answer?submissionCard(answer):""}${!answer||answer.result==="revise"?`<button 
         <label>Sección al iniciar sesión<select class="ac-input" name="landing">${Object.entries(sections).map(([k,[title]])=>`<option value="${k}" ${state.firstScreen===k?"selected":""}>${title}</option>`).join("")}</select></label>
         <label class="compact-pref"><input type="checkbox" name="dense" ${state.compactRows?"checked":""}>Usar filas compactas en los listados</label></section>`:`
         <section hidden id="pref-career" class="desk-box profile-block"><h2>${acIcon("award",20)} Trayectoria como orador</h2>
-        <label>Semblanza<textarea class="ac-input" rows="4" name="bio" placeholder="Presenta tu experiencia y tu estilo al hablar.">${escapeHtml(p.bio)}</textarea></label>
+        <label>Semblanza<textarea class="ac-input" rows="4" name="bio" placeholder="¿A quién ayudas, qué temas trabajas y cómo son tus charlas?">${escapeHtml(p.bio)}</textarea></label>
         <label>Temas y especialidades<input class="ac-input" name="topics" value="${escapeHtml(p.topics)}" placeholder="Liderazgo, debate, voz"></label>
-        <label>Eventos como orador<textarea rows="3" class="ac-input" name="events" placeholder="Escribe un evento por línea.">${escapeHtml(p.events)}</textarea></label>
-        <p class="profile-note">Puedes modificar estos datos en cualquier momento.</p></section>
+<div class="topic-list" aria-label="Especialidades"></div>
+        <label>Eventos como orador<textarea rows="4" class="ac-input" name="events" placeholder="Escribe un evento por línea.">${escapeHtml(p.events)}</textarea></label>
+<div class="career-tools"><small class="career-count"></small><button type="button" class="ops-btn" data-new-event>＋ Añadir evento</button></div><p class="profile-note">Puedes editar cada evento en su línea. Guarda el perfil para conservar los cambios.</p></section>
         <section hidden id="pref-privacy" class="desk-box profile-block"><h2>${acIcon("eye",20)} Visibilidad pública</h2>
-        <p class="profile-note">Elige qué mostrar junto a tu nombre y foto. Puedes comprobar los cambios en la vista previa antes de guardarlos.</p>
+        <p class="profile-note">Tu celular es privado. Elige qué verá el público junto a tu nombre y foto. Puedes comprobar los cambios en la vista previa antes de guardarlos.</p>
         ${fields.map(([k,label],i)=>`<label class="scope-line"><span>${label}<small>${["Tu presentación como orador.","Las áreas en las que te especializas.","Los eventos que has incluido en tu trayectoria.","Permite que tu ficha acreditada aparezca en el directorio cuando Cioratoria la publique."][i]}</small></span><input type="checkbox" role="switch" name="show-${k}" ${p.visible[k]?"checked":""}></label>`).join("")}</section>`}
         <section class="desk-box person-actions"><span id="person-state" role="status">${admin?"Los cambios se guardan en este navegador.":"La vista previa incluye tus cambios sin guardar."}</span><button type="button" id="discard-profile" hidden>Deshacer cambios</button><button class="learn-btn" type="submit">Guardar perfil</button></section>
-        ${admin?"":verified?renderRatingPanel(state.speakerScores[own.id]||p.ratings,true)+`<section class="desk-box">${badgeShelf(own.id)}</section>`:profileAccreditation()}</div></form>`;
+        ${admin?`<section class="desk-box staff-intro"><h2>Mi trabajo de revisión</h2><p>Las decisiones nuevas se registrarán con tu nombre guardado. En el foro se mantiene la firma del equipo.</p><button class="ops-btn" type="button" data-staff-return>Ir a verificaciones →</button></section>`:verified?renderRatingPanel(state.speakerScores[own.id]||p.ratings,true)+`<section class="desk-box">${badgeShelf(own.id)}</section>`:profileAccreditation()}</div></form>`;
     }
     function localKey(role){return "ci-local-login-v1-"+role}
 function localLogin(role){
@@ -4694,6 +4821,7 @@ function bindProfile(){
       const form=document.querySelector("#profile-form,#team-form");if(!form)return;
       form.querySelector("#edit-login").onclick=editLogin;
       const admin=form.id==="team-form",base=admin?teamProfile():state.profile;
+form.querySelector("[data-staff-return]")?.addEventListener("click",()=>{if(form.querySelector("#person-state").dataset.mode!=="idle"&&!confirm("¿Salir sin guardar los cambios de tu perfil?"))return;goDesk("reviews")});
       const own=state.approvedSpeakers.find(v=>v.own),verified=!!own&&state.accreditationRequest==="Acreditada";
       let photo=base.photo,busy=false;
       const remove=form.querySelector("#remove-photo"),undo=form.querySelector("#discard-profile");
@@ -4812,6 +4940,7 @@ function bindProfile(){
         remove.hidden=!photo;reviewFields();
       }
       form.oninput=e=>{if(e.target!==file)update()};
+profileTools(form,admin);
       form.querySelector("#pick-photo").onclick=()=>file.click();
       file.onchange=async()=>{
         const f=file.files[0];if(!f)return;
@@ -4850,7 +4979,7 @@ function bindProfile(){
           <div class="ac-panes preview-body">
           ${v.bio&&p.bio?`<h3>Semblanza</h3><p>${escapeHtml(p.bio)}</p>`:""}
           ${topics.length?`<h3>Temas y especialidades</h3><div class="ac-topics">${topics.map(t=>`<span>${escapeHtml(t)}</span>`).join("")}</div>`:""}
-          ${v.events&&p.events?`<h3>Eventos como orador</h3><p>${escapeHtml(p.events)}</p>`:""}
+          ${v.events&&p.events?`<h3>Eventos como orador</h3><ul>${p.events.split("\n").filter(e=>e.trim()).map(e=>`<li>${escapeHtml(e)}</li>`).join("")}</ul>`:""}
           ${show?renderRatingPanel(state.speakerScores[own.id]||p.ratings,true)+badgeShelf(own.id):""}
           </div><div class="ac-form-actions"><button class="ac-btn" data-ac-close>Volver a editar</button></div>`);
         bindBooking(d,p);bindAcRadar(d);
@@ -5567,25 +5696,30 @@ function bindProfile(){
       const [identity,payment]=item?accreditationChecks(item):[myIdentity(),null];
       const paid=payment?.status===confirmed;
       const steps=["Identidad","Trayectoria","Experiencia","Pago","Revisión"];
+const flagged=item?requirements(item).filter(r=>isIssue(r.record)):[];
+ const correctionsOnly=flagged.length>0;
+ const fixCV=flagged.some(r=>r.key==="cv"),fixVideo=flagged.some(r=>r.key==="experience"),fixPay=flagged.some(r=>r.record===payment);
+ const route=correctionsOnly?[0,...(fixCV?[1]:[]),...(fixVideo?[2]:[]),...(fixPay?[3]:[]),4]:[0,1,2,3,4];
+ if(correctionsOnly)steps[0]="Observaciones";
 
       const dialog = acDialog("Solicitud de acreditación","ac-form-dialog ac-wizard",`
         <header class="wizard-head"><small>ACREDITACIÓN DE ORADORES</small><h2>${item?"Actualiza tu solicitud":"Solicita tu acreditación"}</h2>
-        <div class="wizard-track">${steps.map((x,i)=>`<span>${i+1}. ${x}</span>`).join("")}</div></header>
+        <div class="wizard-track">${route.map((k,i)=>`<span>${i+1}. ${steps[k]}</span>`).join("")}</div></header>
         <form id="accreditation-form" novalidate>
           <div class="ac-fields"><strong class="wizard-position" aria-live="polite"></strong>
-          <section data-phase><h3>Confirma tu nombre</h3>
-          <p>Prepara tu hoja de vida, un video o tu disponibilidad para una entrevista. Puedes añadir la referencia de pago después. El equipo revisa primero tu identidad y el pago.</p>
+          <section data-phase><h3>${correctionsOnly?"Responde a las observaciones":"Confirma tu nombre"}</h3>
+          <p>${correctionsOnly?"Solo debes corregir los requisitos señalados. Las validaciones anteriores se conservan.":`Prepara tu hoja de vida, un video o tu disponibilidad para una entrevista. Puedes añadir la referencia de pago después. El equipo revisa primero tu identidad y el pago.`}</p>
           <div class="wizard-box"><strong>${escapeHtml(state.profile.name)}</strong><p>${identity?.status===confirmed?"Identidad ya validada por el equipo.":"Si el nombre no coincide con tu documento, corrígelo en Mi perfil. La verificación del documento se coordina con Cioratoria."}</p></div>
-          <label class="wizard-check"><input type="checkbox" required>Confirmo que el nombre es correcto.</label>
+${correctionsOnly&&!flagged.some(r=>r.record===identity)?"":`<label class="wizard-check"><input type="checkbox" required>Confirmo que el nombre es correcto.</label>`}
           <p class="wizard-tip">Simulación local. Usa datos y documentos de prueba. No envíes documentos de identidad ni realices pagos reales desde este formulario.</p>
             ${item?.feedback ? `<div class="ac-feedback"><strong>Comentario de Cioratoria</strong><p>${escapeHtml(item.feedback)}</p></div>` : ""}
-            ${item?.feedback?`<label class="ac-label">Respuesta al equipo<textarea name="response" class="ac-input" rows="2" required maxlength="500"></textarea></label>`:""}</section>
+            ${correctionsOnly||item?.feedback?`<label class="ac-label">¿Qué has corregido o aclarado?<textarea name="response" class="ac-input" rows="2" required maxlength="500"></textarea></label>`:""}</section>
           <section data-phase hidden><h3>Comparte tu trayectoria</h3><p>Incluye tu formación y los eventos en los que has participado como orador.</p><label class="ac-label" for="cv-file">Hoja de vida</label>
             <label class="ac-upload">${acIcon("upload",22)}<span><strong id="ac-file-name">${escapeHtml(item?.cv || "Seleccionar archivo")}</strong><small>PDF, DOC o DOCX · Máximo 10 MB</small></span>
               <input id="cv-file" type="file" accept=".pdf,.doc,.docx" aria-label="Seleccionar hoja de vida">
             </label>
             <label class="ac-label" for="ac-summary">Experiencia como orador</label>
-            <textarea class="ac-input" id="ac-summary" required maxlength="650" rows="3" placeholder="Cuéntanos sobre tus charlas, talleres o eventos.">${escapeHtml(item?.summary ?? state.profile.events)}</textarea>
+            <textarea class="ac-input" id="ac-summary" required maxlength="650" rows="3" placeholder="Cuéntanos sobre tus charlas, talleres o eventos.">${escapeHtml(item?.summary ?? [state.profile.bio,state.profile.events].filter(Boolean).join("\n").slice(0,650))}</textarea>
             </section><section data-phase hidden><h3>Muestra cómo hablas en público</h3><p>Comparte un enlace accesible a una charla o indica cuándo puedes reunirte con el equipo.</p><fieldset><legend class="ac-label">Elige una opción</legend>
               <div class="ac-choices">
                 <label><input type="radio" name="mode" value="call" ${!video ? "checked" : ""}>${acIcon("video")}Reunión virtual</label>
@@ -5603,7 +5737,7 @@ function bindProfile(){
           <li><strong>Guarda el comprobante.</strong> Busca el código que identifica la operación y conserva el soporte para la revisión.</li>
           <li><strong>Registra la referencia.</strong> El administrador debe cotejarla con el comprobante antes de aprobar el pago.</li></ol>
           <div class="wizard-box"><strong>Prueba del proceso sin cobro</strong><p>No hagas una transferencia real. Para probar la revisión, genera una referencia ficticia o continúa sin ella y agrégala después en «Mi acreditación».</p>
-          <label class="ac-label">Referencia de prueba<input name="payRef" class="ac-input" maxlength="80" autocomplete="off" value="${escapeHtml(payment?.studentReply?.message||"")}"></label>
+          <label class="ac-label">Referencia de prueba<input name="payRef" ${fixPay?"required":""} class="ac-input" maxlength="80" autocomplete="off" value="${escapeHtml(fixPay?"":payment?.studentReply?.message||"")}"></label>
           <button type="button" class="ac-btn ac-secondary" data-sample>Generar referencia de prueba</button></div>`}
           </section>
           <section data-phase hidden><h3>Revisa antes de enviar</h3><div class="wizard-summary"></div><p>El envío deja tu solicitud en revisión. Consulta el resultado en «Mi acreditación». El pago no garantiza la aprobación.</p></section>
@@ -5645,19 +5779,19 @@ function bindProfile(){
       function showStep(n){
         step=n;error.hidden=true;
         phases.forEach((p,i)=>p.hidden=n!==i);
-        dialog.querySelectorAll(".wizard-track span").forEach((el,i)=>{el.className=i<n?"done":i===n?"active":""});
-        form.querySelector(".wizard-position").textContent="Paso "+(n+1)+" de 5 · "+steps[n];
+        dialog.querySelectorAll(".wizard-track span").forEach((el,i)=>{el.className=route[i]<n?"done":route[i]===n?"active":""});
+        form.querySelector(".wizard-position").textContent="Paso "+(route.indexOf(n)+1)+" de "+route.length+" · "+steps[n];
         back.textContent=n?"Atrás":"Cancelar";next.hidden=n===4;sendBtn.hidden=n!==4;
         if(n===4){
           const video=form.elements.mode.value==="video";
           const rows=[["Nombre",state.profile.name,0],["Hoja de vida",file.files[0]?.name||item?.cv,1],["Trayectoria",value("ac-summary"),1],[video?"Video":"Disponibilidad",value(video?"experience-video":"interview-note"),2],["Pago",paid?"Validado":!form.elements.payRef.value.trim()?"Referencia pendiente":form.elements.payRef.value.trim()+" · Pendiente de verificación",3]];
-          form.querySelector(".wizard-summary").innerHTML=rows.map(([title,detail,key])=>`<div><span><strong>${title}</strong>${escapeHtml(detail)}</span><button type="button" data-edit-step="${key}">Revisar</button></div>`).join("");
+          form.querySelector(".wizard-summary").innerHTML=rows.map(([title,detail,key])=>`<div><span><strong>${title}</strong>${escapeHtml(detail)}</span>${route.includes(key)&&!(key===0&&correctionsOnly)?`<button type="button" data-edit-step="${key}">Revisar</button>`:""}</div>`).join("");
         }
         dialog.querySelector(".ac-scroll").scrollTop=0;
         if(n){const heading=phases[n].querySelector("h3");heading.tabIndex=-1;heading.focus({preventScroll:true})}
       }
-      function advance(){if(step<4&&valid(step))showStep(step+1)}
-      back.onclick=()=>{if(!sendBtn.disabled)step?showStep(step-1):dialog.close()};
+      function advance(){if(step<4&&valid(step))showStep(route[route.indexOf(step)+1])}
+      back.onclick=()=>{if(!sendBtn.disabled)step?showStep(route[route.indexOf(step)-1]):dialog.close()};
       next.onclick=advance;
       form.addEventListener("input",()=>error.hidden=true);
       form.addEventListener("click",e=>{
@@ -5672,17 +5806,24 @@ function bindProfile(){
         event.preventDefault();
         if(step<4)return advance();
         if(sendBtn.disabled)return;
-        for(let k=0;k<4;k++)if(!valid(k)){showStep(k);valid(k);return}
+        for(let k=0;k<4;k++)if(route.includes(k)&&!valid(k)){showStep(k);valid(k);return}
         const mode = form.elements.mode.value;
         const request = item ? structuredClone(item) : { id: "acc-" + Date.now(), type:"Acreditación" };
         Object.assign(request, {
           name:state.profile.name, status:"En revisión", mode,
-          date: new Date().toLocaleDateString("es-CO"), cv:file.files[0]?.name || item?.cv || "",
+          date: item?.date||new Date().toLocaleDateString("es-CO"), cv:file.files[0]?.name || item?.cv || "",
           summary:form.querySelector("#ac-summary").value.trim(),
           video:mode === "video" ? form.querySelector("#experience-video").value.trim() : "",
           availability:mode === "call" ? form.querySelector("#interview-note").value.trim() : "",
           detail: mode === "video" ? "Video de experiencia" : "Solicitud de reunión virtual"
         });
+if(correctionsOnly){
+   if(!fixCV){request.cv=item.cv;request.summary=item.summary}
+   if(!fixVideo)for(const k of ["video","mode","availability","detail"])request[k]=item[k];
+   else if(request.mode!=="call"||request.availability!==item.availability)delete request.meeting;
+ }
+ trackCase(request,item?"Correcciones enviadas":"Solicitud enviada",item?flagged.map(r=>r.title).join(" · "):"El equipo revisará primero la identidad y el pago.");
+ if(!item)request.trail.shift();
 
         const attachment=file.files[0];
         if(attachment){
@@ -5702,9 +5843,9 @@ function bindProfile(){
           for(const v of accreditationChecks(item)){
             if(v&&[needsInfo,notApproved].includes(v.status))v.status="Pendiente";
           }
-          const changed=item.video!==request.video||item.mode!==request.mode||item.summary!==request.summary||item.availability!==request.availability;
+          const changed=item.video!==request.video||item.mode!==request.mode||item.availability!==request.availability;
           for(const r of requirements(item).filter(r=>r.document)){
-            if(r.status!==confirmed||(r.key==="cv"?attachment:changed)){
+if(correctionsOnly?flagged.some(x=>x.key===r.key):r.status!==confirmed||(r.key==="cv"?attachment||item.summary!==request.summary:changed)){
               request.documentReviews??={};
               request.documentReviews[r.key]={status:"Pendiente",history:r.record.history||[]};
             }
@@ -5715,15 +5856,15 @@ function bindProfile(){
         state.accreditationRequest=request.status;
         prepareChecks();
         const payRow=accreditationChecks(request)[1];
-        if(payRow&&payRow.status!==confirmed&&form.elements.payRef?.value.trim()){
+        if(route.includes(3)&&payRow&&payRow.status!==confirmed&&form.elements.payRef?.value.trim()){
           payRow.studentReply={message:form.elements.payRef.value.trim(),date:new Date().toLocaleString("es-CO")};
         }
         try{saveState()}catch{state=original;alert("No se pudo guardar la solicitud. Revisa el espacio disponible.");return}
 
 
         dialog.close();
-        render();
-        openAcRequest();
+
+state.activeView="home";learnerTab="accreditation";render();window.scrollTo(0,0);toast(item?"Correcciones enviadas.":"Solicitud enviada a revisión.");
       });
     }
 
@@ -5794,6 +5935,15 @@ function bindProfile(){
       return status===needsInfo?pill("Por corregir","red"):pill("Pendiente","amber");
     }
     function caseFiles(){
+ function priority(person){
+  const a=person.application;
+  if(!a)return person.approved?8:6;
+  if(a.meeting?.change)return 0;
+  if(requirements(a).every(r=>r.status===confirmed))return 1;
+  if(a.status===notApproved)return 7;
+  if(a.status===needsInfo)return 5;
+  return a.response?2:3;
+ }
       const people=new Map();
       function group(key,name){
         if(!people.has(key))people.set(key,{key,name,other:[]});
@@ -5807,8 +5957,8 @@ function bindProfile(){
       }
       for(const person of state.approvedSpeakers)group(person.own?learnerKey:person.userId||person.id,person.name).approved=person;
       for(const v of state.validations)if(activeValidation(v)&&!used.has(v.id)&&!state.approvedSpeakers.some(p=>p.archive?.some(r=>r.key===v.id)))group(v.userId,v.name).other.push(checkRow(v));
-      return `<section class="desk-box">${controls("Buscar por nombre o trámite",["Solicitud","Listos para acreditar","Por corregir","No aprobados","Acreditado","Identidad","Pago"])}
-        <div class="ops-files">${[...people.values()].map(({key,name,application,other,approved})=>{
+      return `${caseQueue()}<section class="desk-box">${controls("Buscar por nombre o trámite",["Solicitud","Entrevistas","Listos para acreditar","Por corregir","No aprobados","Acreditado","Identidad","Pago"])}
+        <div class="ops-files">${[...people.values()].sort((a,b)=>priority(a)-priority(b)).map(({key,name,application,other,approved})=>{
           const tasks=application?requirements(application):[];
           const done=tasks.filter(r=>r.status===confirmed).length;
           const ready=done===4;
@@ -5816,19 +5966,22 @@ function bindProfile(){
           const corrections=rows.some(r=>r.status===needsInfo);
           const denied=rows.some(r=>r.status===notApproved);
           const pending=other.filter(r=>r.status!==confirmed&&r.status!==notApproved).length;
-          const filter=[denied?"No aprobados":"",application&&application.status!==notApproved?"Solicitud":"",ready?"Listos para acreditar":"",corrections?"Por corregir":"",approved?"Acreditado":"",...rows.map(r=>r.record.type||"")];
-          const subtitle=application?"Solicitud de acreditación":approved?"Perfil acreditado":"Verificaciones de usuario";
-          const label=application?.status===notApproved?"No aprobada":!application&&denied&&!pending?"No aprobado":application?(ready?"Listo para acreditar":done+" de 4 validados"):pending?pending+" por revisar":"Al día";
+          const filter=[application?.mode==="call"&&!application?.video&&tasks[3]?.status!==confirmed?"Entrevistas":"",denied?"No aprobados":"",application&&application.status!==notApproved?"Solicitud":"",ready?"Listos para acreditar":"",corrections?"Por corregir":"",approved?"Acreditado":"",...rows.map(r=>r.record.type||"")];
+          const subtitle=application?(application.meeting?.change?"Solicitó otro horario":application.response?"Corrección recibida":application.meeting?.confirmed?"Entrevista confirmada":"Solicitud de acreditación"):approved?"Perfil acreditado":"Verificaciones de usuario";
+          const label=application?.status===notApproved?"No aprobada":!application&&denied&&!pending?"No aprobado":corrections?"Por corregir":application?.meeting?.change?"Cambio de horario":application?(ready?"Listo para acreditar":done+" de 4 validados"):pending?pending+" por revisar":"Al día";
           return `<details class="ops-file" data-row="${filter.join("|")}" data-owner="${escapeHtml(key)}" ${activeFile===key?"open":""}>
             <summary><span class="desk-avatar">${escapeHtml(initials(name))}</span>${textCell(name,subtitle)}
               <span class="ops-progress">${pill(label,corrections||denied?"red":ready||(!application&&!pending)?"green":"blue")}
               ${application?`<span class="ops-track"><i style="width:${done*25}%"></i></span>`:""}</span>${acIcon("down",19)}</summary>
             <div class="ops-records">
-            ${application?`<div class="ops-instruction">${application.status===notApproved?"Solicitud no aprobada. Para reconsiderarla, abre el requisito con observaciones y registra una nueva decisión.":ready?"Se completaron las cuatro verificaciones.":prerequisitesConfirmed(application)?"Evalúa la trayectoria y la experiencia.":"Confirma identidad y pago para validar la hoja de vida y la experiencia."}</div>`:""}
+<div class="case-id">${textCell("Expediente",application?.date?"Recibido el "+application.date:name)}${toolButton("Ver ficha","member",key,"people")}</div>
+ ${application?processLine(application)+interviewBox(application,true):""}
+            ${application?`<div class="ops-instruction">${corrections?"Se solicitaron cambios. Revisa el historial antes de continuar.":application.status===notApproved?"Solicitud no aprobada. Para reconsiderarla, abre el requisito con observaciones y registra una nueva decisión.":ready?"Se completaron las cuatro verificaciones.":prerequisitesConfirmed(application)?"Evalúa la trayectoria y la experiencia.":"Confirma identidad y pago para validar la hoja de vida y la experiencia."}</div>`:""}
             ${tasks.map(row=>caseLine(row,application)).join("")}
+${application?caseTrail(application):""}
             ${application?`<div class="ops-final">${corrections?pill("Seguimiento pendiente","amber"):""}
               <button class="ops-btn primary" data-do="decide" data-key="${escapeHtml(application.id)}" ${ready?"":"disabled"}>${acIcon("award",18)} Otorgar acreditación</button></div>`:""}
-            ${approved?`<div class="ops-final">${textCell("Acreditación otorgada",approved.decision?.date||"")} ${approved.archive?toolButton("Ver expediente","archive",approved.id):""}${toolButton("Calificar","score",approved.id,"chart")}${toolButton("Distinciones","design",approved.id,"medal")}${toolButton("Ficha pública","entry",approved.id,"eye")}</div>`:""}
+            ${approved?`${approved.trail?caseTrail(approved):""}<div class="ops-final">${textCell("Acreditación otorgada",approved.decision?.date||"")} ${approved.archive?toolButton("Ver expediente","archive",approved.id):""}${toolButton("Calificar","score",approved.id,"chart")}${toolButton("Distinciones","design",approved.id,"medal")}${toolButton("Ficha pública","entry",approved.id,"eye")}</div>`:""}
             ${other.length&&(approved||application)?"<h3>Otras verificaciones</h3>":""}
             ${other.map(row=>caseLine(row)).join("")}
             </div></details>`;
@@ -5840,7 +5993,7 @@ function bindProfile(){
       const label=done?"Ver registro":row.status==="Pendiente"?"Revisar":"Resolver";
       return `<article class="ops-line"><span class="ops-icon ${done?"done":""}">${acIcon(done?"check":row.icon,19)}</span>
         ${textCell(row.title,detail?detail.note:row.detail)}${caseStatus(row.status)}
-        <button class="ops-btn" data-do="review" data-key="${escapeHtml(row.key)}" data-app="${escapeHtml(application?.id)}" aria-label="${label} · ${row.title}">${label}</button></article>`;
+        <button class="ops-btn ${!done&&(!row.document||prerequisitesConfirmed(application))?"primary":""}" data-do="review" data-key="${escapeHtml(row.key)}" data-app="${escapeHtml(application?.id)}" aria-label="${label} · ${row.title}">${label}</button></article>`;
     }
     function reviewCheck(id){
       const v=state.validations.find(x=>x.id===id);
@@ -5886,9 +6039,9 @@ function bindProfile(){
           ${support||(!done?`<p class="ops-info">${row.title==="Entrevista virtual"?"Registra la fecha y el resultado de la reunión.":row.key==="cv"&&a.cv?"Este expediente solo conserva el nombre del archivo. Pide una nueva copia o registra la referencia de la revisión externa.":row.document?"Falta el soporte en la demo. Solicítalo o indica en la nota dónde lo revisaste.":"Comprueba el soporte por fuera de la demo e indica la referencia en la nota."}</p>`:"")}
           ${row.record.studentReply?textCell("Referencia del estudiante · "+row.record.studentReply.date,row.record.studentReply.message):""}${a?.response?textCell("Respuesta del solicitante",a.response):""}${reviewHistory(row.record)}
           ${locked?'<p class="ops-info">Primero valida la identidad y el pago. Puedes solicitar la información que falte.</p>':""}
-          ${done?"":`<label>Decisión<select name="decision" class="ac-input">
+          ${done?"":`<label>Decisión<select required name="decision" class="ac-input"><option value="">Selecciona una decisión</option>
             ${locked?"":'<option value="Confirmado">Validar requisito</option>'}<option value="Requiere información">Solicitar corrección</option><option value="No aprobado">No aprobar</option>
-          </select></label><label>Nota de revisión<textarea class="ac-input" rows="3" name="note" required maxlength="500" placeholder="Referencia del soporte o motivo de la decisión"></textarea></label>
+          </select></label><label>Nota de revisión<textarea class="ac-input" rows="3" name="note" required maxlength="500" placeholder="Explica tu decisión o detalla qué debe corregirse."></textarea></label>
           <label class="review-tick"><input name="verify" type="checkbox"> ${instruction}</label>
           <small data-inform>El solicitante verá el motivo en su panel.</small>`}
         </div><div class="ac-form-actions"><button class="ac-btn ac-secondary" type="button" data-ac-close>${done?"Cerrar":"Cancelar"}</button>
@@ -5900,8 +6053,8 @@ function bindProfile(){
         const valid=fields.decision.value===confirmed;
         fields.verify.closest("label").hidden=!valid;
         fields.verify.required=valid;
-        form.querySelector("[data-inform]").hidden=valid;
-        form.querySelector("[type=submit]").textContent=valid?"Confirmar validación":"Guardar decisión";
+form.querySelector("[data-inform]").textContent=valid?"Nota interna de verificación.":"Si pides cambios o no apruebas, el solicitante verá esta nota.";
+        form.querySelector("[type=submit]").textContent=valid?"Confirmar validación":fields.decision.value===needsInfo?"Solicitar corrección":"Guardar decisión";
       }
       fields.decision.onchange=sync;sync();
       fields.note.oninput=()=>fields.note.setCustomValidity("");
@@ -5912,7 +6065,7 @@ function bindProfile(){
         if(!d.open||!isStaff()||status===confirmed&&(!fields.verify.checked||row.document&&!prerequisitesConfirmed(a)))return;
         if(a&&!state.applications.includes(a))return;
         if(!row.document&&!state.validations.includes(row.record))return;
-        const log={date:new Date().toLocaleString("es-CO"),by:"Equipo Cioratoria",note,status};
+        const log={date:new Date().toLocaleString("es-CO"),by:teamProfile().name,note,status};
         activeFile=a?applicantKey(a):row.record.userId;
         commitAdmin(()=>{
           if(row.document){
@@ -5922,7 +6075,8 @@ function bindProfile(){
             row.record.status=status;
             (row.record.history??=[]).push(log);
           }
-          if(a)updateApplicant(a);if(status===notApproved||deskStatus==="Por corregir"||deskStatus==="No aprobados")deskStatus="";
+if(a)trackCase(a,title+" · "+(status===confirmed?"Validado":status),status===confirmed?"":note);
+          if(a)updateApplicant(a);if(deskStatus==="Entrevistas"||status===notApproved||deskStatus==="Por corregir"||deskStatus==="No aprobados")deskStatus="";
         },title+" · "+(status===confirmed?"Validado":status),d);
       };
     }
@@ -5939,8 +6093,9 @@ function bindProfile(){
         commitAdmin(()=>{
           const date=new Date().toLocaleDateString("es-CO");
           a.status="Acreditada";
+trackCase(a,"Acreditación otorgada","Ya puedes consultar tu credencial.");
           const accreditationId=own?"CI-DEMO-004":"CI-DEMO-"+String(5+state.approvedSpeakers.length).padStart(3,"0");
-          state.approvedSpeakers.push({id:a.id,name:a.name,own,accreditationId,userId:activeFile,archive:structuredClone(requirements(a)),decision:{career:true,experience:true,date,by:"Equipo Cioratoria"}});
+          state.approvedSpeakers.push({trail:a.trail,id:a.id,name:a.name,own,accreditationId,userId:activeFile,archive:structuredClone(requirements(a)),decision:{career:true,experience:true,date,by:teamProfile().name}});
           if(own){
             state.speakerScores[a.id]={...state.profile.ratings};
             state.accreditationRequest="Acreditada";
@@ -6442,6 +6597,7 @@ function bindProfile(){
         const course=state.courses.find(c=>c.id===key);
         const application=state.applications.find(a=>a.id===app);
         switch(task){
+case "schedule":return scheduleInterview(state.applications.find(a=>a.id===key));
           case "member":
             if(state.adminTab!=="users"){deskQuery=deskStatus="";state.adminTab="users"}
             selectedRecord=key;render();window.scrollTo(0,0);return;
@@ -6511,6 +6667,7 @@ function bindProfile(){
 
 
     function bindEvents() {
+document.querySelectorAll("[data-slot]").forEach(btn=>btn.onclick=()=>respondSlot(btn.dataset.slot==="change"));
       document.querySelector("[data-complete-profile]")?.addEventListener("click",()=>{
         if(!state.authenticated)return;
         state.activeView="profile";render();window.scrollTo(0,0);
