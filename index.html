@@ -2558,6 +2558,32 @@ summary.unit-row,.unit-hand summary{cursor:pointer}
 .private-area .account-bar button.account-out,.team-nav #admin-links button.desk-exit{background:#cb1733;color:#fff;box-shadow:0 2px 5px #93152920}
 .private-area .account-bar button.account-out:hover,.team-nav #admin-links button.desk-exit:hover{background:#a00f27;color:#fff}
 @media(max-width:800px){#meter-links{display:flex;flex-wrap:wrap;column-gap:18px}#meter-links>div{flex:1 1 135px}}
+
+.desk.ops .team-nav button.rail-progress{display:grid;width:100%;padding:11px 12px;gap:9px;background:#f0f6ff;color:#174487;border:1px solid #d4e6fe;border-radius:13px;margin:0 0 9px}
+.rail-progress span{display:flex;align-items:center;gap:6px;font-size:14px}
+.rail-progress strong{font-weight:650}
+.rail-progress b{margin-left:auto;font-size:16px}
+.rail-progress i{display:block;height:6px;border-radius:10px;background:#d6e4f7}
+.rail-progress i i{background:linear-gradient(90deg,#1a55be,#04a2bd)}
+.desk.ops .team-nav button.rail-progress:hover{border-color:#3985db;background:#e6f1ff}
+.desk.ops .team-nav button.rail-progress[data-full=true],.profile-v2 .profile-meter[data-full=true]{background:#eefbf6;border-color:#a8dfc9;color:#066649}
+.rail-progress[data-full=true] i i{background:#098365}
+.profile-v2 .profile-meter[data-full=true] :is(h3,strong,#meter-summary){color:#096649}
+.profile-v2 .pref-tabs{gap:8px;background:none;padding:0;border:none}
+.profile-v2 .pref-tabs button{position:relative;display:grid;grid-template-columns:auto 1fr;justify-items:start;text-align:left;column-gap:10px;row-gap:3px;background:white;color:#254469;border:1px solid #cedef2;border-radius:15px;padding:14px;font-size:16px;font-weight:700}
+.pref-tabs button svg{grid-row:span 2;box-sizing:content-box;padding:9px;background:#e6f1ff;color:#1456b5;border-radius:11px}
+.pref-tabs [data-pref=career] svg{background:#dff7ef;color:#067065}
+.pref-tabs [data-pref=privacy] svg,.pref-tabs [data-pref=prefs] svg{background:#f0ebff;color:#6540ab}
+.profile-v2 .pref-tabs button:hover{border-color:#5396e7}
+.profile-v2 .pref-tabs button[aria-pressed=true]{background:#f1f7ff;color:#0d469e;border-color:#1f67c9;box-shadow:inset 0 -3px #1f67c9}
+.pref-tabs small{font:600 13px/1.3 "Segoe UI",Arial,sans-serif;color:#456282}
+.pref-tabs [data-full=true] small{color:#07694c}
+.profile-v2 .pref-tabs button[data-mark]:after{position:absolute;top:7px;right:7px;text-align:center}
+.profile-v2 .field-result[data-mode=filled]{display:inline-flex;align-items:center;gap:6px;background:#e6f8ef;border-radius:20px;padding:4px 10px;width:fit-content;font:650 13px/1.35 "Segoe UI",Arial,sans-serif}
+.profile-v2 .field-result[data-mode=filled]:before{content:"✓";color:white;background:#087c58;border-radius:50%;font-size:11px;line-height:16px;width:16px;text-align:center}
+.profile-v2 .profile-side #pick-photo.photo-prompt{outline:3px solid #1684d3;outline-offset:3px}
+.profile-v2 .desk-main{min-width:0;container-type:inline-size}
+@container(max-width:660px){.profile-v2 .pref-tabs{gap:5px}.profile-v2 .pref-tabs button{grid-template-columns:1fr;justify-items:center;text-align:center;font-size:13px;padding:10px 2px;gap:5px}.pref-tabs button svg{grid-row:auto;padding:6px}.pref-tabs small{font-size:12px}}
 </style>
 </head>
 <body>
@@ -2975,6 +3001,7 @@ document.querySelector('.auth-forgot').hidden=!login;
       const counts=Object.fromEntries(schoolStats(list,work).map(([tab,n,label])=>[tab,n?`<b title="${label}" aria-label="${label}: ${n}">${n}</b>`:""]));
       return `<nav class="desk-menu team-nav" aria-label="Mi aula">
         <button class="school-account" data-view="profile" aria-label="Editar mi perfil">${userIdentity()}</button>
+        ${profileShortcut()}
         <button class="ops-toggle" aria-expanded="false" aria-controls="school-links">${acIcon("home",18)} Mi aula · ${learnerSections[current][0]}${acIcon("down",18)}</button>
         <div id="school-links">${Object.entries(learnerSections).filter(([k])=>k!=="work").map(([k,[title,icon]])=>`
           ${studentGroups[k]?`<small class="nav-group nav-${({courses:"enroll",accreditation:"reviews",events:"agenda"})[k]}">${acIcon(({courses:"book",accreditation:"award",events:"calendar"})[k],17)}${studentGroups[k]}</small>`:""}<button data-learn="${k}" aria-current="${k===current?"page":"false"}">${acIcon(icon,19)}<span>${title}</span>${counts[k]||""}</button>`).join("")}
@@ -3947,6 +3974,16 @@ document.querySelector('.auth-forgot').hidden=!login;
       return `<div class="desk-brand">${acWaves()}${avatarMarkup()}<div><strong>${escapeHtml(admin?teamProfile().name:state.profile.name)}</strong><span>${admin?escapeHtml(teamProfile().position||"Administración"):"Mi aula"}</span></div></div>`;
     }
     function teamProfile(){return {name:"Equipo Cioratoria",photo:"",cell:"",position:"Coordinación académica",...state.teamProfile}}
+    function profileShortcut(){
+      const admin=state.role==="admin",p=admin?teamProfile():state.profile;
+      const {percent,missing}=profileProgress(admin,p.photo,key=>{
+        const value=String(p[key]||"").trim();
+        return value&&(key!=="cell"||/^[+][1-9](?:[ ]*[0-9]){7,14}$/.test(value));
+      });
+      return `<button type="button" class="rail-progress" data-complete-profile data-full="${!missing.length}">
+        <span><strong>${missing.length?"Completar perfil":"Perfil completo"}</strong><b>${percent}%</b>${acIcon("right",15)}</span>
+        <i><i style="width:${percent}%"></i></i></button>`;
+    }
     function profileProgress(admin,photo,valid){
       const items=[["photo","Foto de perfil","photo"],["name","Nombre","account"],["cell","Celular","account"],
         ...(admin?[["position","Cargo","prefs"]]:[["bio","Semblanza","career"],["topics","Temas y especialidades","career"],["events","Eventos como orador","career"]])];
@@ -3973,7 +4010,7 @@ document.querySelector('.auth-forgot').hidden=!login;
           <button type="button" class="learn-link" ${admin?'data-view="admin"':'data-learn="overview"'}>${acIcon("back",16)} ${admin?"Volver al panel":"Volver a mi aula"}</button>
         </aside>
         <div class="desk-main"><header class="desk-banner">${acWaves()}<div><span>CIORATORIA · ${admin?"ADMINISTRACIÓN":"MI AULA"}</span><h1>${admin?"Mi perfil administrativo":"Mi perfil de orador"}</h1></div>${admin?'':`<button type="button" id="public-preview">Vista previa pública</button>`}</header>
-        <nav class="pref-tabs" aria-label="Configuración del perfil">${(admin?[["account","Cuenta","people"],["prefs","Preferencias","settings"]]:[["account","Cuenta","people"],["career","Trayectoria","mic"],["privacy","Visibilidad","eye"]]).map(([id,title,icon])=>`<button type="button" data-pref="${id}" aria-controls="pref-${id}" aria-pressed="${id==="account"}">${acIcon(icon,18)}${title}</button>`).join("")}</nav>
+        <nav class="pref-tabs" aria-label="Configuración del perfil">${(admin?[["account","Cuenta","people"],["prefs","Preferencias","settings"]]:[["account","Cuenta","people"],["career","Trayectoria","mic"],["privacy","Visibilidad","eye"]]).map(([id,title,icon])=>`<button type="button" data-pref="${id}" aria-controls="pref-${id}" aria-pressed="${id==="account"}">${acIcon(icon,18)}<span>${title}</span><small></small></button>`).join("")}</nav>
         <section id="pref-account" class="desk-box profile-block"><h2>${acIcon("people",20)} Datos de cuenta</h2>
         <div class="profile-pair"><label>Nombre para mostrar *<input class="ac-input" name="name" required maxlength="100" value="${escapeHtml(p.name)}"></label>
         ${registrationDetails(p).replace("Celular con indicativo internacional","Celular con indicativo")}</div><p class="profile-note">${admin?"El nombre y la foto se muestran en tu panel. El foro conserva la firma del equipo.":"Tu nombre y foto identifican tu perfil público. El celular es privado."}</p></section>
@@ -4045,9 +4082,20 @@ document.querySelector('.auth-forgot').hidden=!login;
         const signature=JSON.stringify(missing);
         if(signature===previousMissing)return;
         previousMissing=signature;
+        meter.dataset.full=String(!missing.length);
         meter.querySelector("#meter-value").textContent=percent+"%";
+        if(photo)form.querySelector("#pick-photo").classList.remove("photo-prompt");
+        for(const tab of tabs){
+          const key=tab.dataset.pref;
+          if(key==="privacy")continue;
+          const totalFields=key==="account"?3:key==="career"?3:1;
+          const pending=missing.filter(m=>m[2]===key||(key==="account"&&m[2]==="photo")).length;
+          tab.querySelector("small").textContent=pending?(totalFields-pending)+"/"+totalFields:"✓ Listo";
+          tab.querySelector("small").setAttribute("aria-label",pending?pending+" por completar":"Completo");
+          tab.dataset.full=String(!pending);
+        }
         meter.querySelector("progress").value=percent;
-        meter.querySelector("#meter-summary").textContent=missing.length?n+" de "+total+" datos completos. Te falta:":"¡Perfil completo! "+total+" de "+total+" datos.";
+        meter.querySelector("#meter-summary").textContent=missing.length?n+" de "+total+" datos completos · Faltan "+missing.length:"¡Perfil completo! "+total+" de "+total+" datos.";
         meter.querySelector("small").hidden=!missing.length;
         links.innerHTML=Object.entries({photo:"Foto",account:"Cuenta",career:"Trayectoria",prefs:"Preferencias"}).map(([section,title])=>{
           const rows=missing.filter(item=>item[2]===section);
@@ -4071,9 +4119,11 @@ document.querySelector('.auth-forgot').hidden=!login;
           tip.dataset.mode=mode;field.setAttribute("aria-invalid",String(bad));
           tip.textContent=bad?(field===name?"Falta tu nombre. Escribe cómo quieres aparecer.":"Revisa el formato. Usa + y entre 8 y 15 dígitos. Ejemplo: +57 300 123 4567"):
             empty?"Opcional"+(hints[field.name]?" · "+hints[field.name]:""):
-            field===name?"✓ Completado · Obligatorio":field.name==="cell"?"✓ Formato correcto":field.name==="landing"?"✓ Seleccionada":"✓ Completado"+(["topics","events"].includes(field.name)?" · "+hints[field.name]:"");
+            field.name==="cell"?"Formato correcto":field.name==="landing"?"Seleccionada":"Completado";
         }
         showProgress();
+        const privacy=form.querySelector('[data-pref="privacy"] small');
+        if(privacy){const n=controls.filter(f=>f.type==="checkbox"&&f.checked).length;privacy.textContent=n===1?"1 visible":n+" visibles";}
         const changed=controls.filter(f=>initial.get(f)!==read(f));
         const dirty=changed.length>0||photo!==base.photo;
         for(const tab of tabs){
@@ -5275,6 +5325,7 @@ document.querySelector('.auth-forgot').hidden=!login;
       const counts={enroll:requests().length,reviews:state.applications.filter(a=>a.status!==notApproved).length};
       return `<nav aria-label="Administración" class="desk-menu team-nav">
         ${userIdentity()}
+        ${profileShortcut()}
         <button class="ops-toggle" aria-controls="admin-links" aria-expanded="false">${acIcon("home",18)} ${sections[tab][0]} ${acIcon("down",18)}</button>
         <div id="admin-links">${Object.entries(sections).map(([key,[label,icon]])=>`
           ${groupLabels[key]?`<small class="nav-group nav-${key}">${acIcon(({enroll:"book",reviews:"award",agenda:"calendar",dimensions:"settings"})[key],17)}${groupLabels[key]}</small>`:""}
@@ -5566,6 +5617,16 @@ document.querySelector('.auth-forgot').hidden=!login;
 
 
     function bindEvents() {
+      document.querySelector("[data-complete-profile]")?.addEventListener("click",()=>{
+        if(!state.authenticated)return;
+        state.activeView="profile";render();window.scrollTo(0,0);
+        const first=document.querySelector("#meter-links [data-missing]");
+        if(!first)return;
+        if(first.dataset.missing!=="photo")return first.click();
+        const pick=document.getElementById("pick-photo");
+        pick.focus({preventScroll:true});pick.scrollIntoView({block:"center"});
+        pick.classList.add("photo-prompt");
+      });
       document.querySelectorAll("[data-answers]").forEach(b=>b.onclick=()=>reviewAnswers(state.courses.find(c=>c.id===b.dataset.answers)));
       document.querySelectorAll(".lab-answer").forEach(f=>f.onsubmit=e=>{
         e.preventDefault();
