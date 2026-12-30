@@ -2530,7 +2530,12 @@ function alertsForRole(){
  paint()
 }
 
-function openNews(x){if(x.kind==="Pagos"){if(isStaff())goDesk("money");else return showPayments65();const row=ledger58().find(v=>v.id===x.id&&v.userId===contextId);if(row&&isStaff())reviewCheck(row.id);else if(row){const q=document.querySelector(".fin58 input");if(q){q.value=row.detail;q.dispatchEvent(new Event("input"))}}return}
+function openNews(x){if(x.kind==="Pagos"){
+ if(!isStaff())return showPayments65(x.id)
+ sessionStorage.setItem('ledger66-'+account.uid,contextId);goDesk("money")
+ if(ledger58().some(v=>v.id===x.id&&v.userId===contextId))reviewCheck(x.id)
+ return
+ }
  const staff=isStaff()
  if(x.kind==="Certificados"){if(staff)goDesk("certificates");else{learnerTab="certs";state.activeView="home";render()}const doc=state.certificates.find(t=>t.courseId===x.id);if(doc&&!staff)return viewCertificate(doc);document.getElementById((staff?"cert-":"req59-")+x.id)?.scrollIntoView({block:"center"});return}
  if(x.kind==="Inscripciones"){if(!state.courses.some(c=>c.id===x.id))return toast("El curso ya no está disponible.");if(staff){goDesk("enroll");return reviewEnrollment(state.courses.find(c=>c.id===x.id))}learnerTab="courses";state.activeView="home";render();return}
@@ -2809,7 +2814,7 @@ ${adminSession?'<button type="button" id="ci-mode">'+(admin?'Mi aula':'Administr
       }
       if(c.paid&&!c.paymentValidated){
         const pay=coursePayment(c);
-        return [isIssue(pay)?"Pago en revisión":pay?.studentReply?"Pago en revisión":"Pago pendiente",isIssue(pay)?"red":"amber","",pay?.studentReply?"El equipo recibió tu referencia. Espera la validación para entrar al curso.":"Falta la confirmación del pago para entrar al curso."];
+        return [paymentLabel68(pay),pay?.status===notApproved?"red":"amber","","Consulta el estado del pago en Ajustes → Mis pagos."];
       }
       const n=courseProgress(c);
       if(n===100&&!evaluationReady(c))return ["Lecciones completas","amber","Repasar","Consulta tus evaluaciones en Entregas."];if(n===100)return ["Completado","green","Repasar","Has terminado todas las lecciones."];
@@ -2848,7 +2853,7 @@ function assignedWork(list){
         if(!enrolled64(c))continue;const next=progressCount(c);
         for(const [i,title] of c.lessons.entries()){
           const answer=submissions(c).find(a=>a.own&&a.lesson===i);
-          if(!answer&&(!enabledCourse(c)||i!==next||!lessonQuestion(c,i)))continue;
+          if(!answer&&(!enabledCourse(c)||!lessonQuestion(c,i)||(i!==next&&!(c.graded&&i<next))))continue;
 const label=answer?gradeLabel(answer):"Por entregar";
           items.push({c,i,title,answer,label});
         }
@@ -2857,7 +2862,7 @@ const label=answer?gradeLabel(answer):"Por entregar";
     }
     function schoolStats(list,work){return [["courses",list.length,"Mis cursos","book"],["work",work.filter(w=>!w.answer||w.answer.result==="revise").length,"Por entregar","file","Por entregar"],["certs",state.certificates.length,"Certificados","medal"],["events",learnerEvents().filter(e=>e.registered&&eventStage(e)==="Próximos").length,"Próximos eventos","calendar","Próximos"]]}
     function hub63(key){return ['courses','explore','finished','work'].includes(key)}
-function finished63(c){return enabledCourse(c)&&courseProgress(c)===100}
+function finished63(c){return enabledCourse(c)&&courseProgress(c)===100&&evaluationReady(c)}
 function courseTabs(work){
  const due=work.filter(w=>!w.answer||w.answer.result==='revise').length
  return `<div class="hub63"><nav aria-label="Secciones de cursos">${[['courses','Mis cursos','book'],['explore','Explorar cursos','search'],['finished','Finalizados','medal']].map(([key,label,icon])=>`<button type="button" data-learn="${key}" aria-current="${(learnerTab==='work'?'courses':learnerTab)===key?'page':'false'}">${acIcon(icon,18)}<span>${label}</span></button>`).join('')}</nav>
@@ -2919,13 +2924,13 @@ if(application?.meeting&&![needsInfo,notApproved].includes(application.status)&&
         const pay=c.paid&&coursePayment(c);
         if(c.rejection&&!c.approved&&!c.requested)alerts.push(studentLine("file","Inscripción no aprobada",c.title+" · "+c.rejection,visitSchool("courses","Ver solicitud"),"urgent"));
         else if(locked&&c.requested)alerts.push(studentLine("clock","Inscripción en revisión",c.title,visitSchool("courses","Ver estado")));
-        else if(!locked&&pay?.status&&pay.status!==confirmed&&bill64(state,pay))alerts.push(studentLine("card",pay.status===notApproved?"Pago no aprobado":pay.draft66||pay.studentReply||isIssue(pay)?"Pago en revisión":"Pendiente de validación",c.title,schoolButton("Ver pago",'data-action="payment67"',"card"),""));
+        else if(!locked&&pay?.status&&pay.status!==confirmed&&bill64(state,pay))alerts.push(studentLine("card",paymentLabel68(pay),c.title,schoolButton("Ver pago",'data-action="payment67" data-bill-id="'+escapeHtml(pay.id)+'"',"card"),""));
         else if(enabledCourse(c)&&isCertificateEligible(c)&&!certificateFor(c))alerts.push(studentLine("medal",asked52(c)?"Certificado en revisión":"Solicita tu certificado",c.title,visitSchool("certs","Ver requisitos"),"success"));
         
       }
       const read67=readSet(),unread67=state.pref55?.muted?.includes("Entregas")||!work.length?[]:alertsForRole().filter(n=>n.kind==="Entregas"&&!read67.has(n.key));const feedback=work.filter(w=>w.answer?.feedback&&w.answer.result!=="revise"&&unread67.some(n=>n.id===w.c.id&&n.body===w.c.title+" · "+w.title));
       if(feedback.length)alerts.unshift(studentLine("chat","Comentarios del equipo",feedback.length===1?feedback[0].title:feedback.length+" entregas con comentarios",visitSchool("work","Ver comentarios","","",""),"success"));
-      if(!state.identityValidated&&!application&&list.some(c=>credentials64(c)&&courseProgress(c)===100))alerts.push(studentLine("people",isIssue(identity)?"Revisa tu identidad":identity.studentReply?"Identidad en revisión":"Identidad pendiente",correction(identity)||(identity.studentReply?"Cioratoria recibió tu referencia.":"Necesitas esta validación para emitir certificados."),supportButton(identity),isIssue(identity)?"urgent":""));
+      if(!state.identityValidated&&!application&&list.some(c=>credentials64(c)&&courseProgress(c)===100&&evaluationReady(c)))alerts.push(studentLine("people",isIssue(identity)?"Revisa tu identidad":identity.studentReply?"Identidad en revisión":"Identidad pendiente",correction(identity)||(identity.studentReply?"Cioratoria recibió tu referencia.":"Necesitas esta validación para emitir certificados."),supportButton(identity),isIssue(identity)?"urgent":""));
       const upcoming=learnerEvents().filter(e=>e.registered&&eventStage(e)==="Próximos").sort((a,b)=>eventInstant(a)-eventInstant(b))[0];
       if(upcoming)alerts.push(studentLine("calendar",upcoming.title,displayDate(upcoming)+" · "+upcoming.place,visitSchool("events","Ver agenda")));
       return `<section class="desk-box school-updates">${studentHeading(alerts.length?"Pendientes y novedades":"Mi actividad")}${alerts.length>2?alerts[0]+`<details class="more-updates"><summary>Ver ${alerts.length-1} avisos más</summary>${alerts.slice(1).join("")}</details>`:alerts.join("")||studentLine("check","Estás al día","Aquí verás las novedades de tus cursos y solicitudes.",visitSchool("courses","Ver mis cursos"),"success")}</section>`;
@@ -2941,7 +2946,7 @@ if(application?.meeting&&![needsInfo,notApproved].includes(application.status)&&
         ${visitSchool("accreditation",p?"Ver acreditación":a?"Consultar solicitud":"Ver requisitos")}</section>`;
     }
     function studentOverview(list,work){
-      const available=list.filter(c=>enrolled64(c)&&enabledCourse(c)&&progressCount(c)<c.lessons.length&&courseProgress(c)<100);
+      const waiting68=list.find(c=>enabledCourse(c)&&courseProgress(c)===100&&!evaluationReady(c));const available=list.filter(c=>enrolled64(c)&&enabledCourse(c)&&progressCount(c)<c.lessons.length&&courseProgress(c)<100);
       const resume=available.find(c=>c.id===state.lastCourseId)||available.find(c=>courseProgress(c)>0)||available[0];
       
       const done=resume?progressCount(resume):0;
@@ -2951,7 +2956,7 @@ if(application?.meeting&&![needsInfo,notApproved].includes(application.status)&&
         <div class="spot-ring" style="--percent:${courseProgress(resume)}%" role="progressbar" aria-label="Progreso del curso" aria-valuenow="${courseProgress(resume)}" aria-valuemin="0" aria-valuemax="100"><strong>${courseProgress(resume)}%</strong></div></div>
         <div class="spot-lesson"><span>Lección ${done+1} de ${resume.lessons.length}</span><h3>${escapeHtml(resume.lessons[done])}</h3></div>
         <div class="spot-actions">${schoolButton(done?"Continuar lección":"Empezar curso",`data-course="${escapeHtml(resume.id)}" data-unit="${done}"`,"play")}${visitSchool("courses","Mis cursos","right","link")}</div></section>`:
-        studentEmpty(list.length?"Explora otros cursos":"Encuentra tu primer curso","Elige un curso del catálogo. Cuando lo inicies podrás retomarlo aquí.","book",visitSchool("explore","Explorar cursos"));
+        waiting68?studentEmpty("Lecciones completadas",waiting68.title+" · Revisa el estado de tus actividades para finalizar el curso.","file",schoolButton("Ver entregas",'data-room="work" data-course="'+escapeHtml(waiting68.id)+'"')):list.length&&!list.some(finished63)?"":studentEmpty(list.length?"Explora otros cursos":"Encuentra tu primer curso","Elige un curso del catálogo. Cuando lo inicies podrás retomarlo aquí.","book",visitSchool("explore","Explorar cursos"));
       return `${lead}${list.length||acOwnRequest()||learnerEvents().some(e=>e.registered&&eventStage(e)==="Próximos")?updates(list,work):""}`;
     }
     function studentCourses(list){
@@ -2962,7 +2967,7 @@ if(application?.meeting&&![needsInfo,notApproved].includes(application.status)&&
           const accessible=enabledCourse(c);
           const requested=c.approval&&!c.approved;
           const pay=!requested&&c.paid&&!c.paymentValidated&&coursePayment(c);
-          const group=!accessible?"Por resolver":courseProgress(c)===100?"Completados":courseProgress(c)?"En curso":"Para empezar";
+          const group=!accessible||courseProgress(c)===100&&!evaluationReady(c)?"Por resolver":finished63(c)?"Completados":courseProgress(c)?"En curso":"Para empezar";
           const unit=c.lessons[progressCount(c)];
           const id=escapeHtml(c.id),title=escapeHtml(c.title),next=accessible&&unit;
           const open=accessible?`data-course="${id}"`:`data-access="${id}"`;
@@ -2999,7 +3004,7 @@ const groups=["Por corregir","Por entregar","En revisión","Aprobada","Con comen
     function validationLabel(v){
       if(!v)return pill("Pendiente","amber");
       if(v.status===confirmed)return pill("Validado","green");
-      if(isIssue(v))return pill(v.status===needsInfo?"Por corregir":"No aprobado","red");
+      if(v.type==="Pago")return pill(status58(v),v.status===notApproved?"red":"amber");if(isIssue(v))return pill(v.status===needsInfo?"Por corregir":"No aprobado","red");
       return v.studentReply?pill("En revisión"):pill("Pendiente","amber");
     }
     function validationPanelForUser(v,title){
@@ -3064,7 +3069,7 @@ const req=acOwnRequest();if(req&&accreditationChecks(req).includes(v)){trackCase
       const saved=state.certificates.slice().reverse();
       const pending=list.filter(credentials64);
       const identity=myIdentity();
-      return `<section class="desk-box cert52"><h2>Certificados de curso</h2><p>Completa las lecciones y los requisitos de cada curso. Solicita la revisión del equipo y vuelve aquí para guardar el PDF o compartir su enlace de validación.</p><a href="/validar/" target="_blank" rel="noopener">Verificar un certificado ↗</a></section>${legacy52()}${pending.some(c=>courseProgress(c)===100)?`<section class="desk-box school-proof">${validationPanelForUser(identity,"Verificación de identidad")}</section>`:""}
+      return `<section class="desk-box cert52"><h2>Certificados de curso</h2><p>Completa las lecciones y los requisitos de cada curso. Solicita la revisión del equipo y vuelve aquí para guardar el PDF o compartir su enlace de validación.</p><a href="/validar/" target="_blank" rel="noopener">Verificar un certificado ↗</a></section>${legacy52()}${pending.some(c=>courseProgress(c)===100&&evaluationReady(c))?`<section class="desk-box school-proof">${validationPanelForUser(identity,"Verificación de identidad")}</section>`:""}
        <section class="desk-box">${studentHeading("Mis certificados",pill(saved.filter(x=>!x.revoked).length+" vigentes · "+saved.filter(x=>x.revoked).length+" anulados"))}
         ${!saved.length&&!pending.length?emptyPanel("Sin certificados pendientes","Cuando registres avances en un curso, aquí verás los requisitos para obtener tu certificado.","medal"):""}
         <div class="school-stack">
@@ -3377,7 +3382,7 @@ return eventCard(e,false);
       });
       document.querySelectorAll("[data-document]").forEach(b=>b.onclick=()=>viewCertificate(state.certificates.find(x=>x.id===b.dataset.document)));
       document.querySelectorAll("[data-access]").forEach(b=>b.onclick=()=>courseAccess(state.courses.find(c=>c.id===b.dataset.access)));
-      document.querySelectorAll("[data-action=payment67]").forEach(b=>b.onclick=showPayments65);document.querySelectorAll("#app [data-reference]").forEach(b=>b.onclick=()=>sendReference(b.dataset.reference));
+      document.querySelectorAll("[data-action=payment67]").forEach(b=>b.onclick=()=>showPayments65(b.dataset.billId));document.querySelectorAll("#app [data-reference]").forEach(b=>b.onclick=()=>sendReference(b.dataset.reference));
       const menu=document.querySelector(".school .ops-toggle");
       if(menu)menu.onclick=()=>menu.setAttribute("aria-expanded",String(menu.getAttribute("aria-expanded")!=="true"));
       const panel=document.querySelector(".school .ops-tools");
@@ -4765,7 +4770,7 @@ form.querySelector("[data-staff-return]")?.addEventListener("click",()=>{if(form
         const pane=e.target.closest(".profile-block");
         if(pane)selectPref(pane.id.slice(5));
       },true);
-      function refreshProfile(message){
+      function refreshProfile(message){if(!form.isConnected)return;
         const key=tabs.find(b=>b.getAttribute("aria-pressed")==="true")?.dataset.pref;
         render();document.querySelector('[data-pref="'+key+'"]')?.click();
         if(message){
@@ -4884,16 +4889,19 @@ profileTools(form,admin);
       form.onsubmit=async e=>{
         e.preventDefault();if(busy)return;
         const p=draft();if(!p.name)return;
+        if(!ready||failed||profileBusy68){status.textContent="Espera a que el aula se sincronice antes de guardar.";return}
+        busy=true;profileBusy68=true;form.inert=true;save.disabled=true;status.textContent="Guardando perfil…";
+        try{
         if(admin){
           const {teamProfile,firstScreen,compactRows}=state;
           state.teamProfile=p;state.firstScreen=form.elements.landing.value;state.compactRows=form.elements.dense.checked;
-          try{saveState()}catch{Object.assign(state,{teamProfile,firstScreen,compactRows});status.dataset.mode="error";status.textContent="No se pudo guardar. Prueba con una foto más pequeña.";return}
+          try{saveState();await pending;if(failed)throw Error()}catch{Object.assign(state,{teamProfile,firstScreen,compactRows});status.dataset.mode="error";status.textContent="No se pudo confirmar el guardado. Revisa la conexión y vuelve a cargar el perfil.";return}
           refreshProfile("Perfil administrativo guardado");return;
         }
         const old=state.profile,oldName=own?.name;
         state.profile=p;if(own)own.name=p.name;const request=acOwnRequest();if(request)request.name=p.name;prepareChecks();
-        try{await authLab.save(p);saveState()}catch{state.profile=old;if(own)own.name=oldName;if(request)request.name=old.name;prepareChecks();status.dataset.mode="error";status.textContent="No se pudo guardar el perfil. Revisa la conexión y la extensión de los textos.";return}
-        photoPreview=p.photo;refreshProfile("Perfil y visibilidad guardados");
+        try{await authLab.save(p);if(state.profile!==p||!state.authenticated)return;saveState();await pending;if(failed)throw Error()}catch{state.profile=old;if(own)own.name=oldName;if(request)request.name=old.name;prepareChecks();status.dataset.mode="error";status.textContent="No se pudo guardar el perfil. Revisa la conexión y la extensión de los textos.";return}
+        photoPreview=p.photo;refreshProfile("Perfil y visibilidad guardados");}finally{busy=false;profileBusy68=false;form.inert=false;save.disabled=false}
       };
       if(admin)return;
       form.querySelector("#public-preview").onclick=()=>{
@@ -6435,7 +6443,7 @@ for(const t of state.discussions?.[c.id]||[])if(t.reported)tasks.push([c.title,t
         tasks.push([a.name,summary,"Acreditación","open-file",applicantKey(a),"award"]);
       }
       for(const v of state.validations){
-        if(activeValidation(v)&&!linked.has(v.id)&&v.status!==confirmed&&v.status!==notApproved)tasks.push([v.name,v.detail+" · "+(v.studentReply&&v.status==="Pendiente"?"Referencia recibida":v.status),v.type,"check",v.id,v.type==="Pago"?"card":"people"]);
+        if(activeValidation(v)&&!linked.has(v.id)&&v.status!==confirmed&&v.status!==notApproved)tasks.push([v.name,v.detail+" · "+(v.type==="Pago"?status58(v):v.studentReply&&v.status==="Pendiente"?"Referencia recibida":v.status),v.type,"check",v.id,v.type==="Pago"?"card":"people"]);
       }
       return tasks;
     }
@@ -6571,7 +6579,7 @@ for(const t of state.discussions?.[c.id]||[])if(t.reported)tasks.push([c.title,t
         tasks.push([a.name,summary,"Acreditación","open-file",applicantKey(a),"award"]);
       }
       for(const v of state.validations){
-        if(activeValidation(v)&&!linked.has(v.id)&&v.status!==confirmed&&v.status!==notApproved)tasks.push([v.name,v.detail+" · "+(v.studentReply&&v.status==="Pendiente"?"Referencia recibida":v.status),v.type,"check",v.id,v.type==="Pago"?"card":"people"]);
+        if(activeValidation(v)&&!linked.has(v.id)&&v.status!==confirmed&&v.status!==notApproved)tasks.push([v.name,v.detail+" · "+(v.type==="Pago"?status58(v):v.studentReply&&v.status==="Pendiente"?"Referencia recibida":v.status),v.type,"check",v.id,v.type==="Pago"?"card":"people"]);
       }
       return tasks;
     }
@@ -6593,19 +6601,19 @@ for(const t of state.discussions?.[c.id]||[])if(t.reported)tasks.push([c.title,t
     function enrollmentStatus(c){
       if(c.rejection)return "No aprobada";
       if(c.approval&&!c.approved)return "Por aprobar";
-      return c.paid&&!c.paymentValidated?"Pago pendiente":"Activa";
+      return c.paid&&!c.paymentValidated?paymentLabel68(coursePayment(c)):"Activa";
     }
     function coursePayment(c){
       return state.validations.find(v=>v.type==="Pago"&&v.courseId===c.id&&v.userId===learnerKey);
     }
     function enrollments(){
       const list=adminEnrollments();
-      return `<section class="desk-box">${controls("Buscar estudiante o curso",["Por aprobar","Activa","Pago pendiente","No aprobada"])}
+      return `<section class="desk-box">${controls("Buscar estudiante o curso",["Por aprobar","Activa","Pago pendiente","Pago en revisión","Pago no aprobado","No aprobada"])}
         ${list.map(c=>{
           const status=enrollmentStatus(c);
           const detail=state.profile.name+" · "+(c.rejection||c.access);
           return `<article class="ops-line" data-row="${status}"><span class="desk-avatar">${escapeHtml(initials(state.profile.name))}</span>${textCell(c.title,detail)}
-            ${pill(status,status==="Activa"?"green":c.rejection?"red":"amber")}${toolButton(status==="Por aprobar"?"Revisar":"Ver acceso","enrollment",c.id)}</article>`;
+            ${pill(status,status==="Activa"?"green":c.rejection||status==="Pago no aprobado"?"red":"amber")}${toolButton(status==="Por aprobar"?"Revisar":"Ver acceso","enrollment",c.id)}</article>`;
         }).join("")||emptyPanel("Sin inscripciones","Las solicitudes de los estudiantes aparecerán aquí.","people")}</section>`;
     }
     function reviewEnrollment(c){
@@ -6960,6 +6968,10 @@ function ledger58(){
  if(!isStaff())return payments58(state,learnerKey)
  return roster.flatMap(p=>(p._id===contextId?payments58(state,contextId):p.pay58||[]).map(v=>({...v,name:p.nombre,userId:p._id})))
 }
+function paymentLabel68(v){
+ if(!v)return "Pago pendiente"
+ return ({Validado:"Pago validado",Pendiente:"Pago pendiente","En revisión":"Pago en revisión",[notApproved]:"Pago no aprobado"})[status58(v)]||"Pago pendiente"
+}
 function status58(v){return v.status===confirmed?'Validado':v.status===needsInfo?'En revisión':isIssue(v)?v.status:v.draft66||v.studentReply?'En revisión':'Pendiente'}
 function cleanRef58(x){return String(x||'').trim().replace(/\s+/g,'').toUpperCase()}
 function duplicate58(ref,v){return ledger58().some(x=>(x.status===confirmed||x.draft66&&x.status!==notApproved)&&(x.userId!==v.userId||x.id!==v.id)&&cleanRef58(x.settled58?.ref||x.draft66?.ref||x.studentReply?.message)===cleanRef58(ref))}
@@ -6978,13 +6990,13 @@ function history65(){
  const rows=ledger58(),e=escapeHtml
  return '<details class="desk-box" id="history65" style="margin:12px 0;overflow-wrap:anywhere"><summary style="cursor:pointer;font-weight:750;color:#134da3">Mis pagos · '+rows.length+'</summary><p>Solo consulta. El equipo de Cioratoria registra y valida los pagos.</p>'+(!rows.length?'<p>Aún no tienes pagos registrados.</p>':rows.map(v=>{
  const x=v.settled58||v.draft66,done=v.status===confirmed
- return '<article style="padding:14px 0;border-top:1px solid #d8e5f8"><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between"><strong>'+e(course58(v)?.title||v.detail)+'</strong>'+pill(done?'Validado':v.status===notApproved?'No aprobado':'En revisión',done?'green':v.status===notApproved?'red':'blue')+'</div><p>'+(done?'Importe confirmado · '+e(money58(x)):v.draft66?'Importe registrado · '+e(money58(v.draft66)):'Importe de referencia · '+e(price58(v)))+'</p>'+(x?.ref?'<small>Referencia · '+e(x.ref)+'</small> ':'')+'<small>'+(done?'Validado':'Actualizado')+' · '+e(x?.date||v.history?.at(-1)?.date||v.studentReply?.date||'Sin fecha registrada')+'</small></article>'
+ return '<article data-bill68="'+e(v.id)+'" style="padding:14px 0;border-top:1px solid #d8e5f8"><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between"><strong>'+e(course58(v)?.title||v.detail)+'</strong>'+pill(status58(v),done?'green':v.status===notApproved?'red':'blue')+'</div><p>'+(done?'Importe confirmado · '+e(money58(x)):v.draft66?'Importe registrado · '+e(money58(v.draft66)):'Importe de referencia · '+e(price58(v)))+'</p>'+(x?.ref?'<small>Referencia · '+e(x.ref)+'</small> ':'')+'<small>'+(done?'Validado':'Actualizado')+' · '+e(x?.date||v.history?.at(-1)?.date||v.studentReply?.date||'Sin fecha registrada')+'</small></article>'
  }).join(''))+'</details>'
 }
-function showPayments65(){
+function showPayments65(id){
  if(!student())return
  state.activeView="profile";render()
- const el=document.getElementById('history65');if(el){el.open=true;el.scrollIntoView({block:'center'})}
+ const el=document.getElementById('history65');if(el){el.open=true;const target=Array.from(el.querySelectorAll('[data-bill68]')).find(b=>b.dataset.bill68===id);if(target)target.style.background='#edf6ff';(target||el).scrollIntoView({block:'center'})}
 }
 function panel58(){
  if(!isStaff())return history65()
@@ -7024,7 +7036,7 @@ if(contextId&&sessionStorage.getItem('new65')===contextId){sessionStorage.remove
 const rank=v=>['En revisión','Pendiente',notApproved,'Validado'].indexOf(status58(v))
  const rows=ledger58().sort((a,b)=>rank(a)-rank(b))
  const key66='ledger66-'+account.uid
- person.value=sessionStorage.getItem(key66)||''
+ person.value=sessionStorage.getItem(key66)||'';if(person.selectedIndex<0)person.value=''
  function paint(){
  sessionStorage.setItem(key66,person.value)
  const scope=rows.filter(v=>(!person.value||v.userId===person.value)&&(!kind.value||kind.value===(v.applicationId?'Acreditación':'Curso'))&&[v.name,v.userId,accounts49.get(v.userId)?.correo||roster.find(p=>p._id===v.userId)?.correo,v.detail,v.draft66?.ref,v.studentReply?.message,v.settled58?.ref].join(' ').toLowerCase().includes(q.value.trim().toLowerCase()))
@@ -7052,7 +7064,7 @@ const rank=v=>['En revisión','Pendiente',notApproved,'Validado'].indexOf(status
  list.onclick=ev=>{
  const btn=ev.target.closest('[data-pay58]');if(!btn)return
  const v=rows[btn.dataset.pay58]
- if(staff&&v.userId!==contextId){sessionStorage.setItem('review58',JSON.stringify([account.uid,v.userId,v.id]));return reloadWorkspace(v.userId)}
+ if(staff&&v.userId!==contextId){sessionStorage.setItem(key66,v.userId);sessionStorage.setItem('review58',JSON.stringify([account.uid,v.userId,v.id]));return reloadWorkspace(v.userId)}
  if(staff)return reviewCheck(v.id)
  if(v.status!==confirmed)return sendReference(v.id)
  const x=v.settled58
@@ -7551,7 +7563,7 @@ const obj=x=>x&&typeof x==="object"&&!Array.isArray(x)?x:{},arr=x=>Array.isArray
 const selectKeys=(o,fields)=>Object.fromEntries(fields.split(" ").filter(k=>o?.[k]!==undefined).map(k=>[k,o[k]]));
 const unpack=x=>{try{return obj(JSON.parse(x?.json||"{}"))}catch{return {}}};
 const pack=o=>({json:JSON.stringify(o)});
-let contextId="",roster=[],publicList=[],initialMap=new Map(),ready=false,pending=Promise.resolve(),queued=0,failed=false,remoteChange=false,publicData,workspaceUser;
+let profileBusy68=false;let contextId="",roster=[],publicList=[],initialMap=new Map(),ready=false,pending=Promise.resolve(),queued=0,failed=false,remoteChange=false,publicData,workspaceUser;
 const useAdmin=()=>account?.role==="admin";
 function showSync(){
  const b=document.querySelector("#ci-sync");
@@ -7577,7 +7589,7 @@ function mountSync(){
  document.querySelectorAll("[data-expediente]").forEach(link=>link.onclick=()=>reloadWorkspace(link.dataset.expediente));
  showSync();
 }
-window.addEventListener("beforeunload",e=>{if(queued||failed){e.preventDefault();e.returnValue=""}});
+window.addEventListener("beforeunload",e=>{if(profileBusy68||queued||failed){e.preventDefault();e.returnValue=""}});
 let public57;async function readPublic(){
  const [brand,items,cards]=await (public57&&Date.now()-public57.time<15000?public57.data:Promise.all([remoteDB.read("marca/general"),remoteDB.list("catalogo"),remoteDB.list("directorioPublico")]));if(!public57||Date.now()-public57.time>=15000)public57={time:Date.now(),data:[brand,items,cards]};
  publicData=unpack(brand);
