@@ -1,0 +1,8 @@
+
+.auth-panel input::-ms-reveal,.login-dialog input::-ms-reveal{display:none}
+.meter46:not([hidden]){display:grid;gap:7px;margin:10px 0 4px;text-align:left;--strength:#34577d;color:#253f62;font:14px/1.4 "CI Sans",Arial,sans-serif}
+.meter46[hidden]{display:none!important}
+.meter46[data-level="1"]{--strength:#c02242}.meter46[data-level="2"]{--strength:#aa5000}.meter46[data-level="3"]{--strength:#135cbb}.meter46[data-level="4"]{--strength:#027251}
+.rank46,.bars46{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.rank46 output{font-weight:700;color:var(--strength)}.bars46 i{height:5px;flex:1;border-radius:9px;background:#e2eaf4}.bars46 i.lit{background:var(--strength)}
+.meter46 .tip46{font-size:14px;color:#425c80;line-height:1.4}

@@ -1,0 +1,26 @@
+.goal51,.rubric51,.plan51,.filter51{border-radius:15px;padding:16px 18px;border:1px solid #d5e5fa;background:linear-gradient(110deg,#eff7ff,#fbfdff);color:#123666;min-width:0;margin:12px 0}
+.goal51 p,.grading51 p,.rubric51 p{margin:6px 0;line-height:1.55;color:#405977}
+.goal51 b,.rubric51 legend{font-weight:800;color:#124697}
+.study-room .lesson-copy,.lab-work .criteria,.gradebook .criteria,.grading-note p{white-space:pre-line;overflow-wrap:anywhere;line-height:1.7}
+.study-room .lesson-copy{font-size:17px;max-width:75ch}
+.ask51{display:inline-flex;gap:8px;align-items:center;padding:10px 14px;background:#ecf4ff;color:#144a9e;font:inherit;font-size:14px;font-weight:700;border-radius:11px;border:1px solid #c8dcf9;cursor:pointer;margin-top:12px}
+.ask51:hover,.row51 button:hover{background:#164aa6;color:white}
+.rubric51 label,.marks51 p,.row51,.stats51,.filter51 label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rubric51 label,.marks51 p{border-top:1px solid #dce8f6;padding:10px 0;flex-direction:row!important;overflow-wrap:anywhere}
+.rubric51 label input{max-width:88px}.marks51 b{white-space:nowrap}
+.grade-unit input[readonly]{background:#e6f6f2;color:#00684d;font-weight:800}
+.row51{padding:16px 0;border-top:1px solid #dde8f7;flex-wrap:wrap}.row51[hidden]{display:none!important}
+.row51 div{flex:1;min-width:0;overflow-wrap:anywhere}.row51 strong{display:block;font-size:17px;margin-top:4px}
+.row51 small{color:#41648b;font-size:13px}
+.stats51{justify-content:start;flex-wrap:wrap;margin:14px 0;gap:8px}
+.stats51 span{background:#e3efff;border-radius:10px;padding:8px 12px;font-size:14px;color:#154384;font-weight:700}
+.stats51 span:first-child{background:#fff0db;color:#8b4e07}.stats51 span:last-child{background:#d9f5ed;color:#00604c}
+.filter51 label{font-weight:700;font-size:14px;flex-wrap:wrap}
+.filter51 select{background:white;color:#154384;border:1px solid #c7daf2;border-radius:10px;padding:10px;font:inherit;min-width:0;max-width:min(100%,350px)}
+#talk .reply.by-staff,.moderate-list article.highlight{border-left:4px solid #166bd4;background:#f1f8ff}
+#talk .discussion-top{background:linear-gradient(110deg,#102c63,#006d99);border-radius:17px;padding:22px;color:white}
+#talk .discussion-top :is(h2,p){color:white}
+#talk .f-body .talk-text,.moderate-list article p{line-height:1.6;overflow-wrap:anywhere}
+#talk [data-forum-topic]{border-radius:16px;box-shadow:0 5px 18px #11336908}
+#talk [data-forum-topic][hidden],.moderate-list article[hidden],.gradebook [hidden]{display:none!important}
+@media(max-width:620px){.row51 div{flex-basis:100%}.filter51 select{width:100%}.goal51,.filter51,.rubric51,.plan51{padding:12px;margin:10px 0}.stats51 span{font-size:13px}.study-room .lesson-copy{font-size:16px}.grading51 .ops-tools{display:grid;grid-template-columns:minmax(0,1fr)}.grading51 .ops-tools>*{max-width:100%}}.tag51 select{display:block;width:100%;max-width:100%;padding:11px;border-radius:10px;background:white;color:#144076;border:1px solid #cbdcf5;font:inherit}.tag51{min-width:0;max-width:100%}

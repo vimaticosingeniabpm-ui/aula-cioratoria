@@ -1,0 +1,36 @@
+body .auth-panel .google-login-btn{display:flex;align-items:center;justify-content:center;gap:13px;width:100%;min-height:54px;background:#fff;color:#182e51;border:1px solid #b6cae4;border-radius:15px;box-shadow:0 3px 9px #143c7710;font-family:inherit;font-size:17px;font-weight:650;transition:background .2s,border-color .2s,box-shadow .2s}
+body .auth-panel .google-login-btn img{width:24px;height:24px;object-fit:contain}
+body .auth-panel .google-login-btn:hover{border-color:#568bd4;background:#f6faff;box-shadow:0 4px 14px #1c56aa22}
+body .auth-panel .google-login-btn:focus-visible{outline:3px solid #2681e3;outline-offset:3px}
+body .auth-panel .google-login-btn:active{background:#e9f3ff;box-shadow:none}
+body .auth-panel .auth-divider{margin:21px 0 18px}
+body .auth-panel .auth-input-wrap:focus-within{box-shadow:0 0 0 3px #1871d516;border-color:#2870d1}
+body .auth-panel .auth-mode-switch{background:#eff5fc;padding:5px;border-radius:15px}
+body .auth-panel .auth-mode-tab[aria-selected=true]{background:#fff;color:#104799;box-shadow:0 2px 7px #163b7020;border-radius:11px}
+@media(max-width:400px){body .auth-panel .google-login-btn{font-size:16px;gap:10px}}
+body .auth-panel button.google-login-btn img{position:static!important;transform:none!important;margin:0;flex:none}
+body .auth-panel button.google-login-btn span{flex:none;width:auto}
+body .auth-panel .auth-mode-tab[aria-selected=false]{background:transparent;box-shadow:none;color:#475e7d}
+.auth-panel.recovering44>:not(.recover44,.auth-help){display:none!important}
+.auth-panel.recovering44{scroll-margin-top:85px}
+.recover44{width:100%;color:#112e55;line-height:1.48;overflow-wrap:anywhere}
+.recover44 :is(.back44,.again44){color:#124fa4;background:none;border:0;padding:4px 0;cursor:pointer;font:inherit;font-size:15px;font-weight:650;text-align:left}
+.recover44 :is(.back44,.again44):hover{text-decoration:underline}
+.head44{display:flex;align-items:center;gap:12px;margin:20px 0 14px;color:#1555a4;font-size:12px;letter-spacing:1.3px}
+.head44 span{background:#e7f3ff;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;flex:none}
+.recover44 h2,.reset44 h2{font-size:clamp(25px,3vw,32px);line-height:1.12;letter-spacing:-.035em;color:#0a2853;margin:0 0 12px;outline:none}
+.recover44 p{color:#425b7c;margin:0;font-size:16px;line-height:1.5}
+.recover44 form{margin-top:22px}
+.recover44 label{font-weight:650}
+.input44{display:flex;align-items:center;border:1px solid #b6cae4;border-radius:12px;padding:0 14px;margin:7px 0 0;background:white;gap:10px}
+.input44:focus-within{border-color:#165bc2;box-shadow:0 0 0 3px #1871d516}
+.input44 svg{width:18px;color:#567499;flex:none}
+.input44 input{border:none;background:none;outline:none;font:inherit;min-width:0;width:100%;height:49px;color:#122b56;padding:0}
+.recover44 .auth-submit{width:100%;margin:17px 0 0;white-space:normal;min-height:49px;height:auto;padding:12px;line-height:1.3}
+
+.recover44 #error44{color:#ae1835;font-size:14px;margin:6px 0 0}
+.tip44{display:flex;gap:12px;background:#f0f6ff;border:1px solid #dae9fd;padding:16px;border-radius:15px;margin:20px 0 0}
+.tip44 p{margin:5px 0 0;font-size:15px}.tip44 a{color:#124fa4;text-decoration:underline}
+.recover44 ol{padding:0;list-style:none;counter-reset:step;margin:18px 0 0}.recover44 li{display:flex;gap:10px;margin:12px 0;font-size:16px}
+.recover44 li:before{counter-increment:step;content:counter(step);color:#1453ac;background:#ebf4ff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;flex:none;font-size:14px;font-weight:bold}
+.reset44 .ac-fields input{border-radius:12px;min-height:48px;border:1px solid #b6cae4;padding:10px}

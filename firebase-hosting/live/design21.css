@@ -1,0 +1,36 @@
+body .home-hero button.home-hero-sound{display:inline-grid!important;place-items:center;position:relative;padding:0!important;flex:0 0 48px;width:48px!important;min-width:48px!important;height:48px!important;min-height:48px!important;justify-self:center;align-self:center;color:white;background:#134474;border:1px solid #92d8ff;border-radius:50%;cursor:pointer}
+body .home-hero .home-hero-sound:before,body .home-hero .home-hero-sound:after{display:none!important}
+body .home-hero button.home-hero-sound[aria-pressed=true]{background:#80e4ff;color:#062653}
+.home-hero-sound svg{display:block;width:24px;height:24px}
+body .home-hero button.home-hero-sound:focus-visible{outline:3px solid white;outline-offset:4px}
+#ac-process .ac-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#ac-process .ac-steps .step21{--ink:#1157ae;--wash:#e4f1ff;padding:0 18px 20px;box-shadow:0 6px 18px #10357508;overflow:hidden;position:relative}
+#ac-process .step21:nth-child(2){--ink:#006c79;--wash:#dcf6f5}
+#ac-process .step21:nth-child(3){--ink:#514199;--wash:#eeeaff}
+#ac-process .step21:nth-child(4){--ink:#07684c;--wash:#dff6ed}
+#ac-process .step21 .step-title21{display:flex;justify-content:space-between;align-items:center;gap:6px;background:linear-gradient(110deg,var(--wash),white);margin:0 -18px 15px;padding:15px 18px;color:var(--ink)}
+.step-title21 strong{font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+.step-title21 b{font-size:24px;letter-spacing:-.03em;margin-left:5px}
+#ac-process .step21 h3{margin:0 0 7px;line-height:1.2;font-size:19px}
+#ac-process .step21 p{margin:0;color:#395477}
+#ac-process .ac-status .ac-status-icon{display:grid;place-items:center;padding:0;width:60px;height:60px;flex:none;border-radius:18px;background:#d8edff;color:#1257a0}
+#ac-process .ac-status .ac-status-icon svg{width:40px;height:40px}
+.cu-page .x-proof article{padding:22px 18px;background:linear-gradient(115deg,#f5faff,white);border:1px solid #d9e6f6;border-radius:18px}
+.cu-page .x-proof article b{font-size:20px;line-height:1.2;display:block}
+.cu-page .x-proof article span{width:46px;height:46px}
+.cu-page .x-proof p{margin-top:8px;line-height:1.48}
+.access21{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.access21>div{flex:1 1 300px}.access21 h2,.roles21 h2{margin:0}
+.access21 p,.roles21 p{color:#486183;font-size:16px;margin:6px 0}
+.roles21 input,.roles21 select{font:inherit;padding:12px;background:#f5faff;color:#102e58;border:1px solid #bcd0ec;border-radius:12px;max-width:100%;min-width:0}
+.roles21 input{margin:15px 0;width:100%}
+.roles21 article{padding:16px 0;border-top:1px solid #dfebf5;overflow-wrap:anywhere}
+.roles21 article strong{display:block;margin-bottom:8px}
+.roles21 article div{display:flex;flex-wrap:wrap;gap:8px}.roles21 select{flex:1 1 240px}
+.roles21 button:disabled{opacity:.45}.roles21 article span{color:#115b79;background:#e8f7ff;padding:5px 9px;border-radius:8px;font-size:14px}
+.roles21 [data-result21]{position:sticky;bottom:0;background:white;color:#124990}
+#certificate21{display:none}
+@media print{body:has(#certificate21)>*:not(#certificate21){display:none!important}body #certificate21{display:block!important;border:7px double #164eae;padding:12mm;text-align:center;color:#092652;background:white}#certificate21 p{font-size:17pt}#certificate21 h2{font-size:27pt}#certificate21 div img{width:200px;max-height:72px;object-fit:contain;margin-top:22px}}
+@media(max-width:980px){#ac-process .ac-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#ac-process .ac-steps{grid-template-columns:1fr}#ac-process .step21 .step-title21{padding:10px 17px}#ac-process .step21 svg{width:33px;height:33px}.cu-page .x-proof article{padding:16px}body .home-hero button.home-hero-sound{position:absolute;right:16px;top:16px;z-index:4}body .home-hero{position:relative}body .home-hero .home-hero-copy,body .home-hero .home-hero-copy>div:has(.home-hero-sound){position:static}}
+.home-hero-sound[aria-pressed=false] .wave21,.home-hero-sound[aria-pressed=true] .mute21{display:none!important}

@@ -1,0 +1,88 @@
+#practica { background: #f2f6fb; padding-block: clamp(2rem,4vw,4rem); }
+#practica .practice-grid {
+  grid-template-columns: minmax(0,1fr);
+  grid-template-areas: "intro" "lab" "method";
+  grid-template-rows: auto;
+  gap: 2rem;
+}
+.practice-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
+  align-items: center;
+  gap: clamp(1.25rem, 4vw, 3.5rem);
+}
+.practice-intro h1 em { color: #13648c; font: inherit; margin: 0; }
+.practice-film button:not([hidden]) { top: .65rem; bottom: auto; right: .65rem; }
+@media (max-width: 46rem) {
+  .practice-intro { grid-template-columns: minmax(0, 1fr); }
+}
+#practica .practice-intro p { max-width: 62ch; }
+#laboratorio {
+  display: grid;
+  grid-template-columns: minmax(17rem, .85fr) minmax(0,1.65fr);
+  border-radius: 1.5rem;
+  overflow: hidden;
+  padding: 0;
+  box-shadow: 0 16px 45px #0a254013;
+}
+.studio-setup, .studio-live { min-width: 0; padding: clamp(1.25rem,2.65vw,2.5rem); }
+.studio-setup h2 { margin-bottom: .8rem; }
+.studio-setup .outline-grid { grid-template-columns: 1fr; }
+.studio-setup .lab-outline { margin-top: 1.5rem; padding-top: 1rem; }
+.studio-live {
+  background: radial-gradient(ellipse at 15% 30%, #183b63, #091e39 76%);
+  color: white;
+}
+.studio-live .lab-stages { margin: 0; gap: .6rem; }
+.studio-live .lab-stages li {
+  background: #ffffff09;
+  border: 1px solid #ffffff33;
+  color: #fff;
+  border-radius: .8rem;
+}
+.studio-live .lab-stages span { color: #c2d6ee; }
+.studio-live .lab-stages li button { color: inherit; opacity: 1; }
+.studio-live .lab-stages li[aria-current] { background: #ffda91; color: #0a1c40; }
+.studio-live .lab-stages li[aria-current] span { color: #533d14; }
+.studio-live .lab-stages li.is-complete { background: #145854; }
+.studio-live .lab-stages button:not(:disabled):hover { background: #ffffff24; }
+.studio-live .lab-session {
+  padding: 2rem 0;
+  background: none;
+  grid-template-columns: clamp(8rem,14vw,12rem) minmax(0,1fr);
+  gap: 2rem;
+}
+.studio-live .lab-clock { width: 100%; box-shadow: 0 0 0 8px #ffffff09; }
+.studio-live .lab-clock::before { inset: 7px; background: #102945; }
+.studio-live .lab-time { font-size: clamp(2rem,3.4vw,3rem); letter-spacing: -.045em; }
+.studio-live .lab-prompt h3 { font-size: clamp(1.55rem,2.5vw,2.3rem); }
+.studio-live .lab-example { font: 400 1.12rem/1.45 var(--body); }
+.studio-live .lab-actions { margin-top: 0; gap: .65rem; }
+.studio-live .lab-actions .button { flex: 1 1 auto; padding-inline: .9rem; min-height: 3rem; }
+.studio-live :is([data-record],[data-video]) { background: #ffffff10; border: 1px solid #9aafc7; color: white; }
+.studio-live :is([data-record],[data-video]):hover { background: #31557c; }
+.studio-live [data-video]::before { content: ""; width: 1rem; height: .72rem; background: #ff8989; clip-path: polygon(0 0,68% 0,68% 35%,100% 5%,100% 95%,68% 65%,68% 100%,0 100%); margin-right: .5rem; }
+.studio-live .lab-privacy { color: #c9d8ec; margin-top: .9rem; }
+.studio-live .is-recording { color: #ffb1aa; }
+.studio-live video { display: block; width: 100%; max-height: 42vh; background: #061427; border-radius: .85rem; margin-block: .75rem; }
+.studio-live [data-camera] { transform: scaleX(-1); }
+.studio-live .voice-review, .studio-live .lab-result { color: var(--navy); background: white; padding: 1rem; border-radius: 1rem; }
+.studio-live :focus-visible { outline-color: #ffda91; }
+#practica .practice-method { display: grid; grid-template-columns: 38% 1fr; column-gap: 3rem; align-items: start; }
+.practice-method .practice-photo { grid-row: 1 / 5; }
+@media (max-width: 65rem) {
+  #laboratorio { grid-template-columns: minmax(0,1fr); }
+  .studio-live .lab-session { grid-template-columns: 9rem minmax(0,1fr); }
+  #practica .practice-method { display: block; }
+}
+@media (max-width: 38rem) {
+  #practica .practice-grid { gap: 1.2rem; }
+  .studio-setup, .studio-live { padding: 1.1rem .9rem; }
+  .studio-live .lab-session { grid-template-columns: 1fr; gap: 1rem; text-align: center; padding-block: 1.4rem; }
+  .studio-live .lab-clock { width: 7.2rem; justify-self: center; }
+  .studio-live .lab-stages { gap: .25rem; }
+  .studio-live .lab-stages li button { font-size: .87rem; padding: .6rem .05rem; }
+  .studio-live .lab-actions .button { padding-inline: .55rem; font-size: .94rem; }
+  .studio-live [data-lab-start] { flex-basis: 100%; }
+  .studio-live .lab-prompt .personal-cue { text-align: left; }
+}

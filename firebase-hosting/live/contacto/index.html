@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es"><head><script>let dest=location.search+location.hash;if(location.search.includes('oobCode')||['#cursos','#mision','#acreditacion'].includes(location.hash))location.replace('/aula/'+dest);else if(location.pathname.startsWith('/cursos/')&&(location.search.includes('objetivo=')||['#ruta-formacion','#comparar','#practicar'].includes(location.hash))&&!location.pathname.includes('programas'))location.replace('/cursos/programas/'+dest);else{function checkSession(){try{if(sessionStorage.getItem('ciPrivate'))location.replace('/aula/')}catch{}}checkSession();window.addEventListener('pageshow',checkSession)}</script><style>@font-face{font-family:"CI Sans";src:url(/assets/fonts/source-sans-3-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}ci-top{display:block;min-height:62px}.ci-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:16px 0}.ci-paths a{padding:17px 20px;background:#f1f7ff;color:#143c81;text-decoration:none;border:1px solid #d2e4fc;border-radius:16px;font-size:17px;font-weight:700}.ci-paths a:last-child{background:#effbf9;color:#075e66;border-color:#c9eae8}.ci-paths a:hover{box-shadow:0 4px 16px #173f781a}.ci-paths small{display:block;margin-top:4px;font-size:15px;font-weight:400}.ci-paths b{float:right}</style><script src="/top42.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Contacta a CIORATORIA por WhatsApp en Colombia o Bolivia, o por correo. Consulta por cursos, mentorías, eventos y capacitaciones.">
+  <meta name="theme-color" content="#0a1c40">
+  <title>Contacto y alianzas | CIORATORIA</title>
+  
+  <link rel="preload" href="/assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/experience.css">
+  <link rel="stylesheet" href="/editorial.css">
+  <link rel="stylesheet" href="/journey.css">
+  <link rel="stylesheet" href="/contact.css">
+  <link rel="stylesheet" href="/identidad.css">
+  <script src="/site.js" defer></script>
+  <link rel="icon" type="image/svg+xml" href="/icon29.svg"><link rel="stylesheet" href="/brand14.css?v=14"><link rel="stylesheet" href="/design17.css"><link rel="stylesheet" href="/layout19.css"><link rel="stylesheet" href="/design37.css"></head>
+<body id="inicio"><a class="skip-link" href="#contenido">Saltar al contenido</a><ci-top page="contacto"></ci-top>
+
+  <main id="contenido" class="contact-page" tabindex="-1">
+    <header class="contact-hero">
+      <div class="wrap contact-hero-content">
+        <div class="contact-intro">
+          <p class="contact-kicker">Contacto</p>
+          <h1 id="contacto-titulo">Hablemos de <span>oratoria.</span></h1>
+          <p class="contact-intro-text">¿Quieres hablar con más seguridad, acreditar tu experiencia o encontrar la voz para tu próximo evento? Te ayudamos a elegir un curso, organizar una capacitación o contactar con un conferencista.</p>
+          <div class="contact-intro-actions"><a class="button button-gold" href="#orientacion">Escríbenos <span aria-hidden="true">↓</span></a></div>
+        </div>
+      </div>
+      <figure class="contact-hero-image">
+        <img src="/assets/oratoria-practica.webp" width="1536" height="1024" fetchpriority="high" alt="">
+      </figure>
+    </header>
+
+    <section id="orientacion" class="write19" aria-labelledby="write-title">
+<form class="ask19">
+<div class="msg19">
+<label id="write-title" for="mensaje19">¿En qué podemos ayudarte?</label>
+<p id="help19">Cuéntanos qué quieres lograr. Si organizas un evento, incluye la fecha, la ciudad y el tipo de público para que podamos orientarte mejor.</p>
+<textarea id="mensaje19" name="mensaje" rows="5" required maxlength="850" aria-describedby="help19"></textarea>
+<div class="hint19"><span>¿Buscas una idea? Elige un ejemplo para empezar.</span><span id="count19">0 / 850</span></div>
+<div class="topics19"><button type="button">Cursos</button><button type="button">Capacitaciones</button><button type="button">Conferencistas</button><button type="button">Acreditación</button><button type="button">Eventos</button></div>
+</div>
+<fieldset id="contacto-directo" aria-describedby="channel-help19">
+<legend>¿Por dónde quieres escribirnos?</legend>
+<p id="channel-help19">Elige la sede para conversar por WhatsApp o usa el correo si prefieres enviar una propuesta con archivos adjuntos.</p>
+<div class="choices19">
+<label><input type="radio" name="canal" value="573132197682" checked><span class="flag19 ci-flag co" aria-hidden="true"></span><span><b>WhatsApp Colombia</b><small>+57 313 219 7682</small></span><img src="/assets/social/whatsapp.svg" width="23" height="23" alt=""></label>
+<label><input type="radio" name="canal" value="59174283079"><span class="flag19 ci-flag bo" aria-hidden="true"></span><span><b>WhatsApp Bolivia</b><small>+591 742 83079</small></span><img src="/assets/social/whatsapp.svg" width="23" height="23" alt=""></label>
+<label><input type="radio" name="canal" value="email"><svg width="25" height="25" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#1264bd" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m3 6 9 7 9-7"/></svg><span><b>Correo electrónico</b><small>cursos@cioratoria.com</small></span></label>
+</div>
+</fieldset>
+<div class="send19"><p role="status">Se abrirá WhatsApp con tu mensaje listo para revisar y enviar.</p><button class="button button-navy" type="submit">Enviar mensaje <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M21 3 3 10l8 3 3 8zM11 13 21 3"/></svg></button></div>
+</form></section><script defer src="/contact31.js"></script><section class="contact-resources" aria-labelledby="recursos-titulo">
+      <div class="wrap contact-resources-layout">
+        <div>
+          <h2 id="recursos-titulo">Explora CIORATORIA</h2>
+          <ul class="contact-resources-links">
+            <li><a href="/cursos/">Ver cursos de oratoria</a></li>
+            <li><a href="/eventos/#eventos">Ver encuentros y eventos</a></li>
+          </ul>
+        </div>
+        <figure class="section-photo contact-resources-photo">
+          <img src="/assets/contacto-conversacion.webp" width="960" height="640" alt="Una mano deja un bolígrafo junto a un cuaderno abierto." loading="lazy" decoding="async">
+        </figure>
+      </div>
+    </section>
+  </main>
+<ci-foot id="pie"></ci-foot>
+
+  </body></html>

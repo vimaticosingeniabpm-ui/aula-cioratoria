@@ -1,0 +1,33 @@
+dialog.notice62{width:min(620px,96vw);max-width:96vw;max-height:94dvh;border-radius:22px;padding:0;background:white;color:#102c5e;overflow:hidden}
+.notice62 .ac-scroll{display:flex;flex-direction:column;max-height:90dvh;padding:0;overflow:hidden}
+.notice62 header{background:linear-gradient(115deg,#102557,#19478d 65%,#067da7);padding:20px 24px;color:white}
+.notice62 header h2{color:white;font-size:24px;margin:0 0 4px;line-height:1.2}.notice62 header span{color:#bfefff;font-size:14px}
+.notice62 button:not(.ac-dismiss){font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left;padding:0}
+.notice62 button:focus-visible{outline:2px solid #1681de;outline-offset:-2px}
+.notice62 .filters62{padding:12px 20px 0;border-bottom:1px solid #dce6f3}
+.notice62 .tabs62,.notice62 .pair62,.notice62 .actions62,.notice62 footer,.notice62 footer button{display:flex;align-items:center;gap:8px}
+.notice62 .tabs62{padding:4px;background:#eff5fc;border-radius:12px}
+.notice62 .tabs62 button{flex:1;padding:9px 2px;font-size:14px;font-weight:650;text-align:center;border-radius:9px;color:#40597b}
+.notice62 .tabs62 button[aria-pressed=true]{background:#154aab;color:white;box-shadow:0 2px 6px #12325d22}
+.notice62 .pair62{margin-top:12px}
+.notice62 .pair62 label,.notice62 select{display:flex;align-items:center;gap:8px;padding:0 10px;height:42px;border-radius:10px;border:1px solid #c6d8ee;min-width:0;font:inherit;font-size:14px;color:#24446e;background:white}
+.notice62 .pair62 label{flex:1}.notice62 .pair62 input{min-width:0;width:100%;font:inherit;border:0;background:transparent;padding:0;color:inherit}
+.notice62 .actions62,.notice62 footer{justify-content:space-between;font-size:14px;color:#526989;min-height:44px}
+.notice62 .actions62 button,.notice62 footer button,.notice62 button.more62{color:#104aa5;font-weight:650;font-size:14px;min-height:40px}
+.notice62 .actions62 button:disabled{color:#74849a;cursor:default}
+.notice62 .feed62{padding:0 16px 12px;overflow-y:auto;overscroll-behavior:contain;min-height:85px}
+.notice62 h3{font-size:13px;color:#4c6686;margin:16px 6px 7px;text-transform:uppercase;letter-spacing:.08em}
+.notice62 article{border:1px solid #e1eaf6;display:flex;align-items:center;margin:6px 0;border-radius:14px}
+.notice62 article.new62{background:#f1f7ff;border-color:#cee2fd}
+.notice62 article:hover{border-color:#86b9f1}
+.notice62 button.main62{display:flex;gap:12px;flex:1;min-width:0;padding:14px 0 14px 12px;align-items:flex-start}
+.ico62{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;background:#dcecff;color:#1754ae}
+.ico62.cat0,.ico62.cat1{background:#d2f6f1;color:#026658}.ico62.cat2{background:#fff1cf;color:#875015}.ico62.cat4{background:#eee6ff;color:#5639aa}
+.text62{display:grid;gap:4px;flex:1;overflow-wrap:anywhere;min-width:0;font-size:14px;color:#425d7e;line-height:1.4}
+.text62 strong{font-weight:600;font-size:16px;color:#122e57}.new62 .text62 strong{font-weight:750}
+.text62 small{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px;font-size:13px;color:#1551a5;font-weight:650}.text62 time{color:#516a8a;font-weight:400}
+.notice62 button.toggle62{display:grid;place-items:center;width:44px;min-height:46px;flex:none}.toggle62 span{width:12px;height:12px;border-radius:50%;border:2px solid #9eb1ca}.new62 .toggle62 span{border-color:#1164d9;background:#1164d9;box-shadow:0 0 0 4px #dceaff}
+.notice62 footer{border-top:1px solid #e0e9f7;padding:6px 20px}.notice62 .empty62{padding:24px 8px;text-align:center}.empty62 p{font-size:14px;color:#41597a}
+@media(max-width:540px){.notice62 header{padding:16px}.notice62 .filters62{padding:10px 12px 0}.notice62 .feed62{padding:0 9px 10px}.notice62 footer{padding:4px 12px}.notice62 .tabs62{gap:2px}.notice62 .pair62 select{max-width:43%}.notice62 .pair62 input{font-size:16px}.notice62 button.main62{padding-left:8px;gap:7px}.ico62{width:30px;height:30px;border-radius:10px}.notice62 footer button,.notice62 .actions62 button,.notice62 .tabs62 button{font-size:13px}.text62 strong{font-size:15px}.notice62 .ac-scroll{max-height:94dvh}}
+@media(max-height:540px){.notice62 .ac-scroll{overflow:auto}.notice62 .feed62{flex:none;overflow:visible}}dialog.notice62 .tabs62 button[aria-pressed=true]{background:#154aab;color:white;font-weight:700}dialog.notice62 footer button{font-weight:650;color:#154aab}dialog.notice62 .actions62 button:disabled{opacity:.65}
+@media(max-width:540px){dialog.notice62 .pair62 select{max-width:46%;padding:0 5px;font-size:13px}dialog.notice62 .pair62 input::placeholder{font-size:14px}}

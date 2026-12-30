@@ -1,0 +1,48 @@
+#programas .editorial-heading{display:block}
+#programas-titulo{max-width:100%;text-wrap:balance}
+.home-hero-figure{overflow:hidden}
+.home-hero .home-hero-figure video{height:125%;object-position:10% top;transform:scale(1.1);transform-origin:left top}
+@media(max-width:50rem){.home-hero .home-hero-figure video{object-position:52% top;transform:none}}
+.sales29{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:20px}
+.sales29 a,.sales29 button.cu-main-button{display:inline-flex;align-items:center;justify-content:center;text-align:center;font-size:15px;font-weight:700;line-height:1.2;min-height:46px;padding:12px 16px;margin:0!important;border-radius:12px;text-decoration:none}
+.sales29 a:first-of-type{background:#123d94;color:#fff}
+.sales29 a:last-child{background:#e4faf2;color:#056240;border:1px solid #87d4ba}
+.sales29 button.cu-main-button{background:#eaf2ff;color:#153975}
+.sales29 a:hover,.sales29 button:hover{filter:brightness(.93)}
+@media(max-width:620px){.sales29>*{width:100%}}
+.cu-page .x-hero + #cu-courses{margin-top:clamp(32px,4vw,54px)}
+.sales29 a:has(.wa30){gap:8px}
+.sales29 a img.wa30{position:static;width:20px;height:20px;flex:none;object-fit:contain;filter:brightness(.72)}
+
+.banner31,.layout31{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(300px,1fr);gap:22px;margin-top:20px;align-items:start;color:#112e56}
+.banner31{align-items:center;color:white;border-radius:22px;padding:clamp(22px,3vw,40px);background:repeating-radial-gradient(ellipse at 90% 160%,transparent 0 16px,#85dfff13 17px 18px),linear-gradient(110deg,#081e4c,#114a91 72%,#027d9f)}
+.banner31 h1{color:white;font-size:clamp(32px,4vw,50px);letter-spacing:-.04em;margin:10px 0 0;line-height:1.08}
+.banner31 strong,.banner31 .cu-kicker{color:#8eeaff}.banner31 strong{font-size:21px}
+.banner31 p{margin:14px 0 0;line-height:1.5;max-width:58ch;color:#eff7ff}
+.facts31{background:#08255066;padding:6px 18px;border-radius:16px;border:1px solid #ffffff40}
+.facts31 span,.side31 li,.pdf31,.title31{display:flex;align-items:center;gap:10px}
+.facts31 span{padding:13px 0;font-weight:600}.facts31 span+span{border-top:1px solid #ffffff33}
+.facts31 svg{color:#88f0ff;flex:none}
+.outline31,.side31 section{background:white;border:1px solid #d7e5f6;border-radius:18px;padding:clamp(16px,2vw,26px);box-shadow:0 6px 22px #10376708}
+.layout31 h2{margin:0;color:#0b2953;font-size:22px;line-height:1.2}
+.title31{justify-content:space-between}.title31 b{background:#e0f6f4;color:#006562;border-radius:20px;padding:6px 12px;white-space:nowrap;font-size:14px}
+.outline31 small{display:block;font-size:15px;color:#4c6484;margin-top:5px;font-weight:400}
+.outline31 details{border:1px solid #d9e5f5;margin-top:12px;border-radius:14px;overflow:hidden}
+.outline31 summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:13px;font-size:17px;font-weight:700;padding:15px}
+.outline31 summary::-webkit-details-marker{display:none}
+.outline31 summary b,.side31 li b{display:grid;place-items:center;background:#eaf3ff;color:#124fa2;border-radius:10px;width:38px;height:38px;flex:none}
+.outline31 summary i{margin-left:auto;border:solid #1c5ca6;border-width:0 2px 2px 0;width:9px;height:9px;transform:rotate(45deg);flex:none}
+.outline31 details[open] i{transform:rotate(225deg)}
+.outline31 details[open] summary,.outline31 summary:hover{background:#eff6ff}
+.outline31 details[open] summary b{background:#164fa7;color:white}
+.outline31 details>div{padding:17px;line-height:1.5}.outline31 p{margin:0}
+.outline31 details section{padding:14px;background:#eefaf8;border-radius:10px;margin-top:14px;color:#165452}.outline31 strong{display:block;color:#00665c;margin-bottom:4px}
+.side31{display:grid;gap:16px;min-width:0}.side31 p{color:#405778;line-height:1.5;margin:12px 0}
+.side31 ul{padding:0;margin:0}.side31 li{margin-top:9px}.side31 li b{width:28px;height:28px}
+.side31 .sales29{margin-top:14px}.side31 .sales29 a{width:100%}.pdf31{color:#1455a1;font-weight:700}
+@media(max-width:850px){.banner31,.layout31{grid-template-columns:minmax(0,1fr);gap:16px}.outline31 summary{padding:12px;gap:10px}.layout31 h2{font-size:19px}.facts31 span{padding:9px 0}}
+
+.mission-detail .outline31 summary::after{content:none!important;display:none!important}
+.mission-detail .outline31 summary span{flex:1}
+.mission-detail .outline31 summary i{margin-right:5px}
+.mission-detail .outline31 summary:focus-visible{outline:3px solid #249adb;outline-offset:-3px}

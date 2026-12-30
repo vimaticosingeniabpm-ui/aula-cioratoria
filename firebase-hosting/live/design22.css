@@ -1,0 +1,15 @@
+.home-method-film-media{display:grid;align-items:center;background:#07172d}
+.home-method-film .home-method-film-copy{padding:clamp(22px,2.5vw,38px);gap:15px}
+.home-method-film .home-method-film-copy h3{max-width:20ch;font-size:clamp(26px,2.4vw,38px)}
+.home-method-film-copy p:not(.home-method-film-kicker){color:#e3efff;line-height:1.55;margin:0}
+.home-method-film-copy .lab22{align-self:start;background:white;color:#103a83;font-size:15px;text-align:center;white-space:normal}
+.photo22{position:relative;overflow:hidden;border-radius:18px}
+.photo22 span{position:absolute;bottom:14px;left:14px;color:white;background:#071e43e8;padding:8px 14px;border-radius:12px;font-size:14px;font-weight:650}
+#equipo .team-head img.seal22{display:block;position:static;margin:12px 0 0;width:min(100%,175px);height:auto;border:none;box-shadow:none;border-radius:0;object-fit:contain}
+.cu-page .x-proof article{--ink:#10449d;--light:#41baff;--wash:#e6f3ff;position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(135deg,var(--wash),white 78%);padding:22px;flex-direction:column;align-items:start;gap:16px;box-shadow:0 6px 20px #092e6409}
+.cu-page .x-proof article:nth-child(2){--ink:#006265;--light:#20d6bc;--wash:#dcfaf3}
+.cu-page .x-proof article:nth-child(3){--ink:#442795;--light:#a58aff;--wash:#eee9ff}
+.cu-page .x-proof article:after{content:'';position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(circle at 100% -15%,transparent 0 10px,var(--light) 11px 12px);mask-image:radial-gradient(ellipse 60% 65% at top right,black,transparent);opacity:.36}
+.cu-page .x-proof article span.tile22{display:grid;place-items:center;width:66px;height:66px;flex:none;background:linear-gradient(145deg,var(--light),var(--ink));box-shadow:0 5px 12px #092e6426,inset 0 2px 1px #ffffff69;color:var(--ink);border-radius:20px}
+.cu-page .x-proof article span.tile22 svg{width:60px;height:60px}
+@media(max-width:660px){.cu-page .x-proof article{padding:18px;flex-direction:row;gap:14px}.cu-page .x-proof article span.tile22{width:52px;height:52px;border-radius:16px}.cu-page .x-proof article span.tile22 svg{width:49px;height:49px}.cu-page .x-proof article b{font-size:18px}}

@@ -1,0 +1,26 @@
+.nav61{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0 4px}
+#talk .nav61 button,.mod60 .nav61 button{cursor:pointer;font:inherit;font-size:14px;font-weight:650;line-height:1.3;padding:9px 12px;min-height:40px;border:1px solid #cddff8;border-radius:10px;color:#124e97;background:white}
+#talk .nav61 .jump61,.mod60 .nav61 .jump61{color:#006457;background:#ddf8f1;border-color:#bbe8df}
+#talk .nav61 .write61{color:white;background:#174ea7}
+#talk .nav61 .more61,.mod60 .nav61 .more61{width:100%;background:#f1f6ff}
+#talk .nav61 .match61,.mod60 .nav61 .match61{background:#fff3d5;color:#724300;border-color:#f0ca79}
+#talk .nav61 button:hover,.mod60 .nav61 button:hover{box-shadow:0 0 0 2px #8fbcfa}
+#talk .f-body .reply.hit61,.mod60 .f-comment.hit61{box-shadow:inset 4px 0 #df9c1b;background:#fffbef}
+#talk .f-body .reply:focus,.mod60 .f-comment:focus{outline:3px solid #2785e5;outline-offset:2px}
+#talk .discussion-tools .scope61{display:none}
+#talk .class-forum-topic summary,.mod60 article{scroll-margin-top:92px}
+#talk .f-activity,#talk .f-main{min-width:0}
+#talk .f-main .last60{font-weight:500;line-height:1.5}
+.mod60 .replies60 .best61{background:#eafbf6;border-color:#64c4ad}
+#talk .f-body .reply button,.mod60 .f-comment button{min-height:38px}
+@media(max-width:680px){
+#talk .discussion-tools button[data-scope]{display:none!important}
+#talk .discussion-tools .scope61{display:block;width:100%;min-height:44px;padding:8px 12px;border-radius:11px;border:1px solid #c7dbf6;background:#fff;color:#12396d;font:inherit;font-size:15px}
+#talk .discussion-tools{margin:8px 0}
+#talk .head60{margin-bottom:8px}
+#talk .nav61 button,.mod60 .nav61 button{flex:1 1 auto;font-size:13px;min-height:42px;padding:8px}
+#talk .f-main strong{line-height:1.45}
+#talk .f-body .reply .f-by{display:flex;flex-wrap:wrap;gap:7px}
+#talk .f-body .reply .f-by small{margin-left:0}
+#talk .discussion-tools input,#talk textarea,.mod60 textarea{font-size:16px}
+}

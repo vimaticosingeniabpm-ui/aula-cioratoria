@@ -1,0 +1,13 @@
+body .auth-panel .google-login-btn{display:flex;align-items:center;justify-content:center;gap:13px;width:100%;min-height:54px;background:#fff;color:#182e51;border:1px solid #b6cae4;border-radius:15px;box-shadow:0 3px 9px #143c7710;font-family:inherit;font-size:17px;font-weight:650;transition:background .2s,border-color .2s,box-shadow .2s}
+body .auth-panel .google-login-btn img{width:24px;height:24px;object-fit:contain}
+body .auth-panel .google-login-btn:hover{border-color:#568bd4;background:#f6faff;box-shadow:0 4px 14px #1c56aa22}
+body .auth-panel .google-login-btn:focus-visible{outline:3px solid #2681e3;outline-offset:3px}
+body .auth-panel .google-login-btn:active{background:#e9f3ff;box-shadow:none}
+body .auth-panel .auth-divider{margin:21px 0 18px}
+body .auth-panel .auth-input-wrap:focus-within{box-shadow:0 0 0 3px #1871d516;border-color:#2870d1}
+body .auth-panel .auth-mode-switch{background:#eff5fc;padding:5px;border-radius:15px}
+body .auth-panel .auth-mode-tab[aria-selected=true]{background:#fff;color:#104799;box-shadow:0 2px 7px #163b7020;border-radius:11px}
+@media(max-width:400px){body .auth-panel .google-login-btn{font-size:16px;gap:10px}}
+body .auth-panel button.google-login-btn img{position:static!important;transform:none!important;margin:0;flex:none}
+body .auth-panel button.google-login-btn span{flex:none;width:auto}
+body .auth-panel .auth-mode-tab[aria-selected=false]{background:transparent;box-shadow:none;color:#475e7d}

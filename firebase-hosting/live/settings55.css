@@ -1,0 +1,21 @@
+.prefs55,.logs55{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;color:#122f60}
+.prefs55 h2,.logs55 h2{margin:0;font-size:20px}
+.prefs55 h2:not(:first-child){padding-top:20px;border-top:1px solid #deebf7}
+.prefs55 p,.logs55 p{margin:0;color:#455f80;line-height:1.55}
+.prefs55 label{display:grid;gap:7px;font-size:15px;font-weight:650}
+.prefs55 :is(select,input:not([type=checkbox])),.search55{width:100%;min-width:0;background:white;padding:12px;border:1px solid #bbd0ee;border-radius:11px;color:#122f60;font:inherit;font-weight:500}
+.prefs-grid55,.prefs55 .lab-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.prefs-grid55 label:has(input[type=checkbox]){display:flex;align-items:center;padding:14px;border-radius:13px;background:#f4f7fb;border:1px solid #e1eafa;cursor:pointer}
+.prefs-grid55 label:has(input:checked){background:#edf9f7;color:#006454;border-color:#c5ebe6}
+.prefs55 input[type=checkbox]{width:19px;height:19px;accent-color:#00786f}
+.prefs55 summary{font-weight:700;color:#16499c;cursor:pointer}
+.prefs55 details{padding:17px;border:1px solid #dbe6f7;background:#f5f9ff;border-radius:14px}.prefs55 details p{margin:12px 0}
+.logs55 .filters48{margin:0}.logs55 [role=status]{font-size:14px;color:#4f6685}
+.logs55 .row51{border-left:3px solid #9cc8fb;padding-left:16px}.logs55 .row51 strong{font-size:16px}
+.logs55 [hidden]{display:none!important}
+.inbox-panel .search55{margin:0 0 14px}
+.inbox-panel .inbox-list button{border-radius:14px;padding:14px;overflow-wrap:anywhere}
+.inbox-panel .inbox-list button.fresh{box-shadow:inset 4px 0 #1765bf;background:#eef6ff}
+.inbox-panel .inbox-list small{display:block;color:#36537b}
+.school.compact :is(.school-work,.school-line,.meeting-card),.compact .row51{padding-block:9px}
+@media(max-width:650px){.prefs-grid55,.prefs55 .lab-pair,.logs55 .filters48{grid-template-columns:minmax(0,1fr)}.prefs55 .ops-final,.inbox-panel .inbox-tools{flex-wrap:wrap}.prefs55 .ops-final button{width:100%}.logs55 .filters48>*{max-width:100%}.inbox-panel .inbox-tools select{width:100%}}.prefs55 [hidden]{display:none!important}

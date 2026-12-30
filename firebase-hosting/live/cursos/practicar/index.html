@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es"><head><script>let dest=location.search+location.hash;if(location.search.includes('oobCode')||['#cursos','#mision','#acreditacion'].includes(location.hash))location.replace('/aula/'+dest);else if(location.pathname.startsWith('/cursos/')&&(location.search.includes('objetivo=')||['#ruta-formacion','#comparar','#practicar'].includes(location.hash))&&!location.pathname.includes('programas'))location.replace('/cursos/programas/'+dest);else{function checkSession(){try{if(sessionStorage.getItem('ciPrivate'))location.replace('/aula/')}catch{}}checkSession();window.addEventListener('pageshow',checkSession)}</script><style>@font-face{font-family:"CI Sans";src:url(/assets/fonts/source-sans-3-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}ci-top{display:block;min-height:62px}.ci-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:16px 0}.ci-paths a{padding:17px 20px;background:#f1f7ff;color:#143c81;text-decoration:none;border:1px solid #d2e4fc;border-radius:16px;font-size:17px;font-weight:700}.ci-paths a:last-child{background:#effbf9;color:#075e66;border-color:#c9eae8}.ci-paths a:hover{box-shadow:0 4px 16px #173f781a}.ci-paths small{display:block;margin-top:4px;font-size:15px;font-weight:400}.ci-paths b{float:right}</style><script src="/top42.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Laboratorio de oratoria. Círculo Internacional de Oratoria. Habla como un líder.">
+  <meta name="theme-color" content="#0a1c40">
+  <title>Laboratorio de oratoria | CIORATORIA</title>
+  
+  <link rel="preload" href="/assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/experience.css">
+  <link rel="stylesheet" href="/editorial.css">
+  <link rel="stylesheet" href="/journey.css?v=formacion-video">
+  <link rel="stylesheet" href="/identidad.css">
+  <link rel="stylesheet" href="/studio.css?v=practicar-video">
+  <script src="/site.js" defer></script>
+  <script src="/cursos/video.js?v=practicar" defer></script>
+  <script src="/practice.js?v=25" type="module"></script>
+<link rel="icon" type="image/svg+xml" href="/icon29.svg"><link rel="stylesheet" href="/brand14.css?v=14"><link rel="stylesheet" href="/design25.css"><link rel="stylesheet" href="/design37.css"></head>
+<body id="inicio"><a class="skip-link" href="#contenido">Saltar al contenido</a><ci-top page="catalog"></ci-top>
+
+  <main id="contenido" tabindex="-1">
+
+    <section id="practica" class="section practice inner-page interior-content" aria-labelledby="practica-titulo">
+      <div class="wrap practice-grid">
+        <header class="page-intro practice-intro">
+          <div>
+            <p class="panel-context"><a href="/cursos/">Cursos</a> <span aria-hidden="true">/</span> Laboratorio de oratoria</p>
+            <h1 id="practica-titulo">Ensaya tu <em>discurso</em></h1>
+            <p>Practica con el reloj, graba tu voz o usa la cámara para revisar también tus gestos y tu postura.</p>
+          </div>
+          <figure class="formation-film practice-film">
+            <video width="1280" height="720" playsinline preload="auto" controls
+                   aria-label="Pierde el miedo a hablar en público. Una oradora gana confianza en el escenario y recibe el aplauso del público."
+                   src="https://cioratoria.ingenia-bpm-9224.chatgpt.site/assets/cioratoria-practicar.mp4"></video>
+            <button type="button" hidden>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 9h4l5-4v14l-5-4H3z"/>
+                <path class="waves" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>
+                <path class="mute" d="m16 10 5 5m0-5-5 5"/>
+                <path class="replay" d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>
+              </svg>
+              <span></span>
+            </button>
+          </figure>
+        </header>
+        <div class="lab" id="laboratorio" hidden>
+          <div class="studio-setup">
+            <div class="lab-head">
+              <h2>Prepara tu ensayo</h2>
+              <label class="field-label" for="tema-practica">Tema de práctica</label>
+              <select id="tema-practica">
+                <option value="idea">Presentar una idea</option>
+                <option value="experiencia">Compartir un aprendizaje</option>
+                <option value="accion">Invitar a una acción</option>
+                <optgroup label="Retos de oratoria">
+                  <option value="teatro">Abre una conferencia</option>
+                  <option value="debate">Defiende una postura</option>
+                  <option value="reunion">Lidera una reunión</option>
+                  <option value="clase">Explica una idea en clase</option>
+                  <option value="brindis">Haz un brindis</option>
+                </optgroup>
+              </select>
+              <fieldset class="practice-duration">
+                <legend class="field-label">Duración del ensayo</legend>
+                <div>
+                  <label><input type="radio" name="duracion" value="60" checked><span>1 min</span></label>
+                  <label><input type="radio" name="duracion" value="120"><span>2 min</span></label>
+                  <label><input type="radio" name="duracion" value="180"><span>3 min</span></label>
+                  <label><input type="radio" name="duracion" value="300"><span>5 min</span></label>
+                </div>
+              </fieldset>
+            </div>
+            <details class="lab-outline">
+              <summary>Escribe tu esquema</summary>
+              <p class="lab-privacy">Tus notas aparecerán en lugar de los ejemplos durante cada etapa. Selecciona una etapa para ver cómo queda.</p>
+              <div class="outline-grid">
+                <label>Despegue<textarea data-note rows="2" maxlength="500" placeholder="Mi primera frase"></textarea></label>
+                <label>Ascenso<textarea data-note rows="2" maxlength="500" placeholder="Mi idea y un ejemplo"></textarea></label>
+                <label>Órbita<textarea data-note rows="2" maxlength="500" placeholder="Mi frase final"></textarea></label>
+              </div>
+              <button class="button button-soft" type="button" data-copy-outline>Copiar esquema</button>
+              <button class="button button-soft" type="button" data-download-outline>Descargar texto</button>
+              <p class="copy-status" data-copy-status role="status" hidden></p>
+              <label class="copy-fallback" hidden>Esquema para copiar<textarea rows="5" readonly></textarea></label>
+            </details>
+          </div>
+          <div class="studio-live">
+            <ol class="lab-stages" aria-label="Etapas de la práctica">
+              <li aria-current="step"><button type="button" data-preview-stage aria-pressed="true">Despegue <span>15 s</span></button></li>
+              <li><button type="button" data-preview-stage aria-pressed="false">Ascenso <span>30 s</span></button></li>
+              <li><button type="button" data-preview-stage aria-pressed="false">Órbita <span>15 s</span></button></li>
+            </ol>
+            <div class="lab-session">
+              <div class="lab-clock" id="reloj-practica">
+                <span class="lab-time" data-time role="timer" aria-label="Tiempo restante">1:00</span>
+              </div>
+              <div class="lab-prompt">
+                <p class="category" data-lab-status role="status">Preparación</p>
+                <h3 data-lab-stage>Despegue</h3>
+                <p data-lab-instruction>Enuncia tu idea de una manera que invite a escuchar.</p>
+                <p class="lab-example" data-lab-example>«¿Qué cambiaría si pudiéramos resolver este problema en la mitad del tiempo?»</p>
+              </div>
+            </div>
+            <video data-camera muted autoplay playsinline hidden aria-label="Vista previa de la cámara"></video>
+            <div class="lab-actions">
+              <button class="button button-gold" type="button" data-lab-start>Iniciar ensayo</button>
+              <button class="button button-navy" type="button" data-record hidden>Grabar audio</button>
+              <button class="button button-navy" type="button" data-video hidden>Grabar video</button>
+              <button class="button button-soft" type="button" data-stop-record hidden>Terminar y revisar</button>
+              <button class="button button-soft" type="button" data-lab-reset hidden>Reiniciar</button>
+            </div>
+            <p class="lab-privacy" role="status" data-record-status></p>
+            <section class="voice-review" aria-labelledby="voice-title" hidden>
+              <h3 id="voice-title">Escucha tu ensayo</h3>
+              <audio controls preload="metadata" aria-label="Tu última grabación"></audio>
+              <video controls playsinline preload="metadata" hidden aria-label="Tu último video"></video>
+              <div>
+                <a data-save-audio download>Descargar audio</a>
+                <button type="button" data-delete-audio>Borrar grabación</button>
+              </div>
+            </section>
+            <div class="lab-result" data-lab-result hidden>
+              <fieldset><legend>¿Cómo te fue?</legend><p>Revisa tu ensayo y marca lo que lograste. Tus respuestas se quedan aquí.</p>
+<label><input type="checkbox"> Capté la atención desde el inicio.</label><label><input type="checkbox"> Expliqué la idea principal con un ejemplo.</label><label><input type="checkbox"> Hablé con calma y dejé pausas.</label><label><input type="checkbox"> Terminé con un mensaje claro.</label></fieldset>
+<p id="feedback25" aria-live="polite"></p><strong>¿Quieres orientación personalizada?</strong><p>Consulta por una mentoría. Tu grabación no se enviará.</p><a class="button" id="ask25" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>
+            </div>
+          </div>
+        </div>
+        <div class="practice-method">
+          <figure class="section-photo practice-photo">
+            <img src="/assets/practica-ensayo.webp" srcset="/assets/practica-ensayo-640.webp 640w, /assets/practica-ensayo.webp 960w" sizes="(max-width: 52rem) 92vw, 39vw" width="960" height="640" alt="Un orador ensaya frente a un celular montado en un trípode." loading="lazy" decoding="async">
+          </figure>
+          <h2>Técnica del despegue del cohete</h2>
+          <p>Prepara una idea central y divide tu discurso en tres momentos.</p>
+          <ol class="practice-steps" data-reveal>
+            <li><div><span>Inicio</span><h3>Despegue</h3></div><p>Abre con una pregunta, una escena o una idea que despierte curiosidad.</p></li>
+            <li><div><span>Desarrollo</span><h3>Ascenso</h3></div><p>Explica una idea central y apóyala con un ejemplo concreto.</p></li>
+            <li><div><span>Conclusión</span><h3>Órbita</h3></div><p>Recupera tu idea central y cierra con una frase o una acción.</p></li>
+          </ol>
+          <a class="inline-link" href="https://www.instagram.com/cioratoria/p/DYTFUL2jUmN/">Ver la técnica en Instagram</a>
+        </div>
+
+      </div>
+    </section>
+
+    </main><ci-foot id="pie"></ci-foot>
+
+  </body></html>

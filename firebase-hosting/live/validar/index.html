@@ -1,0 +1,26 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Verificar certificado · Cioratoria</title><link rel="icon" href="/icon29.svg"><style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(150deg,#092558,#075186 45%,#eef6ff 45%);font:16px/1.55 system-ui;color:#112d58;display:grid;place-items:center;padding:20px}main{max-width:560px;width:100%;background:white;border-radius:23px;padding:clamp(20px,5vw,44px);box-shadow:0 14px 60px #09295720;overflow-wrap:anywhere}h1{line-height:1.15;font-size:29px}input,button{border-radius:12px;padding:13px;font:inherit;width:100%;border:1px solid #abc7ed;margin:6px 0 10px}button{color:white;background:#17459e;cursor:pointer;font-weight:700}a{color:#17459e}section:not(:empty){background:#eff6ff;border-radius:14px;padding:15px;margin:15px 0;white-space:pre-line}section[data-ok=true]{color:#00644f;background:#e2f8ef}section[data-ok=false]{background:#ffedf1;color:#97243b}
+</style><main><a href="/"><img width="170" alt="Cioratoria" src="/cioratoria-logo-mejorado.png"></a><h1>Verifica un certificado</h1><p>Escribe el código del certificado de curso y compara los datos con el documento que recibiste.</p><form><label>Código de verificación<input required maxlength="40" autocomplete="off" spellcheck="false"></label><button>Verificar certificado</button></form><section role="status"></section><a href="/contacto/">Contactar con Cioratoria</a></main><script>
+const input=document.querySelector('input'),out=document.querySelector('section'),form=document.querySelector('form')
+let count=0
+form.onsubmit=async e=>{
+ e.preventDefault()
+ const id=input.value.trim().toUpperCase(),seq=++count
+ delete out.dataset.ok
+ if(!/^CI-[A-F0-9]{24}$/.test(id)){out.textContent='Revisa el código. Los certificados verificables empiezan por CI- seguido de 24 caracteres.';return}
+ out.textContent='Consultando el registro…'
+ try{
+ const res=await fetch('https://firestore.googleapis.com/v1/projects/cioratoria-aula/databases/(default)/documents/certificados/'+id,{cache:'no-store'})
+ const x=(await res.json()).fields
+ if(seq!==count)return
+ if(res.status===404){out.textContent='Código no registrado. Comprueba los caracteres o consulta con Cioratoria.';return}
+ if(!res.ok||!x)throw Error()
+ const valid=x.vigente.booleanValue===true
+ out.dataset.ok=String(valid)
+ out.textContent=[valid?'Certificado vigente':'Certificado anulado',x.nombre.stringValue,x.curso.stringValue,x.horas.stringValue&&x.horas.stringValue+' horas','Emitido el '+new Date(x.fecha.timestampValue).toLocaleDateString('es-CO',{timeZone:'America/Bogota'}),id].filter(Boolean).join('\n')
+ }catch{if(seq===count)out.textContent='No pudimos consultar el registro. Inténtalo de nuevo.'}
+}
+input.oninput=()=>{count++;out.textContent=''}
+window.onhashchange=()=>{input.value=location.hash.slice(1);input.oninput();if(input.value)form.requestSubmit()}
+window.onhashchange()
+</script></html>

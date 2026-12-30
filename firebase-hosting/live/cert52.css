@@ -1,0 +1,6 @@
+.cert52 p{color:#445f84;line-height:1.6}.cert52 h2,.cert52 h3{color:#102e60;margin:0}.cert52 article{border-top:1px solid #dbe7f8;padding:18px 0;overflow-wrap:anywhere}.cert52 a{color:#12489f;font-weight:700}
+.checks52,.actions52{display:flex;flex-wrap:wrap;gap:10px;margin:15px 0}
+.checks52 span{background:#fff3dc;color:#854900;font-weight:650;font-size:14px;padding:9px 12px;border-radius:10px}.checks52 span.ok{color:#016452;background:#ddf8ef}
+.paper.diploma52{background:linear-gradient(135deg,#eef7ff,white 35%,white 75%,#fffaed);border:6px double #c89b43;padding:clamp(15px,4vw,38px);color:#112d62;overflow-wrap:anywhere;text-align:center}
+.diploma52 svg{color:#bc840e}.diploma52 h3{font-size:clamp(20px,3vw,29px);color:#154c9f}.diploma52 small{display:block;margin-top:10px}.diploma52 strong{letter-spacing:.05em}
+@media print{.actions52{display:none!important}.paper.diploma52{break-inside:avoid}}

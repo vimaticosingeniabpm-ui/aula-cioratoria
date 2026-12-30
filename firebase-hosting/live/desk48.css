@@ -1,0 +1,38 @@
+.admin48{--navy:#102f60;--line:#dae6f5}
+.admin48 .desk-main .desk-banner{background:linear-gradient(115deg,#102857,#154c9a 66%,#00749c);border-radius:20px;padding:24px}
+.admin48 .desk-main .desk-banner h1{letter-spacing:-.035em;font-size:clamp(23px,2.4vw,33px)}
+.admin48 .team-nav,.admin48 .desk-box,.metrics48 button{box-shadow:0 5px 18px #12387708;border:1px solid var(--line);border-radius:18px;background:white}
+.admin48 #admin-links [data-admin-tab]{min-height:42px;border-radius:10px;font-weight:600;transition:background-color .15s}
+.admin48 #admin-links [aria-current=page]{background:#163f89;color:white;box-shadow:0 3px 8px #12469520}
+.admin48 #admin-links [aria-current=page] svg{color:white}
+.admin48 #admin-links .ci-fold{margin-top:13px;letter-spacing:.065em;font-size:11px;padding:9px 10px;border-radius:8px}
+.admin48 #admin-links [data-group=enroll]{background:#eaf3ff;color:#174f9c}
+.admin48 #admin-links [data-group=reviews]{background:#def7f2;color:#006657}
+.admin48 #admin-links [data-group=agenda]{background:#f1ecff;color:#604299}
+.admin48 #admin-links [data-group=dimensions]{background:#edf2f9;color:#41577b}
+.admin48 .sync-row{padding:8px 12px;border-radius:12px;background:#edf4fc;color:#35547b;font-size:13px;gap:8px;flex-wrap:wrap}
+.board48{display:grid;gap:18px;min-width:0;color:var(--navy)}
+.board48 .desk-box{margin:0;padding:22px;min-width:0}
+.metrics48{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.metrics48 button{display:grid;text-align:left;padding:16px;grid-template-columns:auto 1fr;align-items:center;gap:10px;color:var(--navy);transition:.18s;cursor:pointer}
+.metrics48 button:hover{transform:translateY(-2px);border-color:#529df1}
+.metrics48 span,.list48 article>span{width:39px;height:39px;display:grid;place-items:center;border-radius:13px;color:#185abd;background:#e9f3ff}
+.metrics48 button:first-child span{color:#9d5709;background:#fff1da}
+.metrics48 button:nth-child(3) span{color:#006a60;background:#dcf7f2}
+.metrics48 button:last-child span{color:#6641b5;background:#f1ebff}
+.metrics48 b{font-size:26px}.metrics48 small{grid-column:1/-1;font-size:14px;font-weight:650}
+.head48,.filters48,.foot48,.list48 article{display:flex;align-items:center;gap:12px}
+.head48{justify-content:space-between;flex-wrap:wrap}
+.board48 p,.board48 h2{margin:0}.board48 p,.foot48{color:#486181;font-size:14px}
+.filters48{margin:16px 0 6px}
+.filters48 :is(input,select){min-width:0;max-width:100%;padding:10px 12px;background:#f8fbff;border:1px solid #cadbf1;border-radius:10px;color:#133765;font:inherit;font-size:15px}
+.filters48 input{flex:1}
+.list48 article{padding:15px 0;border-bottom:1px solid var(--line)}
+.list48 article>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.list48 small{color:#1756a4;font-size:12px;font-weight:650}
+.list48 strong{display:block;margin:3px 0;font-size:16px}
+.board48 .ops-btn{background:#eef6ff;border:1px solid #c8defa;color:#124e9e;border-radius:10px;min-height:39px;white-space:nowrap}
+.board48 .ops-btn:hover{color:white;background:#174ca0}
+.foot48{margin-top:14px;flex-wrap:wrap}.foot48 span{margin-right:auto}
+@media(max-width:1050px){.metrics48{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.admin48 .desk-main .desk-banner,.board48 .desk-box{padding:15px}.metrics48{gap:8px}.metrics48 button{padding:11px;gap:6px}.metrics48 small{font-size:13px}.filters48{display:grid;gap:8px}.filters48 input,.filters48 select{width:100%;font-size:16px}.list48 article>span{display:none}.list48 article{gap:6px}.board48 .ops-btn{font-size:13px;padding:8px}.board48{gap:12px;grid-template-columns:minmax(0,1fr)}}

@@ -1,0 +1,56 @@
+body .home-hero .home-kicker,body .home-hero h1 em,body .home-hero .home-team-link,body .contact-page .contact-hero h1 span,body .contact-page .contact-kicker,body .about-hero h1 span{color:#80e4ff!important}
+body .home-hero .button-gold,body .contact-hero .button-gold,body .button.button-gold{background:#80e4ff!important;border-color:#80e4ff!important;color:#062653!important}
+body .button.button-gold:hover{background:#a9eeff!important}
+[data-reto] a svg{width:20px;height:20px;flex:none;margin-right:6px}
+.x-notice{background:#e9f6ff;padding:14px 16px;color:#164274;border-radius:12px;font-size:15px;line-height:1.5}
+.cu-page .cu-banner.x-hero{isolation:isolate;position:relative;background:#092657!important;min-height:340px;padding:clamp(26px,4vw,54px);display:flex;align-items:center;overflow:hidden;border-radius:24px}
+.x-hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#071e49 1%,#0b3068 38%,#0b3068e6 46%,#12387400 77%),url('/assets/oratoria-taller.webp') right center/61% auto no-repeat}
+.cu-page .x-hero .cu-banner-copy{width:54%;max-width:550px}
+.cu-page .x-hero h1{font-size:clamp(34px,4.3vw,56px);letter-spacing:-.045em;line-height:1.04;margin:12px 0}
+.x-hero h1 span{display:block;color:#80e4ff}
+.cu-page .x-hero p{font-size:18px;line-height:1.5;max-width:460px;margin-bottom:24px}
+.x-links{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.x-links a{color:#dcf6ff;text-decoration:underline;text-underline-offset:5px;font-size:16px;font-weight:650}
+.cu-page .x-hero .cu-main-button{background:#80e4ff;color:#06265c;box-shadow:none}
+.x-proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 32px}
+.x-proof article{border:1px solid #d9e8f6;background:#f6faff;border-radius:16px;padding:20px;display:flex;align-items:flex-start;gap:12px}
+.x-proof article:nth-child(2){background:#f1fbfb;border-color:#d2edee}
+.x-proof article:nth-child(3){background:#f8f6ff;border-color:#e7e3fa}
+.x-proof span,.x-ac-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:14px;background:#e1eeff;color:#1754b0}
+.x-proof article:nth-child(2) span,.ci-benefits article:nth-child(2) .x-ac-icon{background:#d5f6ee;color:#00756d}
+.x-proof article:nth-child(3) span,.ci-benefits article:nth-child(3) .x-ac-icon{background:#ebe6ff;color:#5745ac}
+.x-proof b{font-size:18px;color:#102b57}
+.x-proof p,.x-lab p{margin:4px 0 0;color:#385377;font-size:16px;line-height:1.45}
+.cu-page .mission .mission-copy h3{font-size:clamp(28px,3vw,38px);letter-spacing:-.035em}
+.cu-page .mission .mission-copy p{font-size:17px;line-height:1.5}
+.cu-page .mission .space{background:linear-gradient(0deg,#041c4bb8,transparent 65%),url('/assets/oratoria-practica.webp') center/cover!important;min-height:220px}
+.cu-page .mission .space>*{display:none!important}
+.x-lab{display:grid;grid-template-columns:35% 1fr;align-items:stretch;overflow:hidden;background:#f0f8ff;border-radius:22px;border:1px solid #d3e7fb;margin:34px 0 14px}
+.x-lab img{width:100%;height:100%;object-fit:cover;min-height:230px}
+.x-lab>div{padding:clamp(22px,3.4vw,42px)}
+.x-lab h3,.ci-benefits.x-benefits h3{font-size:clamp(24px,2.6vw,32px);margin:8px 0 12px;letter-spacing:-.03em;color:#102b57}
+.x-lab a{margin-top:20px;text-decoration:none}
+.x-lab ul{list-style:none;display:flex;gap:8px;flex-wrap:wrap;padding:0;margin:16px 0 0}
+.x-lab li{background:white;padding:6px 12px;color:#124886;border-radius:14px;font-size:14px;font-weight:650}
+#ac-process .ac-steps{gap:12px}
+#ac-process .ac-steps li{padding:17px;border-radius:16px;background:white;border:1px solid #dce9f6}
+#ac-process .ac-steps li p{font-size:16px;line-height:1.48}
+#ac-process .ac-step-top:after{display:none}
+#ac-process .x-benefits{background:linear-gradient(120deg,#0c2656,#124482 70%,#006f98);color:#fff;padding:clamp(18px,3vw,34px)}
+#ac-process .x-benefits>h3{color:white}
+#ac-process .x-benefits>p{color:#dfedff;max-width:780px;font-size:17px}
+#ac-process .x-benefits>small{color:#89eaff;letter-spacing:.12em;font-weight:750}
+#ac-process .x-benefits article{padding:20px;color:#385377}
+#ac-process .x-benefits article b{display:block;margin-top:14px;font-size:19px;line-height:1.25;color:#0d2c59}
+.x-example{display:block;border-top:1px solid #e0eaf6;padding-top:10px;margin-top:14px;font-size:14px;color:#155699;font-weight:650}
+@media(max-width:850px){.x-proof article{flex-direction:column;padding:15px}.cu-page .x-hero .cu-banner-copy{width:62%}.x-hero:after{background-size:cover,cover;background-position:center,center 36%}}
+@media(max-width:650px){.cu-page .cu-banner.x-hero{padding:0;display:block}.cu-page .x-hero .cu-banner-copy{width:100%;padding:0 22px 28px}.cu-page .x-hero:after{display:block;position:static;aspect-ratio:2.2;background:linear-gradient(transparent 47%,#092657),url('/assets/oratoria-taller.webp') center 42%/cover}.cu-page .cu-banner.x-hero{display:flex;flex-direction:column-reverse;align-items:stretch}.cu-page .x-hero p{font-size:16px}.x-links{gap:15px}.x-proof{grid-template-columns:1fr;gap:8px}.x-proof article{flex-direction:row;align-items:center}.x-proof p{font-size:15px}.x-lab{grid-template-columns:1fr}.x-lab img{min-height:0;aspect-ratio:2.15}.x-lab a{white-space:normal}.x-proof b{font-size:17px}}
+
+#ac-process{scroll-margin-top:84px}
+.x-links .cu-main-button{margin:0!important}
+.cu-page .x-hero .cu-banner-copy{padding-block:0}
+.home-method-film-copy .ci-rocket{max-width:240px;border-radius:15px;margin:0 auto 16px}
+.home-method-film-copy .home-method-film-kicker{color:#80e4ff!important}
+.sc-wa img{max-width:20px!important;width:20px!important;max-height:20px!important;margin-right:7px;filter:brightness(.48)}
+@media(min-width:851px){.x-hero:after{background-size:100% 100%,auto 100%;background-position:center,right top}.cu-page .cu-banner.x-hero{padding:42px}.cu-page .x-hero .cu-banner-copy{padding:0}}
+@media(max-width:650px){.cu-page .cu-banner.x-hero:after{background-position:center,center 8%}.cu-page .x-hero .cu-banner-copy{padding:0 22px 26px}.cu-page .x-hero h1{font-size:clamp(29px,8.4vw,36px);max-width:none}.x-lab img{object-position:center 10%;aspect-ratio:1.85}.home-method-film-copy .ci-rocket{width:138px;margin:0 0 14px}}

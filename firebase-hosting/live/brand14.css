@@ -1,0 +1,35 @@
+body .home-hero .home-kicker,body .home-hero h1 em,body .contact-page .contact-kicker,body .contact-page .contact-hero h1 span,body .home-hero .home-team-link{color:#bdeaff!important}
+body .home-hero .button-gold,body .contact-hero .button-gold,body .button.button-gold{background:#bdeaff!important;color:#072553!important;border-color:#bdeaff!important;box-shadow:none!important}
+body .button.button-gold:hover{background:#e0f6ff!important}
+body .home-hero .home-kicker:before, body .contact-hero .contact-kicker:before{background:#8cdbff!important}
+body .home-hero .home-team-link{line-height:1.5;text-wrap:balance}
+@media(min-width:801px){body .about-team .about-people{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.ci-flag{width:24px;height:16px;display:inline-block;vertical-align:middle;border-radius:3px;box-shadow:0 0 0 1px #112e561c,0 2px 4px #12295120;margin-right:7px;background:linear-gradient(#ffcd00 50%,#003893 50% 75%,#ce1126 75%)}
+.ci-flag.bo{background:linear-gradient(#d52b1e 33.33%,#f9e300 33.33% 66.66%,#007934 66.66%)}
+#orientacion{padding:clamp(32px,5vw,76px) 5%;background:#eff7ff;scroll-margin-top:72px}
+#orientacion form{max-width:680px;margin:auto;background:white;border:1px solid #d7e5f6;box-shadow:0 14px 44px #193b6c0a;border-radius:24px;padding:clamp(22px,4vw,42px);display:grid;gap:16px;color:#112e58}
+#orientacion h2{margin:0;font-size:clamp(26px,4vw,36px);letter-spacing:-.03em}
+#orientacion label{font-weight:700;display:grid;gap:7px}
+#orientacion textarea,#orientacion select{padding:13px 14px;background:#f7fbff;border:1px solid #afc6e2;color:#112e58;border-radius:11px;font:400 16px/1.5 inherit;font-family:inherit;font-size:16px;width:100%;min-width:0;resize:vertical}
+#orientacion button{justify-self:start;border:none;cursor:pointer}
+#orientacion small{font-size:14px;line-height:1.5}
+.ci-rocket{display:block;width:100%;height:auto;background:#081c43}
+body .ac-banner.finder{background:linear-gradient(90deg,#092350 0%,#0a2858 39%,#0a2858e8 49%,transparent 73%),url('/assets/eventos-auditorio.webp') right center/60% auto no-repeat,#092350!important}
+body .ac-banner.finder .ac-intro{max-width:58%}
+body .ac-banner.finder .ac-tools{max-width:100%}
+@media(max-width:900px){body .ac-banner.finder{background:#092350!important;display:flex!important;flex-direction:column;padding:0!important;align-items:stretch!important}body .ac-banner.finder:before{content:"";display:block!important;position:static!important;width:100%!important;height:auto!important;aspect-ratio:2.5;background:linear-gradient(transparent 64%,#092350),url('/assets/eventos-auditorio.webp') center/cover!important;opacity:1!important;transform:none!important}body .ac-banner.finder .ac-intro{max-width:100%;width:100%;padding:0 22px 26px}}
+.ci-benefits,.ci-extra{margin:24px 0;padding:clamp(18px,3vw,32px);border-radius:20px;background:#edf6ff;color:#102d59;line-height:1.55}
+.ci-benefits h3,.ci-extra h3{font-size:22px;line-height:1.2;margin:0 0 9px}
+.ci-benefits p,.ci-extra p{margin:5px 0;font-size:16px}
+.ci-benefits>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:18px}
+.ci-benefits article{background:white;border:1px solid #dbe9f8;padding:18px;border-radius:14px}
+.ci-benefits b,.ci-extra small{color:#1354ac;font-weight:750}
+.ci-extra{display:flex;align-items:center;flex-wrap:wrap;gap:20px;justify-content:space-between;background:#f3f8fc}
+.ci-extra small{text-transform:uppercase;letter-spacing:.1em}
+.ci-extra a{font-weight:700;color:#1150ac;text-decoration:none}
+body .account-bar #ci-mode{border:1px solid #c5dcfa;border-radius:10px;background:#eff6ff;color:#114da5;font:inherit;font-weight:700;padding:9px 13px;cursor:pointer;white-space:nowrap}
+@media(max-width:680px){body .account-bar #ci-mode{font-size:13px;padding:7px}body .account-bar:has(#ci-mode) .account-home span{display:none}body .account-bar:has(#ci-mode) .account-home img{width:min(27vw,115px)}body .account-bar:has(#ci-mode)>div{gap:4px;padding-inline:6px}}
+body .ac-person .ac-grade:after{content:none!important}
+body .about-hero h1 span,body .about-hero .eyebrow{color:#bdeaff!important}
+body .ac-banner.finder .ac-tools input{min-width:0}
+@media(max-width:365px){body .account-bar:has(#ci-mode) .account-home img{width:23vw}body .account-bar #ci-mode{font-size:12px;padding:4px}}

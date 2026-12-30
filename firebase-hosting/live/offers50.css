@@ -1,0 +1,22 @@
+.sales50{border:1px solid #cfe1f7;border-radius:17px;padding:19px;background:linear-gradient(130deg,#f1f8ff,#fff);display:grid;gap:14px;min-width:0}
+.course-editor .sales50 :is(input,select,textarea){background:white;min-width:0;max-width:100%}
+.course-editor .lab-form [data-stage]:not([hidden]){display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.sales50 p,.lib50>p{color:#435f82;line-height:1.55;margin:0 0 8px}
+.course-editor .ops-steps li[aria-current=step]{background:#16469b;color:white;border-radius:10px}
+.lib50 .ops-course{border-radius:18px;box-shadow:0 4px 14px #1037740a}
+.lib50 .ops-course-body h2{margin:10px 0}
+.offer50.cu-card:not([hidden]){grid-column:1/-1;display:grid!important;grid-template-columns:minmax(0,34%) minmax(0,1fr);align-items:stretch;background:white;border:1px solid #d5e4f6;border-radius:21px;overflow:hidden;scroll-margin-top:90px;color:#112f61;box-shadow:0 9px 28px #1738680a}
+.offer50 .media50{position:relative;min-height:200px;background:linear-gradient(140deg,#103969,#00a7bc)}
+.offer50 .media50 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.offer50 .body50{padding:clamp(18px,3vw,32px);overflow-wrap:anywhere}
+.offer50 .body50 small{color:#1267ad;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.offer50 .body50 h3{font-size:clamp(23px,2vw,30px);line-height:1.15;margin:9px 0;color:#102e62}
+.offer50 .body50 p,.offer50 li{font-size:16px;line-height:1.55;color:#385373;margin:10px 0}
+.facts50,.cta50{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0 0}
+.facts50 span{border-radius:10px;background:#eaf5ff;color:#124d8f;padding:7px 11px;font-size:14px;font-weight:700}
+.offer50 details{border-block:1px solid #dfebf8;margin-top:16px;padding:14px 0}
+.offer50 summary{cursor:pointer;font-weight:bold;color:#144fa7}
+.cta50 a{padding:12px 17px;border-radius:12px;text-decoration:none;font-weight:700;background:#1548aa;color:white;font-size:15px}
+.cta50 a+a{background:#dcf6ee;color:#006348}
+.cta50 a:hover{filter:brightness(.94)}
+@media(max-width:760px){.offer50.cu-card:not([hidden]){grid-template-columns:minmax(0,1fr)}.cta50 a{width:100%;text-align:center}.sales50{padding:13px}.course-editor .ops-final{flex-wrap:wrap}.course-editor .lab-pair{grid-template-columns:minmax(0,1fr)}}

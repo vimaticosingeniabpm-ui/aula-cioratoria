@@ -1,0 +1,21 @@
+.hub54 p,.trail54 p{line-height:1.55;color:#456186;margin:6px 0 14px}
+.hub54 .filters48{margin-bottom:10px}.people54{max-height:315px;overflow:auto}
+.banner54{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:linear-gradient(115deg,#10285c,#1556a1 70%,#007fa3);padding:15px 20px;border-radius:15px;color:white;scroll-margin-top:96px}
+.banner54 b{color:#aff2ff;text-transform:uppercase;font-size:12px;letter-spacing:.08em}
+.banner54 strong{font-size:18px;overflow-wrap:anywhere}
+.comments54,.trail54 details,.studio54 .goal51{background:#f3f8ff;border:1px solid #d5e5fb;border-radius:15px;padding:16px;margin:12px 0}
+.comments54,.comments54 label{display:grid;gap:9px;color:#163965;font-weight:650}
+.comments54 textarea{font-weight:450;min-height:68px}
+.trail54 summary{font-weight:700;color:#15509d;cursor:pointer}.trail54 .ops-copy{margin:12px 0;overflow-wrap:anywhere}
+.studio54 .stats53{margin:18px 0}
+.admin48 .studio .badge-grid,.school-badges .badge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.admin48 .studio .badge-entry{padding:14px;border-radius:15px;background:white;transition:background .2s;overflow-wrap:anywhere}
+.admin48 .studio .badge-entry[hidden]{display:none!important}
+.admin48 .studio .badge-entry.chosen54{background:#e8f8f3;border-color:#43bfa8;box-shadow:inset 3px 0 #008e75}
+.admin48 .studio .badge-entry input{accent-color:#007858;min-width:17px;height:17px}
+.admin48 .studio .edit-item{white-space:nowrap;min-width:62px}
+#award-form>input{margin:14px 0 0}
+.school-credential .school-credential-body{overflow-wrap:anywhere}
+.school-case .school-progress{background:linear-gradient(100deg,#e7f3ff,#edfaf8);padding:18px;border-radius:15px}
+.school-case .ops-track i{background:linear-gradient(90deg,#1454bf,#009782)}
+@media(max-width:650px){.hub54 .filters48{grid-template-columns:minmax(0,1fr)}.admin48 .studio-layout,.admin48 .studio-row{display:grid;grid-template-columns:minmax(0,1fr)}.hub54 .row51>div{flex-basis:100%}.admin48 .studio .badge-entry{padding:11px}.comments54{padding:12px}.school-credential .ops-btn{white-space:normal;margin-bottom:6px}}

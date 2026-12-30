@@ -1,0 +1,27 @@
+#equipo{scroll-margin-top:138px}
+#equipo .about-people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:24px}
+#equipo .about-people>li{--tone:#174ea4;--dark:#0a2159;display:flex;flex-direction:column;min-width:0;overflow:hidden;padding:0;border-radius:22px;background:white;border:1px solid #d3e3f6;box-shadow:0 10px 30px #0b32520c}
+#equipo .about-people>li:last-child{--tone:#078ca2;--dark:#083a5b}
+#equipo .team-head{position:relative;display:flex;gap:20px;align-items:center;background:radial-gradient(circle at 18% 110%,#57d7ff66,transparent 52%),linear-gradient(118deg,var(--dark),var(--tone));padding:clamp(20px,2vw,30px);isolation:isolate}
+#equipo .team-head:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(ellipse at 25% 170%,transparent 0 9px,#88dcff38 10px,transparent 11px 15px);mask-image:linear-gradient(transparent 36%,black)}
+#equipo .team-head .team-face{display:block;width:clamp(112px,10vw,144px);aspect-ratio:1;border-radius:50%;border:4px solid white;box-shadow:0 0 0 7px #ffffff26,0 5px 12px #00356f55;object-fit:cover;background:white}
+#equipo .team-head h3{color:white;line-height:1.12;margin:9px 0;font-size:clamp(22px,2vw,28px);letter-spacing:-.03em}
+#equipo .team-head small{color:#cbf3ff;font-size:14px;font-weight:750;letter-spacing:.08em}
+#equipo .team-head span{display:flex;align-items:center;color:white;font-size:15px;font-weight:600}
+#equipo .team-info{padding:22px 26px 15px;flex:1}
+#equipo .team-info strong{color:#103e79;font-size:17px}
+#equipo .team-info p{margin:6px 0 0;font-size:16px;color:#3b5370;line-height:1.55}
+#equipo .team-numbers{margin:0 24px;padding:18px 0;display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid #dbe6f5}
+#equipo .team-numbers div{display:flex;flex-direction:column-reverse;text-align:center;padding:0;margin:0;border:0}
+#equipo .team-numbers div+div{border-left:1px solid #dbe6f5}
+#equipo .team-numbers dd{margin:0;color:#0e3367;font-weight:800;font-size:clamp(19px,1.7vw,24px);line-height:1.2}
+#equipo .team-numbers dt{font-size:14px;font-weight:500;color:#425a7b;margin:5px 0 0}
+#equipo .team-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 24px;gap:8px}
+#equipo .team-foot a{font-size:15px;font-weight:750;color:#124ca6;padding:8px 0;text-decoration:none}
+#equipo .team-foot a:hover{text-decoration:underline}
+#equipo .team-foot small{color:#506482;font-size:13px}
+@media(max-width:860px){#equipo .about-people{grid-template-columns:1fr!important;max-width:580px;margin-inline:auto}}
+@media(max-width:500px){#equipo .team-head{gap:16px;padding:22px 16px}#equipo .team-head .team-face{width:30%}#equipo .team-head h3{font-size:21px}#equipo .team-numbers{margin:0 10px}#equipo .team-numbers dt{font-size:12px}#equipo .team-info,#equipo .team-foot{padding-inline:17px}#equipo .team-foot a{font-size:14px}}
+#equipo .team-face{position:relative;flex-shrink:0;overflow:hidden}
+#equipo .team-face img{display:block;position:absolute;width:205%;max-width:none;left:-52.5%;top:-47%;height:auto}
+#equipo .team-face.user-photo img{inset:0;width:100%;height:100%;object-fit:cover}

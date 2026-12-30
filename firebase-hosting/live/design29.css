@@ -1,0 +1,12 @@
+#programas .editorial-heading{display:block}
+#programas-titulo{max-width:100%;text-wrap:balance}
+.home-hero-figure{overflow:hidden}
+.home-hero .home-hero-figure video{height:125%;object-position:10% top;transform:scale(1.1);transform-origin:left top}
+@media(max-width:50rem){.home-hero .home-hero-figure video{object-position:52% top;transform:none}}
+.sales29{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:20px}
+.sales29 a,.sales29 button.cu-main-button{display:inline-flex;align-items:center;justify-content:center;text-align:center;font-size:15px;font-weight:700;line-height:1.2;min-height:46px;padding:12px 16px;margin:0!important;border-radius:12px;text-decoration:none}
+.sales29 a:first-of-type{background:#123d94;color:#fff}
+.sales29 a:last-child{background:#e4faf2;color:#056240;border:1px solid #87d4ba}
+.sales29 button.cu-main-button{background:#eaf2ff;color:#153975}
+.sales29 a:hover,.sales29 button:hover{filter:brightness(.93)}
+@media(max-width:620px){.sales29>*{width:100%}}

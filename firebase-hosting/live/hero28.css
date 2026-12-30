@@ -1,0 +1,8 @@
+#programas .editorial-heading{display:block}
+#programas-titulo{max-width:100%;text-wrap:balance}
+.home-hero-figure{overflow:hidden}
+.home-hero-figure::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);background:#06142759;mask-image:linear-gradient(90deg,black 44%,transparent 51%,transparent 60%,black 64%,black 76%,transparent 88%)}
+.home-hero-figure::after{z-index:2}
+@media(max-width:50rem){.home-hero-figure::before{mask-image:linear-gradient(90deg,transparent,black 14%,black 36%,transparent 45%,transparent 56%,black 64%,black 78%,transparent 97%)}}
+.home-hero-figure::before{inset:0 0 25%;clip-path:inset(0);mask-image:linear-gradient(90deg,black 44%,transparent 51%,transparent 60%,black 64%,black 76%,transparent 88%),linear-gradient(transparent,black 20%,black 68%,transparent);mask-composite:intersect}
+@media(max-width:50rem){.home-hero-figure::before{mask-image:linear-gradient(90deg,transparent,black 14%,black 36%,transparent 45%,transparent 56%,black 64%,black 78%,transparent 97%),linear-gradient(transparent,black 20%,black 68%,transparent)}}
