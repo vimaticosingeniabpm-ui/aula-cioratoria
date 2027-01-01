@@ -76,8 +76,8 @@
     }
   }
 
-  async function playMethodFilm() {
-    if (!methodVideo || document.hidden || methodVideo.ended) return false;
+  async function playMethodFilm(restart = false) {
+    if (!methodVideo || document.hidden || (!restart && methodVideo.ended)) return false;
     methodVideo.muted = missionMuted;
     try {
       await methodVideo.play();
@@ -98,7 +98,7 @@
   if (methodVideo) {
     methodVideo.muted=false
     function toggleAudio(){
-      if(methodVideo.ended)return
+      if(methodVideo.ended){repeatButton.click();return}
       missionMuted=!methodVideo.muted
       methodVideo.muted=missionMuted
       if(methodVideo.paused)playMethodFilm()
@@ -109,22 +109,38 @@
       methodVideo.pause();
       repeatButton.hidden = false;
     });
-    repeatButton?.addEventListener('click', async () => {
-      missionMuted=false;methodVideo.currentTime = 0;
-      repeatButton.hidden = true;
-      if (!(await playMethodFilm())) repeatButton.hidden = false;
-    });
-
+    methodVideo.addEventListener('playing',()=>{repeatButton.hidden=true;methodStarted=true})
+    let manual=false
+    repeatButton.addEventListener('click',async event=>{
+      event.stopPropagation()
+      manual=true
+      heroVideo?.pause()
+      missionMuted=false
+      methodStarted=true
+      // Native play rewinds ended media. Avoid testing ended again during the seek.
+      if(methodVideo.error)methodVideo.load()
+      else if(!methodVideo.ended && methodVideo.readyState)methodVideo.currentTime=0
+      if(!await playMethodFilm(true) && !document.hidden && manual){
+        methodVideo.load()
+        if(!await playMethodFilm(true))repeatButton.hidden=false
+      }
+    })
     if ('IntersectionObserver' in window) {
-      const methodObserver = new IntersectionObserver(([entry]) => {
-        methodVisible = entry.isIntersecting && entry.intersectionRatio >= .3; if(!methodVisible){methodVideo.pause();methodStarted=false}else if(heroVideo){heroVideo.pause()}
-        if (methodVisible && !methodStarted) {
-          methodStarted = true;
-          playMethodFilm();
+      const methodObserver = new IntersectionObserver(entries=>{
+        const entry=entries[entries.length-1]
+        if(!entry.isIntersecting||entry.intersectionRatio===0)manual=false
+        methodVisible=manual||entry.intersectionRatio>=.3
+        if(!methodVisible){
+          methodVideo.pause()
+          methodStarted=false
+        }else if(!methodStarted&&!methodVideo.ended){
+          heroVideo?.pause()
+          methodStarted=true
+          playMethodFilm().then(ok=>{if(!ok&&methodVisible&&!document.hidden)repeatButton.hidden=false})
         }
-      }, { threshold: 0.3 });
-      methodObserver.observe(methodVideo);
-    }
+      },{threshold:[0,.01,.3]})
+      methodObserver.observe(methodVideo)
+    }else playMethodFilm()
   }
 
   function enableVisibleAudioFromGesture(event) {

@@ -32,3 +32,21 @@
  contact.href=wa('Quisiera más información sobre')
  card.replaceWith(view)
 })().catch(()=>{})
+;(()=>{
+ const bar=document.querySelector('#nuestros-eventos .numbers85')
+ if(!bar||!window.IntersectionObserver||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const stats=[...bar.querySelectorAll('strong')].map(el=>({el,label:el.textContent,n:Number(el.textContent.replace(/\./g,''))}))
+ if(stats.some(s=>!Number.isFinite(s.n)))return
+ const observer=new IntersectionObserver(entries=>{
+   if(!entries.some(e=>e.intersectionRatio>=.4))return
+   observer.disconnect()
+   const start=performance.now()
+   function tick(now){
+     const progress=Math.min(1,Math.max(0,(now-start)/1650))
+     for(const {el,n,label} of stats)el.textContent=progress===1?label:Math.floor(n*progress*(2-progress)).toLocaleString('es-CO')
+     if(progress<1)requestAnimationFrame(tick)
+   }
+   requestAnimationFrame(tick)
+ },{threshold:.4})
+ observer.observe(bar)
+})()

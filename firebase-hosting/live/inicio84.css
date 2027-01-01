@@ -63,27 +63,32 @@ body .home-program-grid>.home-program .home-kicker{padding-block:0;margin-block:
 @media(max-width:900px){.studio85 img{object-position:50% 24%}.studio85{aspect-ratio:1.55}.studio85 span{font-size:13px;padding:7px 12px}}
 
 #programas .home-method-film{margin-top:clamp(24px,3vw,40px)}
-.gallery84{margin-block:clamp(32px,5vw,76px);overflow:hidden;isolation:isolate;color:#fff;background:linear-gradient(110deg,#061830,#0c3666);border-radius:26px;box-shadow:0 20px 44px #071f401c}
-.story86{display:grid;grid-template-columns:34% 66%;position:relative;min-height:330px;background:linear-gradient(90deg,#02132bf5,#062246ae 24%,#092346 40%),url('/assets/eventos-auditorio.webp') left center/48% auto no-repeat}
-.story86:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#081f40 0%,#081f4060 16%,transparent 44%);pointer-events:none}
-.intro86{align-self:center;z-index:1;padding:40px 0 68px clamp(26px,4vw,62px)}
-.intro86 p{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:#79e6ff}
-body main .intro86 h2{color:white;font:800 clamp(40px,4.4vw,66px)/1.02 var(--display);letter-spacing:-.045em;margin:14px 0 26px}
-.intro86 a{display:inline-flex;align-items:center;gap:16px;padding:12px 21px;background:#83e3ff;border-radius:30px;color:#072545;font-size:16px;font-weight:750;text-decoration:none}
-.intro86 span{font-size:21px;line-height:1;transition:transform .2s}
-.intro86 a:hover span{transform:translateX(4px)}
-.photos86{display:grid;grid-template-columns:1.16fr 1.55fr 1fr;grid-template-rows:repeat(6,minmax(0,1fr));gap:5px;align-self:stretch;position:absolute;inset:0 0 0 31%;mask-image:linear-gradient(90deg,transparent,#000 13%)}
-.photos86 img{width:100%;height:100%;min-height:0;min-width:0;object-fit:cover;grid-row:span 3;grid-column:1}
-.photos86 img:nth-child(3),.photos86 img:nth-child(4){grid-column:2}
-.photos86 img:nth-child(3){grid-row:1/span 4}
-.photos86 img:nth-child(4){grid-row:5/span 2}
-.photos86 img:nth-child(n+5){grid-column:3;grid-row:span 2}
-.photos86{grid-auto-flow:column dense}
-.numbers85{position:relative;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;text-align:center;margin:-35px 5% 14px;padding:18px 0;border-radius:18px;border:1px solid #d5f6ff38;background:linear-gradient(120deg,#d2eeff19,#4fbfff1f);backdrop-filter:blur(14px);font-weight:600}
+.home-method-film-media .home-method-film-repeat{z-index:5;cursor:pointer;touch-action:manipulation;pointer-events:auto}
+.home-method-film-repeat svg{pointer-events:none}
+#nuestros-eventos{scroll-margin-top:100px;margin-block:clamp(32px,5vw,76px);overflow:hidden;color:white;background:#071e40;border-radius:24px;box-shadow:0 18px 42px #071f401c}
+.intro86{position:relative;isolation:isolate;text-align:center;padding:38px 15px 46px;background:linear-gradient(180deg,#031735ef,#062653bf 65%,#071e40),url('/assets/eventos-auditorio.webp') center 53%/cover}
+.intro86 p{font-size:12px;letter-spacing:.17em;color:#83e4ff;text-transform:uppercase;font-weight:800}
+body main .intro86 h2{color:white;font:800 clamp(32px,4.2vw,60px)/1.08 var(--display);letter-spacing:-.045em;margin:8px 0 18px}
+.intro86 a{display:inline-flex;align-items:center;gap:16px;padding:11px 22px;border-radius:30px;background:#84e5ff;color:#08244b;text-decoration:none;font-weight:750}
+.intro86 a:hover{background:white}
+.photos86{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:6px;aspect-ratio:2.25;position:relative;margin:-16px 12px 0}
+.photos86 img{height:100%;width:100%;object-fit:cover;min-height:0;border-radius:9px}
+.photos86 img:nth-child(1){grid-area:1/1/3/5}
+.photos86 img:nth-child(2){grid-area:1/5/2/8}
+.photos86 img:nth-child(3){grid-area:1/8/3/13}
+.photos86 img:nth-child(4){grid-area:2/5/3/8}
+.photos86 img:nth-child(5){grid-area:3/1/4/4}
+.photos86 img:nth-child(6){grid-area:3/6/4/9}
+.photos86 img:nth-child(7){grid-area:3/11/4/13}
+.photos86 img:nth-child(8){grid-area:3/4/4/6}
+.photos86 img:nth-child(9){grid-area:3/9/4/11}
+.photos86:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 73%,#071e40);pointer-events:none}
+.numbers85{position:relative;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin:-28px 5% 14px;padding:18px 0;border-radius:18px;border:1px solid #b4eaff44;background:linear-gradient(180deg,#174b80da,#0b305c);font-weight:600}
 .numbers85 div+div{border-left:1px solid #ffffff45}
-.numbers85 strong{display:block;color:#91ebff;font:800 clamp(26px,3vw,42px)/1.15 var(--display)}
+.numbers85 strong{display:block;color:#91ebff;font:800 clamp(26px,3vw,42px)/1.2 var(--display);font-variant-numeric:tabular-nums}
 .gallery84 small{display:block;color:#ccdef4;text-align:center;font-size:13px;padding:0 10px 18px}
-@media(max-width:900px){.story86{display:flex;flex-direction:column;background-size:cover,cover}.intro86{align-self:stretch;padding:28px 24px 24px}.photos86{position:static;aspect-ratio:1.95;mask-image:none;gap:3px}.story86:after{background:linear-gradient(0deg,#081f40,transparent 24%)}.numbers85{font-size:13px;margin:-22px 3% 12px}.numbers85 div{padding:0 4px}.gallery84 small{font-size:12px}.intro86 a{padding:10px 16px}.intro86 h2{max-width:none}}
-@media(max-width:530px){.photos86{aspect-ratio:1.24;grid-template-columns:1fr 1.35fr}.photos86 img:nth-child(n+5){display:none}.photos86 img:nth-child(3){grid-row:1/span 3}.photos86 img:nth-child(4){grid-row:4/span 3}.numbers85{align-items:start}.numbers85 strong{margin-bottom:5px}.intro86 p{font-size:11px}}
-
-#nuestros-eventos{scroll-margin-top:100px}
+@media(max-width:740px){
+.photos86{margin-inline:7px;gap:4px;aspect-ratio:.92;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+.photos86 img:nth-child(n){grid-area:auto;grid-column:span 3}
+.photos86 img:nth-child(n+7){grid-column:span 2}
+.numbers85{margin:-16px 2% 12px;font-size:13px}.numbers85 div{padding:0 4px}.gallery84 small{font-size:12px}.intro86{padding:28px 10px 38px}}
