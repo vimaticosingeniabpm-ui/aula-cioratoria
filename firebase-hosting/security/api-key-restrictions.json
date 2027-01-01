@@ -1,0 +1,19 @@
+{
+  "browserKeyRestrictions": {
+    "allowedReferrers": [
+      "https://cioratoria-aula.web.app/*",
+      "https://cioratoria-aula.firebaseapp.com/*"
+    ]
+  },
+  "apiTargets": [
+    {
+      "service": "identitytoolkit.googleapis.com"
+    },
+    {
+      "service": "securetoken.googleapis.com"
+    },
+    {
+      "service": "firestore.googleapis.com"
+    }
+  ]
+}
