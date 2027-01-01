@@ -4,8 +4,10 @@
   const prompts = section.querySelectorAll('[data-reto]');
   const poster = section.querySelector('.reto-cartel');
   const image = poster.querySelector('img');
-  const dialog = section.querySelector('dialog');
-  const large = dialog.querySelector('img');
+  const nav=section.querySelector('.nav85');
+  const [prev,next]=nav.querySelectorAll('button');
+  prev.onclick=()=>show(active-1);
+  next.onclick=()=>show(active+1);
   let active = 0;
 
   function show(index) {
@@ -16,7 +18,7 @@
     });
     image.src = choices[active].querySelector('img').src;
     image.alt = prompts[active].dataset.reto;
-    poster.setAttribute('aria-label', 'Ampliar imagen. ' + image.alt);
+    nav.querySelector('strong').textContent=choices[active].textContent+' · '+(active+1)+' de '+choices.length;
   }
 
   choices.forEach((button, i) => {
@@ -41,15 +43,6 @@
     startX = null;
     swiped = Math.abs(delta) > 40;
     if (swiped) show(active + (delta < 0 ? 1 : -1));
-  });
-  poster.addEventListener('click', event => {
-    if (swiped && event.detail) return;
-    large.src = image.src;
-    large.alt = image.alt;
-    dialog.showModal();
-  });
-  dialog.addEventListener('click', event => {
-    if (event.target !== large) dialog.close();
   });
   show(0);
 })();
