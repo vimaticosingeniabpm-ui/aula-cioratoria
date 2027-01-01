@@ -10,7 +10,7 @@
   let heroFinished = false;
   let heroUserMuted = true;
   let methodVisible = false;
-  let methodStarted = false, missionMuted = true;
+  let methodStarted = false, missionMuted = false;
 
   function updateHeroSoundButton() {
     if (!soundButton || !heroVideo) return;
@@ -96,31 +96,21 @@
   }
 
   if (methodVideo) {
-    const sound = document.getElementById('mission-sound')
-    function syncSound(){
-      sound.setAttribute('aria-label', methodVideo.muted?'Activar sonido':'Silenciar video')
-      sound.setAttribute('aria-pressed', String(!methodVideo.muted))
-      sound.querySelector('path:last-child').setAttribute('d',methodVideo.muted?'M16 9l6 6m0-6-6 6':'M15 8q4 4 0 8M18 5q7 7 0 14')
+    methodVideo.muted=false
+    function toggleAudio(){
+      if(methodVideo.ended)return
+      missionMuted=!methodVideo.muted
+      methodVideo.muted=missionMuted
+      if(methodVideo.paused)playMethodFilm()
     }
-    methodVideo.muted=true
-    methodVideo.onvolumechange=syncSound
-    sound.onclick=()=>{missionMuted=!methodVideo.muted;methodVideo.muted=missionMuted;syncSound()}
-    syncSound()
-    methodVideo.addEventListener('click', () => {
-      if (methodVideo.paused && !methodVideo.ended) playMethodFilm();
-    });
-    methodVideo.addEventListener('keydown', (event) => {
-      if ((event.key === 'Enter' || event.key === ' ') && methodVideo.paused && !methodVideo.ended) {
-        event.preventDefault();
-        playMethodFilm();
-      }
-    });
+    methodVideo.addEventListener('click',toggleAudio)
+    methodVideo.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();toggleAudio()}})
     methodVideo.addEventListener('ended', () => {
       methodVideo.pause();
       repeatButton.hidden = false;
     });
     repeatButton?.addEventListener('click', async () => {
-      methodVideo.currentTime = 0;
+      missionMuted=false;methodVideo.currentTime = 0;
       repeatButton.hidden = true;
       if (!(await playMethodFilm())) repeatButton.hidden = false;
     });
