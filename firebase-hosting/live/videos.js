@@ -10,7 +10,7 @@
   let heroFinished = false;
   let heroUserMuted = true;
   let methodVisible = false;
-  let methodStarted = false;
+  let methodStarted = false, missionMuted = true;
 
   function updateHeroSoundButton() {
     if (!soundButton || !heroVideo) return;
@@ -78,7 +78,7 @@
 
   async function playMethodFilm() {
     if (!methodVideo || document.hidden || methodVideo.ended) return false;
-    methodVideo.muted = false;
+    methodVideo.muted = missionMuted;
     try {
       await methodVideo.play();
       return true;
@@ -96,6 +96,16 @@
   }
 
   if (methodVideo) {
+    const sound = document.getElementById('mission-sound')
+    function syncSound(){
+      sound.setAttribute('aria-label', methodVideo.muted?'Activar sonido':'Silenciar video')
+      sound.setAttribute('aria-pressed', String(!methodVideo.muted))
+      sound.querySelector('path:last-child').setAttribute('d',methodVideo.muted?'M16 9l6 6m0-6-6 6':'M15 8q4 4 0 8M18 5q7 7 0 14')
+    }
+    methodVideo.muted=true
+    methodVideo.onvolumechange=syncSound
+    sound.onclick=()=>{missionMuted=!methodVideo.muted;methodVideo.muted=missionMuted;syncSound()}
+    syncSound()
     methodVideo.addEventListener('click', () => {
       if (methodVideo.paused && !methodVideo.ended) playMethodFilm();
     });
@@ -117,13 +127,13 @@
 
     if ('IntersectionObserver' in window) {
       const methodObserver = new IntersectionObserver(([entry]) => {
-        methodVisible = entry.isIntersecting;
+        methodVisible = entry.isIntersecting && entry.intersectionRatio >= .3; if(!methodVisible){methodVideo.pause();methodStarted=false}else if(heroVideo){heroVideo.pause()}
         if (methodVisible && !methodStarted) {
           methodStarted = true;
           playMethodFilm();
         }
       }, { threshold: 0.3 });
-      methodObserver.observe(methodFilm);
+      methodObserver.observe(methodVideo);
     }
   }
 
@@ -138,10 +148,7 @@
         updateHeroSoundButton();
       });
     }
-    if (methodVisible && methodVideo && methodVideo.muted && !methodVideo.ended) {
-      methodVideo.muted = false;
-      methodVideo.play().catch(() => { methodVideo.muted = true; });
-    }
+
   }
 
   document.addEventListener('pointerdown', enableVisibleAudioFromGesture, { capture: true, passive: true });
